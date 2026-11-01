@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Let Alice and Bob sign in and keep their own records through application restarts and packaging.">
+  <title>Private todos in PostgreSQL · Ze'ev documentation</title>
+  <link rel="stylesheet" href="/zev-docs/static/built/tailwind.css">
+</head>
+<body class="" data-layout="docs">
+  <a class="skip-link fixed -top-20 left-[18px] z-5 bg-ink p-3.5 text-white focus:top-3" href="#content">Skip to content</a>
+  <header class="docs-header flex h-[84px] items-center justify-between gap-5 border-b border-line bg-paper px-[38px] max-[1150px]:px-[26px] max-[760px]:h-[72px] max-[760px]:px-5">
+    <a class="wordmark flex items-center gap-[13px] text-[19px] font-[750] tracking-[-0.5px] text-ink no-underline" href="/zev-docs/" aria-label="Ze'ev documentation home"><span class="brand-mark grid size-[34px] place-items-center rounded-[9px] bg-ink pb-1 text-paper font-[Georgia,serif] text-[29px] italic" aria-hidden="true">z.</span><span>Ze'ev <span class="brand-divider mx-[7px] font-normal text-[#a1a79b]">/</span> <span class="brand-label text-[15px] font-[450] tracking-normal max-[760px]:text-[13px]">Erlang</span></span></a>
+    <div class="header-links flex items-center gap-[30px] text-[13px] max-[760px]:gap-3 max-[760px]:text-[11px] [&_a]:no-underline"><span class="version rounded-[5px] border border-line px-2.5 py-[7px] font-mono text-[11px] text-muted max-[760px]:hidden">experimental</span><a href="/zev-docs/docs/local-examples/">Try the guides locally <span aria-hidden="true">↗</span></a></div>
+  </header>
+  <div class="docs-shell mx-auto grid max-w-[1480px] grid-cols-[250px_minmax(0,800px)_218px] min-[1500px]:grid-cols-[260px_minmax(0,930px)_230px] max-[1150px]:grid-cols-[225px_minmax(0,1fr)] max-[760px]:block">
+    <aside class="sidebar min-w-0 border-r border-line px-6 pt-[35px] pb-10 max-[1150px]:px-[22px] max-[760px]:border-r-0 max-[760px]:border-b max-[760px]:p-0">
+      <div class="desktop-nav sticky top-[25px] max-[760px]:hidden"><nav aria-label="Documentation">
+  <div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Start here</p><a href="/zev-docs/">Web development in plain Erlang.</a><a href="/zev-docs/docs/installation/">Installation</a><a href="/zev-docs/docs/getting-started/">Your first app</a><a href="/zev-docs/docs/development/">Development</a><a href="/zev-docs/docs/local-examples/">Try the guides locally</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Concepts</p><a href="/zev-docs/docs/how-it-works/">How the parts fit together</a><a href="/zev-docs/docs/erlang-basics/">Just enough Erlang</a><a href="/zev-docs/docs/adapters/">Adapter pattern</a><a href="/zev-docs/docs/routing/">Routing</a><a href="/zev-docs/docs/views/">Pages</a><a href="/zev-docs/docs/templates/">Templates</a><a href="/zev-docs/docs/components/">Components</a><a href="/zev-docs/docs/layouts/">Layouts</a><a href="/zev-docs/docs/html/">HTML in Erlang</a><a href="/zev-docs/docs/markdown/">Markdown</a><a href="/zev-docs/docs/content-collections/">Content collections</a><a href="/zev-docs/docs/static-assets/">Static assets</a><a href="/zev-docs/docs/page-behavior/">Page behavior</a><a href="/zev-docs/docs/state/">Data stores</a><a href="/zev-docs/docs/records/">Records</a><a href="/zev-docs/docs/models/">Models</a><a href="/zev-docs/docs/forms/">Forms</a><a href="/zev-docs/docs/live-pages/">Live pages</a><a href="/zev-docs/docs/middleware/">Middleware</a><a href="/zev-docs/docs/sessions/">Sessions</a><a href="/zev-docs/docs/auth/">Sign in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Tutorials</p><a href="/zev-docs/docs/fieldnotes-start/">1. Start Fieldnotes</a><a href="/zev-docs/docs/fieldnotes-pages/">2. Pages and shared HTML</a><a href="/zev-docs/docs/fieldnotes-live/">3. A live greeting</a><a href="/zev-docs/docs/fieldnotes-forms/">4. An ordinary form</a><a href="/zev-docs/docs/fieldnotes-records/">5. Saved members and books</a><a href="/zev-docs/docs/fieldnotes-sessions/">6. Remember a visitor</a><a href="/zev-docs/docs/fieldnotes-assets/">7. Styles and page behavior</a><a href="/zev-docs/docs/fieldnotes-release/">8. Package Fieldnotes</a><a href="/zev-docs/docs/live-member-editor/">Live member editor</a><a href="/zev-docs/docs/private-todos/">Private todos with sign-in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Deployment</p><a href="/zev-docs/docs/releases/">Package a release</a><a href="/zev-docs/docs/docker/">Docker and containers</a><a href="/zev-docs/docs/https-deployment/">HTTPS</a><a href="/zev-docs/docs/database-operations/">Database operations</a><a href="/zev-docs/docs/static-export/">Static sites &amp; GitHub Pages</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Integrations</p><a href="/zev-docs/docs/supabase/">Private todos with Supabase</a><a href="/zev-docs/docs/supabase-existing/">Supabase integration reference</a><a href="/zev-docs/docs/postgresql/">PostgreSQL</a><a href="/zev-docs/docs/postgresql-app/" aria-current="page"><span class="active-dot" aria-hidden="true"></span>Private todos in PostgreSQL</a><a href="/zev-docs/docs/tailwind/">Tailwind CSS</a><a href="/zev-docs/docs/asset-build/">Build CSS with esbuild</a><a href="/zev-docs/docs/asset-manifests/">Fingerprinted assets</a><a href="/zev-docs/docs/durable-sessions/">Durable sessions</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Reference</p><a href="/zev-docs/docs/cli/">Command line</a><a href="/zev-docs/docs/libraries/">Libraries</a><a href="/zev-docs/docs/configuration/">Configuration</a><a href="/zev-docs/docs/glossary/">Glossary</a><a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a><a href="/zev-docs/docs/release-history/">Release history &amp; upgrades</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Release history</p><a href="/zev-docs/docs/release-alpha-4/">Release 0.1.0-alpha.4</a><a href="/zev-docs/docs/release-alpha-5/">Release 0.1.0-alpha.5</a><a href="/zev-docs/docs/release-alpha-6/">Release 0.1.0-alpha.6</a><a href="/zev-docs/docs/release-alpha-7/">Release 0.1.0-alpha.7</a><a href="/zev-docs/docs/release-alpha-8/">Release 0.1.0-alpha.8</a><a href="/zev-docs/docs/release-alpha-9/">Release 0.1.0-alpha.9</a><a href="/zev-docs/docs/release-0-1-0/">Release 0.1.0</a><a href="/zev-docs/docs/release-0-2-0/">Release 0.2.0</a><a href="/zev-docs/docs/release-0-3-0/">Release 0.3.0</a><a href="/zev-docs/docs/release-0-3-1/">Release 0.3.1</a><a href="/zev-docs/docs/release-0-4-0/">Release 0.4.0</a><a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a><a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a><a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a></div>
+</nav>
+<a class="sidebar-example" href="/zev-docs/docs/local-examples/"><span>Learn by trying</span><strong>Try the guides locally →</strong><small>Build pages, forms, and saved data.</small></a>
+</div>
+      <details class="mobile-nav hidden px-[22px] max-[760px]:block [&_summary]:cursor-pointer [&_summary]:list-inside [&_summary]:py-4 [&_summary]:text-xs [&_nav]:py-2.5 [&_.sidebar-example]:mb-6"><summary>Browse documentation</summary><nav aria-label="Documentation">
+  <div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Start here</p><a href="/zev-docs/">Web development in plain Erlang.</a><a href="/zev-docs/docs/installation/">Installation</a><a href="/zev-docs/docs/getting-started/">Your first app</a><a href="/zev-docs/docs/development/">Development</a><a href="/zev-docs/docs/local-examples/">Try the guides locally</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Concepts</p><a href="/zev-docs/docs/how-it-works/">How the parts fit together</a><a href="/zev-docs/docs/erlang-basics/">Just enough Erlang</a><a href="/zev-docs/docs/adapters/">Adapter pattern</a><a href="/zev-docs/docs/routing/">Routing</a><a href="/zev-docs/docs/views/">Pages</a><a href="/zev-docs/docs/templates/">Templates</a><a href="/zev-docs/docs/components/">Components</a><a href="/zev-docs/docs/layouts/">Layouts</a><a href="/zev-docs/docs/html/">HTML in Erlang</a><a href="/zev-docs/docs/markdown/">Markdown</a><a href="/zev-docs/docs/content-collections/">Content collections</a><a href="/zev-docs/docs/static-assets/">Static assets</a><a href="/zev-docs/docs/page-behavior/">Page behavior</a><a href="/zev-docs/docs/state/">Data stores</a><a href="/zev-docs/docs/records/">Records</a><a href="/zev-docs/docs/models/">Models</a><a href="/zev-docs/docs/forms/">Forms</a><a href="/zev-docs/docs/live-pages/">Live pages</a><a href="/zev-docs/docs/middleware/">Middleware</a><a href="/zev-docs/docs/sessions/">Sessions</a><a href="/zev-docs/docs/auth/">Sign in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Tutorials</p><a href="/zev-docs/docs/fieldnotes-start/">1. Start Fieldnotes</a><a href="/zev-docs/docs/fieldnotes-pages/">2. Pages and shared HTML</a><a href="/zev-docs/docs/fieldnotes-live/">3. A live greeting</a><a href="/zev-docs/docs/fieldnotes-forms/">4. An ordinary form</a><a href="/zev-docs/docs/fieldnotes-records/">5. Saved members and books</a><a href="/zev-docs/docs/fieldnotes-sessions/">6. Remember a visitor</a><a href="/zev-docs/docs/fieldnotes-assets/">7. Styles and page behavior</a><a href="/zev-docs/docs/fieldnotes-release/">8. Package Fieldnotes</a><a href="/zev-docs/docs/live-member-editor/">Live member editor</a><a href="/zev-docs/docs/private-todos/">Private todos with sign-in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Deployment</p><a href="/zev-docs/docs/releases/">Package a release</a><a href="/zev-docs/docs/docker/">Docker and containers</a><a href="/zev-docs/docs/https-deployment/">HTTPS</a><a href="/zev-docs/docs/database-operations/">Database operations</a><a href="/zev-docs/docs/static-export/">Static sites &amp; GitHub Pages</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Integrations</p><a href="/zev-docs/docs/supabase/">Private todos with Supabase</a><a href="/zev-docs/docs/supabase-existing/">Supabase integration reference</a><a href="/zev-docs/docs/postgresql/">PostgreSQL</a><a href="/zev-docs/docs/postgresql-app/" aria-current="page"><span class="active-dot" aria-hidden="true"></span>Private todos in PostgreSQL</a><a href="/zev-docs/docs/tailwind/">Tailwind CSS</a><a href="/zev-docs/docs/asset-build/">Build CSS with esbuild</a><a href="/zev-docs/docs/asset-manifests/">Fingerprinted assets</a><a href="/zev-docs/docs/durable-sessions/">Durable sessions</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Reference</p><a href="/zev-docs/docs/cli/">Command line</a><a href="/zev-docs/docs/libraries/">Libraries</a><a href="/zev-docs/docs/configuration/">Configuration</a><a href="/zev-docs/docs/glossary/">Glossary</a><a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a><a href="/zev-docs/docs/release-history/">Release history &amp; upgrades</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Release history</p><a href="/zev-docs/docs/release-alpha-4/">Release 0.1.0-alpha.4</a><a href="/zev-docs/docs/release-alpha-5/">Release 0.1.0-alpha.5</a><a href="/zev-docs/docs/release-alpha-6/">Release 0.1.0-alpha.6</a><a href="/zev-docs/docs/release-alpha-7/">Release 0.1.0-alpha.7</a><a href="/zev-docs/docs/release-alpha-8/">Release 0.1.0-alpha.8</a><a href="/zev-docs/docs/release-alpha-9/">Release 0.1.0-alpha.9</a><a href="/zev-docs/docs/release-0-1-0/">Release 0.1.0</a><a href="/zev-docs/docs/release-0-2-0/">Release 0.2.0</a><a href="/zev-docs/docs/release-0-3-0/">Release 0.3.0</a><a href="/zev-docs/docs/release-0-3-1/">Release 0.3.1</a><a href="/zev-docs/docs/release-0-4-0/">Release 0.4.0</a><a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a><a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a><a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a></div>
+</nav>
+<a class="sidebar-example" href="/zev-docs/docs/local-examples/"><span>Learn by trying</span><strong>Try the guides locally →</strong><small>Build pages, forms, and saved data.</small></a>
+</details>
+    </aside>
+    <main id="content" tabindex="-1" class="min-w-0 px-[50px] pt-[39px] pb-7 min-[1500px]:px-[75px] max-[1150px]:px-[38px] max-[760px]:px-[22px] max-[760px]:py-[27px]">
+      <div class="article-topline mb-9 flex justify-between gap-3.5 text-[10px] tracking-[1.4px] text-muted uppercase max-[760px]:mb-[27px] max-[760px]:text-[9px]"><span>Integrations</span><span class="plain-label tracking-[0.2px] normal-case max-[760px]:hidden">Plain Erlang. Explained.</span></div>
+      <header class="article-header"><h1>Private todos in PostgreSQL</h1><p class="lede">Let Alice and Bob sign in and keep their own records through application restarts and packaging.</p></header>
+      <div class="article-body text-sm leading-[1.85]"><p>Build <code>tasknotes</code>: Alice and Bob sign in, create and edit their own todos, and find them again after the app restarts. PostgreSQL keeps accounts and records; Ze’ev remembers signed-in browsers and protects forms. The public home page stays available at <code>/</code>.</p>
+<h2 id="before">Before you start</h2>
+<p>Use OTP 28+, rebar3, and <code>psql</code>, PostgreSQL’s command-line client. Complete <a href="/zev-docs/docs/getting-started/">Your first app</a>. The explicit page actions, middleware groups, and direct template layouts below are available in Ze’ev 0.4.0. Use CLI 0.4.0 or newer and keep every Ze’ev dependency on the same version, including the generated app’s existing dependencies. Updating the CLI does not upgrade an existing app’s dependencies.</p>
+<p>You need a UTF-8 PostgreSQL server with verified TLS (tested with PostgreSQL 17.9), its hostname, port and trusted CA certificate, and a database operator who can create two fresh databases and roles. A CA certificate lets your app verify the server it connects to. The example uses a development database and a separate disposable test database; tests delete rows only in the latter. This is fresh setup, not a conversion of an existing Mnesia database.</p>
+<p>The server owns authentication: operator-created lowercase usernames and passwords, no public registration or password recovery. It uses the same account verification and ownership rules as <a href="/zev-docs/docs/private-todos/">the local sign-in tutorial</a>. Browser sessions stay in memory, so restarting signs everyone out while their records remain saved.</p>
+<figure class="journey" aria-labelledby="sql-request-caption"><figcaption id="sql-request-caption">A private-record request</figcaption><ol><li>Browser sends its session cookie and a protected form.</li><li>Ze’ev checks the session and form token; your application gets the verified account ID.</li><li>Your page checks record ownership and uses the server’s PostgreSQL connection.</li><li>PostgreSQL saves the record; your app renders the response.</li></ol></figure>
+<p>No database password or API key goes to the browser. The application’s runtime database role can read all application records: your server code enforces Alice/Bob isolation. These connections do not carry Supabase JWT identity or provide per-user database policies.</p>
+<h2 id="generate">1. Generate the application</h2>
+<p>From your projects folder, run these commands with CLI 0.4.0 or newer on <code>PATH</code>. The preview prints the planned files; the final command writes them. All later paths are relative to <code>tasknotes/</code>.</p>
+<div class="code-block"><div class="code-label">Terminal · your projects folder, then tasknotes/</div><pre tabindex="0"><code>zev new tasknotes
+cd tasknotes
+bin/zev g resource todo title:text completed:boolean --path /todos \
+  --display title --with-delete --dry-run
+bin/zev g resource todo title:text completed:boolean --path /todos \
+  --display title --with-delete
+</code></pre></div>
+
+<p>Read <code>docs/generated/todo.md</code> for the generated files. This walkthrough replaces its Mnesia storage and setup commands; follow the PostgreSQL steps below instead.</p>
+<p>CLI 0.4.0 resource generation adds session, CSRF, and Mnesia dependencies and runtime applications. Retain one entry per library when following the dependency and application lists below; they replace Mnesia storage with PostgreSQL. The displayed snippets list the complete dependencies required.</p>
+<p>Replace the entire <code>deps</code> term in <code>rebar.config</code> with the following, keeping matching Ze’ev versions as described above. Retain the other generated configuration. The default bundle does not include PostgreSQL persistence.</p>
+<div class="code-block"><div class="code-label">rebar.config · complete deps term</div><pre tabindex="0"><code>{deps, [
+    {zev, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
+        {tag, &quot;v0.7.0&quot;}, &quot;apps/zev&quot;}},
+    {zev_cli, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
+        {tag, &quot;v0.7.0&quot;}, &quot;apps/zev_cli&quot;}},
+    {zev_dev, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
+        {tag, &quot;v0.7.0&quot;}, &quot;apps/zev_dev&quot;}},
+    {zev_data, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
+        {tag, &quot;v0.7.0&quot;}, &quot;apps/zev_data&quot;}},
+    {zev_data_postgres, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
+        {tag, &quot;v0.7.0&quot;}, &quot;apps/zev_data_postgres&quot;}},
+    {zev_session, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
+        {tag, &quot;v0.7.0&quot;}, &quot;apps/zev_session&quot;}},
+    {zev_csrf, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
+        {tag, &quot;v0.7.0&quot;}, &quot;apps/zev_csrf&quot;}}
+]}.
+</code></pre></div>
+
+<p>Replace only the <code>applications</code> list in <code>src/tasknotes.app.src</code>, retaining its other metadata:</p>
+<div class="code-block"><div class="code-label">src/tasknotes.app.src · applications list</div><pre tabindex="0"><code>[kernel, stdlib, crypto, zev, zev_data_postgres, zev_session, zev_csrf]
+</code></pre></div>
+
+<h2 id="database">2. Prepare two empty databases</h2>
+<p>Save the next snippet as <code>priv/migrations/000_databases.sql</code>. Your database operator runs it once, connected to their administrative <code>postgres</code> database. A role is a database identity with permissions. <code>tasknotes_migration</code> owns the databases and tables; <code>tasknotes_app</code> is a separate login for normal reads and writes.</p>
+<div class="code-block"><div class="code-label">priv/migrations/000_databases.sql</div><pre tabindex="0"><code>-- Run as the database operator, connected to postgres.
+CREATE ROLE tasknotes_migration NOLOGIN;
+CREATE ROLE tasknotes_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+    NOREPLICATION NOBYPASSRLS;
+GRANT tasknotes_migration TO CURRENT_USER;
+CREATE DATABASE tasknotes OWNER tasknotes_migration ENCODING &#39;UTF8&#39;;
+CREATE DATABASE tasknotes_test OWNER tasknotes_migration ENCODING &#39;UTF8&#39;;
+</code></pre></div>
+
+<p>In the operator’s <code>psql</code> session, run <code>\password tasknotes_app</code> and choose a strong, unique password at the hidden prompts. It sets the runtime database password without putting it in command history. Keep it separate from Alice and Bob’s login passwords.</p>
+<p>Save this schema as <code>priv/migrations/001_private_todos.sql</code>. In the operator’s <code>psql</code> session, execute <code>\connect tasknotes</code>, then <code>SET ROLE tasknotes_migration;</code>, then <code>\i priv/migrations/001_private_todos.sql</code>. Expect <code>CREATE</code>, <code>REVOKE</code>, and <code>GRANT</code> results. Run <code>RESET ROLE;</code> and repeat in <code>tasknotes_test</code>. Run <code>psql</code> from the app root so the relative path resolves. Use the verified TLS settings supplied by your operator for every connection.</p>
+<div class="code-block"><div class="code-label">priv/migrations/001_private_todos.sql</div><pre tabindex="0"><code>-- Run once as the migration owner in each intended empty database.
+CREATE SCHEMA private_tasknotes;
+REVOKE ALL ON SCHEMA private_tasknotes FROM PUBLIC;
+CREATE TABLE private_tasknotes.accounts (
+    id bytea PRIMARY KEY CHECK (octet_length(id) BETWEEN 1 AND 1024),
+    revision bytea NOT NULL CHECK (octet_length(revision) = 16),
+    password_hash text COLLATE &quot;C&quot; NOT NULL,
+    password_hash_present boolean NOT NULL CHECK (password_hash_present)
+);
+CREATE TABLE private_tasknotes.todos (
+    id bytea PRIMARY KEY CHECK (octet_length(id) BETWEEN 1 AND 1024),
+    revision bytea NOT NULL CHECK (octet_length(revision) = 16),
+    title text COLLATE &quot;C&quot;,
+    title_present boolean NOT NULL,
+    completed boolean,
+    completed_present boolean NOT NULL,
+    owner_id text COLLATE &quot;C&quot; NOT NULL CHECK (octet_length(owner_id) &gt; 0),
+    owner_id_present boolean NOT NULL CHECK (owner_id_present),
+    CHECK (title_present = (title IS NOT NULL)),
+    CHECK (completed_present = (completed IS NOT NULL))
+);
+CREATE INDEX todos_owner_id ON private_tasknotes.todos (owner_id, id);
+REVOKE ALL ON private_tasknotes.accounts, private_tasknotes.todos FROM PUBLIC;
+-- tasknotes_app already exists and must not own the schema or tables.
+GRANT USAGE ON SCHEMA private_tasknotes TO tasknotes_app;
+GRANT SELECT, INSERT, UPDATE, DELETE
+    ON private_tasknotes.accounts, private_tasknotes.todos TO tasknotes_app;
+</code></pre></div>
+
+<p>The private schema is not for browser database APIs. Runtime grants allow record operations, not schema changes. Presence flags preserve the data API’s distinction between omitted fields and values; IDs and revisions use raw-byte columns. The ownership index supports each user’s list. Ordinary application startup never creates tables or runs migrations.</p>
+<h2 id="connect">3. Connect your application</h2>
+<p>Set these environment variables in the terminal where you build, test, and run the app: <code>ZEV_PG_HOST</code>, <code>ZEV_PG_PORT</code>, <code>ZEV_PG_DATABASE=tasknotes</code>, <code>ZEV_PG_USERNAME=tasknotes_app</code>, <code>ZEV_PG_PASSWORD</code>, <code>ZEV_PG_CA</code> (the absolute CA file path), and <code>ZEV_PG_TEST_DATABASE=tasknotes_test</code>. Use your operator’s exact DNS hostname; the certificate must match it. Supply the password through your environment’s secret mechanism, not a literal command saved in shell history. Never commit it or package it in configuration.</p>
+<p>Create the password, account and model modules below. Usernames are permanent account IDs. Password verification stores a salted PBKDF2-HMAC-SHA-256 result, never the original password. The model passes an explicit store, so the same record operations work from pages, jobs and tests.</p>
+<details class="explainer"><summary>Create account verification and the model</summary>
+<div class="code-block"><div class="code-label">src/tasknotes_password.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_password).
+-export([hash/1, verify/2, dummy/0]).
+
+-define(ITERATIONS, 600000).
+-define(MAX_PASSWORD_BYTES, 1024).
+
+hash(Password) -&gt;
+    case characters(Password) of
+        Chars when is_list(Chars), length(Chars) &gt;= 15 -&gt;
+            Salt = crypto:strong_rand_bytes(16),
+            Hash = derive(Password, Salt),
+            {ok, encode(Salt, Hash)};
+        _ -&gt; {error, invalid_password}
+    end.
+
+verify(Password, Credential) -&gt;
+    case {characters(Password), decode(Credential)} of
+        {Chars, {ok, Salt, Hash}} when is_list(Chars) -&gt;
+            crypto:hash_equals(Hash, derive(Password, Salt));
+        _ -&gt; false
+    end.
+
+%% Public dummy metadata: unknown accounts still perform one ordinary KDF.
+%% This is not an account and can never authenticate a user.
+dummy() -&gt;
+    ~&quot;tasknotes-pbkdf2-sha256$1$600000$AAAAAAAAAAAAAAAAAAAAAA==$f+XMJ3Pd3IuuAjKtWCRYnNvKIR+Ujn9dLXTQXLgN2ss=&quot;.
+
+derive(Password, Salt) -&gt;
+    crypto:pbkdf2_hmac(sha256, Password, Salt, ?ITERATIONS, 32).
+
+characters(Password) when is_binary(Password), byte_size(Password) =&lt; ?MAX_PASSWORD_BYTES -&gt;
+    case unicode:characters_to_list(Password, utf8) of
+        Chars when is_list(Chars) -&gt; Chars;
+        _ -&gt; invalid
+    end;
+characters(_) -&gt; invalid.
+
+encode(Salt, Hash) -&gt;
+    iolist_to_binary([~&quot;tasknotes-pbkdf2-sha256$1$600000$&quot;,
+        base64:encode(Salt), $$, base64:encode(Hash)]).
+
+%% Only this application&#39;s current format is accepted. Stored metadata cannot
+%% ask the verifier to allocate arbitrary memory or run arbitrary work factors.
+decode(&lt;&lt;&quot;tasknotes-pbkdf2-sha256$1$600000$&quot;, Encoded/binary&gt;&gt;)
+        when byte_size(Encoded) =:= 69 -&gt;
+    try
+        [Salt64, Hash64] = binary:split(Encoded, ~&quot;$&quot;),
+        Salt = base64:decode(Salt64),
+        Hash = base64:decode(Hash64),
+        case {byte_size(Salt), byte_size(Hash), encode(Salt, Hash)} of
+            {16, 32, &lt;&lt;&quot;tasknotes-pbkdf2-sha256$1$600000$&quot;, Encoded/binary&gt;&gt;} -&gt;
+                {ok, Salt, Hash};
+            _ -&gt; invalid
+        end
+    catch _:_ -&gt; invalid end;
+decode(_) -&gt; invalid.
+</code></pre></div>
+<div class="code-block"><div class="code-label">src/tasknotes_accounts.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_accounts).
+-export([schema/0, create/2, create_prompt/1, verify/2]).
+
+schema() -&gt; #{attributes =&gt; #{password_hash =&gt; text}}.
+
+create(Username, Password) -&gt;
+    case valid_username(Username) of
+        false -&gt; {error, invalid_username};
+        true -&gt;
+            try
+                case tasknotes_password:hash(Password) of
+                    {error, invalid_password} -&gt; {error, invalid_password};
+                    {ok, Credential} -&gt;
+                        Store = tasknotes_db:open(),
+                        case zev_data:create(Store, account,
+                                #{password_hash =&gt; Credential}, #{id =&gt; Username}) of
+                            {ok, _} -&gt; {ok, Username};
+                            {error, conflict} -&gt; {error, conflict};
+                            _ -&gt; {error, unavailable}
+                        end
+                end
+            catch _:_ -&gt; {error, unavailable} end
+    end.
+
+%% Use from the stopped application&#39;s operator shell or release console_clean.
+%% The password is read with terminal echo disabled, outside shell history.
+create_prompt(Username) -&gt;
+    case valid_username(Username) of
+        false -&gt; {error, invalid_username};
+        true -&gt;
+            %% Use this shell&#39;s I/O device; Rebar&#39;s shell can differ from `user`.
+            Device = group_leader(),
+            Options = io:getopts(Device),
+            case proplists:get_value(encoding, Options) of
+                Encoding when Encoding =:= unicode; Encoding =:= utf8 -&gt;
+                    prompt(Device, Username, Options);
+                _ -&gt; {error, unicode_terminal_required}
+            end
+    end.
+
+prompt(Device, Username, Options) -&gt;
+    Restore = [{Key, proplists:get_value(Key, Options)} || Key &lt;- [echo, line_history, log]],
+    ok = io:setopts(Device, [{echo, false}, {line_history, false}, {log, none}]),
+    try
+        case io:get_line(Device, io_lib:format(&quot;Password for ~ts: &quot;, [Username])) of
+            Chars when is_list(Chars); is_binary(Chars) -&gt;
+                Password = unicode:characters_to_binary(string:chomp(Chars)),
+                create(Username, Password);
+            _ -&gt; {error, invalid_password}
+        end
+    after
+        ok = io:setopts(Device, Restore),
+        io:format(&quot;~n&quot;)
+    end.
+
+verify(Username, Password) -&gt;
+    case valid_username(Username) of
+        false -&gt; error;
+        true -&gt;
+            try
+                Store = tasknotes_db:open(),
+                case zev_data:find(Store, account, Username) of
+                    {ok, #{attributes := #{password_hash := Credential}}} -&gt;
+                        case tasknotes_password:verify(Password, Credential) of
+                            true -&gt; {ok, Username};
+                            false -&gt; error
+                        end;
+                    not_found -&gt;
+                        _ = tasknotes_password:verify(Password, tasknotes_password:dummy()),
+                        error;
+                    _ -&gt; {error, unavailable}
+                end
+            catch _:_ -&gt; {error, unavailable} end
+    end.
+
+%% Usernames are immutable resource IDs; no trimming or case conversion.
+valid_username(&lt;&lt;First, Rest/binary&gt;&gt;) when First &gt;= $a, First =&lt; $z,
+        byte_size(Rest) &lt; 64 -&gt; username_tail(Rest);
+valid_username(_) -&gt; false.
+
+username_tail(&lt;&lt;&gt;&gt;) -&gt; true;
+username_tail(&lt;&lt;Char, Rest/binary&gt;&gt;) when
+        Char &gt;= $a, Char =&lt; $z; Char &gt;= $0, Char =&lt; $9; Char =:= $_ -&gt;
+    username_tail(Rest);
+username_tail(_) -&gt; false.
+</code></pre></div>
+<div class="code-block"><div class="code-label">src/tasknotes_todo.erl · complete file</div><pre tabindex="0"><code>%% Application-owned model. Pass a store explicitly from HTTP, jobs, or tests.
+-module(tasknotes_todo).
+-export([schema/0, validate/1, list/2, find/2, create/2, update/4, delete/3]).
+
+schema() -&gt; #{attributes =&gt; #{title =&gt; text, completed =&gt; boolean, owner_id =&gt; text}}.
+
+list(Store, Query) -&gt; zev_data:query(Store, todo, Query).
+find(Store, Id) -&gt; zev_data:find(Store, todo, Id).
+create(Store, #{owner_id := Owner} = Attributes) when is_binary(Owner), byte_size(Owner) &gt; 0 -&gt;
+    case validate(Attributes) of
+        ok -&gt; zev_data:create(Store, todo, Attributes);
+        Error -&gt; Error
+    end;
+create(_, _) -&gt;
+    {error, {validation, [#{path =&gt; [owner_id], code =&gt; required}]}}.
+update(Store, Id, Changes, Revision) -&gt;
+    case validate(Changes) of
+        ok -&gt; zev_data:update(Store, todo, Id, Changes, #{if_revision =&gt; Revision});
+        Error -&gt; Error
+    end.
+delete(Store, Id, Revision) -&gt;
+    zev_data:delete(Store, todo, Id, #{if_revision =&gt; Revision}).
+
+%% Validate only submitted fields: updates can be partial. Add application
+%% requirements here; scalar types alone do not imply a required/nonempty value.
+validate(Attributes) when is_map(Attributes) -&gt;
+    Fields = maps:get(attributes, schema()),
+    Issues = lists:filtermap(fun({Field, Value}) -&gt;
+        Code = case maps:find(Field, Fields) of
+            error -&gt; unknown_field;
+            {ok, Kind} -&gt; case valid(Kind, Value) of true -&gt; ok; false -&gt; invalid_type end
+        end,
+        case Code of ok -&gt; false; _ -&gt; {true, #{path =&gt; [Field], code =&gt; Code}} end
+    end, lists:sort(maps:to_list(Attributes))),
+    case Issues of [] -&gt; ok; _ -&gt; {error, {validation, Issues}} end;
+validate(_) -&gt; {error, {validation, [#{path =&gt; [], code =&gt; expected_map}]}}.
+
+valid({nullable, _}, null) -&gt; true;
+valid({nullable, Kind}, Value) -&gt; valid(Kind, Value);
+valid(text, Value) when is_binary(Value) -&gt; unicode:characters_to_binary(Value) =:= Value;
+valid(integer, Value) -&gt; is_integer(Value);
+valid(boolean, Value) -&gt; is_boolean(Value);
+valid(_, _) -&gt; false.
+</code></pre></div>
+</details>
+
+<p>Replace the generated database module. Its trusted mapping connects those resources to your SQL columns. The app supervises a fixed pool of four verified TLS connections, with five-second connection and operation deadlines. The operator helper waits for readiness before creating accounts.</p>
+<div class="code-block"><div class="code-label">src/tasknotes_db.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_db).
+-export([pool_config/0, mapping/0, open/0, assign/2, start/0, wait/0]).
+
+pool_config() -&gt;
+    #{host =&gt; os:getenv(&quot;ZEV_PG_HOST&quot;, &quot;localhost&quot;),
+      port =&gt; list_to_integer(os:getenv(&quot;ZEV_PG_PORT&quot;, &quot;5432&quot;)),
+      database =&gt; os:getenv(&quot;ZEV_PG_DATABASE&quot;, &quot;tasknotes&quot;),
+      username =&gt; os:getenv(&quot;ZEV_PG_USERNAME&quot;, &quot;tasknotes_app&quot;),
+      password =&gt; required(&quot;ZEV_PG_PASSWORD&quot;),
+      ssl =&gt; #{cacertfile =&gt; required(&quot;ZEV_PG_CA&quot;)},
+      size =&gt; 4, connect_timeout =&gt; 5000, query_timeout =&gt; 5000}.
+
+mapping() -&gt;
+    #{pool =&gt; tasknotes_pool, resources =&gt; #{
+        account =&gt; #{table =&gt; {~&quot;private_tasknotes&quot;, ~&quot;accounts&quot;},
+            id =&gt; ~&quot;id&quot;, revision =&gt; ~&quot;revision&quot;, attributes =&gt; #{
+                password_hash =&gt; field(~&quot;password_hash&quot;, ~&quot;password_hash_present&quot;, text)}},
+        todo =&gt; #{table =&gt; {~&quot;private_tasknotes&quot;, ~&quot;todos&quot;},
+            id =&gt; ~&quot;id&quot;, revision =&gt; ~&quot;revision&quot;, attributes =&gt; #{
+                title =&gt; field(~&quot;title&quot;, ~&quot;title_present&quot;, text),
+                completed =&gt; field(~&quot;completed&quot;, ~&quot;completed_present&quot;, boolean),
+                owner_id =&gt; field(~&quot;owner_id&quot;, ~&quot;owner_id_present&quot;, text)}}}}.
+
+open() -&gt; zev_data_postgres:store(mapping()).
+assign(Ctx, Next) -&gt; Next(Ctx#{store =&gt; open()}).
+
+%% Operator shell only: connect before creating accounts, without starting HTTP.
+%% Run the SQL migration separately with the migration owner&#39;s connection.
+start() -&gt;
+    {ok, _} = zev_data_postgres_pool:start_link(tasknotes_pool, pool_config()),
+    case wait() of
+        ok -&gt; ok;
+        Error -&gt; zev_data_postgres_pool:stop(tasknotes_pool), Error
+    end.
+
+wait() -&gt; wait(erlang:monotonic_time(millisecond) + 10000).
+wait(Deadline) -&gt;
+    case zev_data_postgres_pool:ready(tasknotes_pool) of
+        ok -&gt; ok;
+        {error, unavailable} -&gt;
+            case erlang:monotonic_time(millisecond) &gt;= Deadline of
+                true -&gt; {error, unavailable};
+                false -&gt; receive after 100 -&gt; ok end, wait(Deadline)
+            end
+    end.
+
+field(Column, Presence, Type) -&gt;
+    #{column =&gt; Column, presence =&gt; Presence, type =&gt; Type}.
+
+required(Name) -&gt;
+    case os:getenv(Name) of
+        false -&gt; error({missing_environment, Name});
+        Value -&gt; Value
+    end.
+</code></pre></div>
+
+<h2 id="private">4. Add sign-in and private pages</h2>
+<p>Create these sign-in files and replace <code>src/tasknotes.erl</code>. A successful login rotates the session identifier and form-protection token. Logout clears the session. Private routes check sign-in before assigning the store; the public home remains available while the database is unavailable.</p>
+<p><code>zev_web:group/2</code> applies browser protection and sign-in checks before each route’s store assignment. Logout stays in the signed-in group without a store; the home and login routes remain outside it. Each todo route chooses its action explicitly with <code>zev_view:page(Module, Action)</code>.</p>
+<details class="explainer"><summary>Create login, logout and the application routes</summary>
+<div class="code-block"><div class="code-label">src/tasknotes_auth.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_auth).
+-export([require/2, verify/2]).
+
+require(Ctx, Next) -&gt;
+    case zev_session:get(user_id, Ctx, undefined) of
+        undefined -&gt; zev_http:redirect(~&quot;/login&quot;);
+        UserId -&gt; Next(zev_http:assign(user_id, UserId, Ctx))
+    end.
+
+verify(Username, Password) -&gt; tasknotes_accounts:verify(Username, Password).
+</code></pre></div>
+<div class="code-block"><div class="code-label">src/tasknotes_login_page.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_login_page).
+-behaviour(zev_page).
+-export([get/1, post/1, render/1]).
+
+get(Ctx) -&gt;
+    case zev_session:get(user_id, Ctx, undefined) of
+        undefined -&gt; {render, #{message =&gt; &lt;&lt;&gt;&gt;}};
+        _ -&gt; zev_http:redirect(&lt;&lt;&quot;/todos&quot;&gt;&gt;)
+    end.
+
+post(#{state := #{form := Fields}}) -&gt;
+    Username = maps:get(&lt;&lt;&quot;username&quot;&gt;&gt;, Fields, &lt;&lt;&gt;&gt;),
+    Password = maps:get(&lt;&lt;&quot;password&quot;&gt;&gt;, Fields, &lt;&lt;&gt;&gt;),
+    case tasknotes_auth:verify(Username, Password) of
+        {ok, VerifiedUserId} -&gt;
+            zev_session:renew(#{user_id =&gt; VerifiedUserId},
+                zev_http:redirect(&lt;&lt;&quot;/todos&quot;&gt;&gt;));
+        error -&gt; {render, #{message =&gt; ~&quot;Incorrect login.&quot;}, #{status =&gt; 422}};
+        {error, unavailable} -&gt;
+            {render, #{message =&gt; ~&quot;Sign-in is temporarily unavailable. Try again later.&quot;},
+                #{status =&gt; 503}}
+    end.
+
+render(Ctx) -&gt; zev_view:template(Ctx, &lt;&lt;&quot;login&quot;&gt;&gt;).
+</code></pre></div>
+<div class="code-block"><div class="code-label">priv/views/login.mustache · complete file</div><pre tabindex="0"><code>&lt;h1&gt;Sign in&lt;/h1&gt;
+&lt;p&gt;{{data.message}}&lt;/p&gt;
+&lt;form method=&quot;post&quot; action=&quot;/login&quot;&gt;
+  &lt;input type=&quot;hidden&quot; name=&quot;csrf&quot; value=&quot;{{state.csrf}}&quot;&gt;
+  &lt;label&gt;Username &lt;input name=&quot;username&quot; autocomplete=&quot;username&quot;&gt;&lt;/label&gt;
+  &lt;label&gt;Password &lt;input type=&quot;password&quot; name=&quot;password&quot; autocomplete=&quot;current-password&quot;&gt;&lt;/label&gt;
+  &lt;button type=&quot;submit&quot;&gt;Sign in&lt;/button&gt;
+&lt;/form&gt;
+</code></pre></div>
+<div class="code-block"><div class="code-label">src/tasknotes_logout.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_logout).
+-export([handle/1]).
+
+handle(_) -&gt;
+    zev_session:clear(zev_http:redirect(&lt;&lt;&quot;/login&quot;&gt;&gt;)).
+</code></pre></div>
+<div class="code-block"><div class="code-label">src/tasknotes.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes).
+-behaviour(zev_app).
+-export([routes/0, config/0, children/0]).
+
+routes() -&gt;
+    Browser = [zev:browser()],
+    Auth = fun tasknotes_auth:require/2,
+    Store = [fun tasknotes_db:assign/2],
+    [{get, ~&quot;/&quot;, zev_view:page(tasknotes_home_page)},
+     {get, ~&quot;/login&quot;, Browser, zev_view:page(tasknotes_login_page)},
+     {post, ~&quot;/login&quot;, Browser, zev_view:page(tasknotes_login_page)}] ++
+    zev_web:group([zev:browser(), Auth], [
+        {post, ~&quot;/logout&quot;, fun tasknotes_logout:handle/1},
+        {get, ~&quot;/todos&quot;, Store, zev_view:page(tasknotes_todo_page, index)},
+        {get, ~&quot;/todos/new&quot;, Store, zev_view:page(tasknotes_todo_page, new)},
+        {post, ~&quot;/todos&quot;, Store, zev_view:page(tasknotes_todo_page, create)},
+        {get, ~&quot;/todos/:id&quot;, Store, zev_view:page(tasknotes_todo_page, show)},
+        {get, ~&quot;/todos/:id/edit&quot;, Store, zev_view:page(tasknotes_todo_page, edit)},
+        {post, ~&quot;/todos/:id&quot;, Store, zev_view:page(tasknotes_todo_page, update)},
+        {post, ~&quot;/todos/:id/delete&quot;, Store, zev_view:page(tasknotes_todo_page, delete)}]).
+
+config() -&gt;
+    {ok, Ip} = inet:parse_address(os:getenv(&quot;BIND_IP&quot;, &quot;127.0.0.1&quot;)),
+    #{ip =&gt; Ip, views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;},
+      sessions =&gt; #{store =&gt; memory,
+          origin =&gt; list_to_binary(os:getenv(&quot;APP_ORIGIN&quot;, &quot;http://127.0.0.1:8080&quot;)),
+          development_http =&gt; true}}.
+
+children() -&gt;
+    [zev_data_postgres_pool:child_spec(tasknotes_pool, tasknotes_db:pool_config())].
+</code></pre></div>
+</details>
+
+<p>Replace the page and index template below. Lists filter by the verified account ID. Creation ignores submitted ownership fields and supplies ownership on the server; every detail, edit, update and delete checks the owner. Another user’s record returns 404. Revision checks protect competing edits; they do not grant permission.</p>
+<details class="explainer"><summary>Replace the private todo page and list</summary>
+<div class="code-block"><div class="code-label">src/tasknotes_todo_page.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_todo_page).
+-behaviour(zev_page).
+-export([index/1, new/1, show/1, edit/1, create/1, update/1, delete/1, render/1]).
+
+index(#{store := Store, state := #{user_id := UserId}} = Ctx) -&gt;
+    index(Store, UserId, Ctx).
+
+new(_Ctx) -&gt;
+    form(~&quot;new&quot;, ~&quot;/todos&quot;, zev_form:values(fields(), #{}), &lt;&lt;&gt;&gt;, &lt;&lt;&gt;&gt;, 200).
+
+show(#{store := Store, state := #{user_id := UserId}} = Ctx) -&gt;
+    detail(Store, UserId, zev_http:param(~&quot;id&quot;, Ctx), ~&quot;show&quot;).
+
+edit(#{store := Store, state := #{user_id := UserId}} = Ctx) -&gt;
+    detail(Store, UserId, zev_http:param(~&quot;id&quot;, Ctx), ~&quot;edit&quot;).
+
+create(#{store := Store, state := #{form := Fields, user_id := UserId}}) -&gt;
+    save(Store, UserId, new, Fields).
+
+update(#{store := Store, params := #{~&quot;id&quot; := Id},
+        state := #{form := Fields, user_id := UserId}}) -&gt;
+    save(Store, UserId, {edit, Id}, Fields).
+
+delete(#{store := Store, params := #{~&quot;id&quot; := Id},
+        state := #{form := Fields, user_id := UserId}}) -&gt;
+    remove(Store, UserId, Id, Fields).
+
+index(Store, UserId, Ctx) -&gt;
+    case zev_http:query(Ctx) of
+        {ok, Params} when map_size(Params) =:= 0 -&gt;
+            Query = #{limit =&gt; 100, filter =&gt; #{owner_id =&gt; UserId}},
+            case tasknotes_todo:list(Store, Query) of
+                {ok, #{data := Rows, meta := #{has_more := More}}} -&gt;
+                    {render, #{view =&gt; ~&quot;index&quot;, more =&gt; More,
+                        members =&gt; [summary(Row) || Row &lt;- Rows]}};
+                {error, _} -&gt; unavailable()
+            end;
+        _ -&gt; zev_http:text(400,
+            ~&quot;This list does not support search or pagination. Open /todos.&quot;)
+    end.
+
+summary(#{id := Id, attributes := Attributes}) -&gt;
+    Label = case maps:get(title, Attributes, Id) of &lt;&lt;&gt;&gt; -&gt; Id; Value -&gt; Value end,
+    #{id =&gt; Id, label =&gt; Label, url =&gt; path(Id)}.
+
+detail(Store, UserId, Id, View) -&gt;
+    case owned(Store, UserId, Id) of
+        {ok, #{attributes := Attributes, meta := #{revision := Revision}}} -&gt;
+            form(View, path(Id), zev_form:values(fields(), Attributes), Revision, &lt;&lt;&gt;&gt;, 200);
+        not_found -&gt; not_found();
+        {error, _} -&gt; unavailable()
+    end.
+
+save(Store, UserId, Target, Fields) -&gt;
+    Form = zev_form:cast(fields(), Fields),
+    Revision = maps:get(&lt;&lt;&quot;revision&quot;&gt;&gt;, Fields, &lt;&lt;&gt;&gt;),
+    Result = case Form of
+        #{errors := [], attributes := Attributes} -&gt;
+            persist(Store, UserId, Target, Attributes, Revision);
+        #{errors := Issues} -&gt; {error, {validation, Issues}}
+    end,
+    case Result of
+        {ok, #{id := Id}} -&gt; zev_http:redirect(path(Id));
+        {error, {validation, Errors}} -&gt; failed_form(Target, Form#{errors =&gt; Errors}, Revision,
+            &lt;&lt;&quot;Check the fields and try again.&quot;&gt;&gt;, 422);
+        {error, conflict} -&gt; failed_form(Target, Form, Revision,
+            &lt;&lt;&quot;This todo changed. Open the latest version before trying again.&quot;&gt;&gt;, 409);
+        not_found -&gt; not_found();
+        {error, _} -&gt; unavailable()
+    end.
+
+persist(Store, UserId, new, Attributes, _) -&gt;
+    tasknotes_todo:create(Store, Attributes#{owner_id =&gt; UserId});
+persist(Store, UserId, {edit, Id}, Attributes, Revision)
+        when is_binary(Revision), byte_size(Revision) &gt; 0, byte_size(Revision) =&lt; 1024 -&gt;
+    case owned(Store, UserId, Id) of
+        {ok, _} -&gt; tasknotes_todo:update(Store, Id, Attributes, Revision);
+        Other -&gt; Other
+    end;
+persist(_, _, {edit, _}, _, _) -&gt;
+    {error, {validation, [#{path =&gt; [revision], code =&gt; required}]}}.
+
+remove(Store, UserId, Id, Fields) -&gt;
+    Revision = maps:get(&lt;&lt;&quot;revision&quot;&gt;&gt;, Fields, &lt;&lt;&gt;&gt;),
+    case owned(Store, UserId, Id) of
+        {ok, _} when is_binary(Revision), byte_size(Revision) &gt; 0,
+                byte_size(Revision) =&lt; 1024 -&gt;
+            case tasknotes_todo:delete(Store, Id, Revision) of
+                ok -&gt; zev_http:redirect(&lt;&lt;&quot;/todos&quot;&gt;&gt;);
+                {error, conflict} -&gt; zev_http:text(409, &lt;&lt;&quot;This todo changed. Reload before deleting.&quot;&gt;&gt;);
+                not_found -&gt; not_found();
+                {error, _} -&gt; unavailable()
+            end;
+        {ok, _} -&gt; zev_http:text(422, &lt;&lt;&quot;A revision is required.&quot;&gt;&gt;);
+        not_found -&gt; not_found();
+        {error, _} -&gt; unavailable()
+    end.
+
+owned(Store, UserId, Id) -&gt;
+    case tasknotes_todo:find(Store, Id) of
+        {ok, #{attributes := #{owner_id := UserId}} = Todo} -&gt; {ok, Todo};
+        {ok, _OtherUser} -&gt; not_found;
+        Other -&gt; Other
+    end.
+
+failed_form(new, Form, Revision, Message, Status) -&gt;
+    form(~&quot;new&quot;, ~&quot;/todos&quot;, Form, Revision, Message, Status);
+failed_form({edit, Id}, Form, Revision, Message, Status) -&gt;
+    form(~&quot;edit&quot;, path(Id), Form, Revision, Message, Status).
+
+form(View, Action, Form, Revision, Message, Status) -&gt;
+    Data = zev_form:data(fields(), Form),
+    {render, Data#{view =&gt; View, action =&gt; Action, collection_url =&gt; ~&quot;/todos&quot;,
+        delete_url =&gt; &lt;&lt;Action/binary, &quot;/delete&quot;&gt;&gt;,
+        edit_url =&gt; &lt;&lt;Action/binary, &quot;/edit&quot;&gt;&gt;, revision =&gt; Revision,
+        message =&gt; Message}, #{status =&gt; Status}}.
+
+fields() -&gt; [{~&quot;title&quot;, title, text}, {~&quot;completed&quot;, completed, boolean}].
+
+path(Id) -&gt; &lt;&lt;&quot;/todos/&quot;, (uri_string:quote(Id))/binary&gt;&gt;.
+not_found() -&gt; zev_http:text(404, &lt;&lt;&quot;Todo not found&quot;&gt;&gt;).
+unavailable() -&gt; zev_http:text(503, &lt;&lt;&quot;Storage unavailable.&quot;&gt;&gt;).
+render(#{data := #{view := View}} = Ctx) -&gt; zev_view:template(Ctx, &lt;&lt;&quot;todo/&quot;, View/binary&gt;&gt;).
+</code></pre></div>
+<div class="code-block"><div class="code-label">priv/views/todo/index.mustache · complete file</div><pre tabindex="0"><code>&lt;h1&gt;todo records&lt;/h1&gt;
+&lt;form method=&quot;post&quot; action=&quot;/logout&quot;&gt;
+  &lt;input type=&quot;hidden&quot; name=&quot;csrf&quot; value=&quot;{{state.csrf}}&quot;&gt;
+  &lt;button type=&quot;submit&quot;&gt;Sign out&lt;/button&gt;
+&lt;/form&gt;
+&lt;p&gt;&lt;a href=&quot;/todos/new&quot;&gt;Create a record&lt;/a&gt;&lt;/p&gt;
+&lt;ul&gt;
+{{#data.members}}&lt;li&gt;&lt;a href=&quot;{{url}}&quot;&gt;{{label}}&lt;/a&gt;&lt;/li&gt;{{/data.members}}
+{{^data.members}}&lt;li&gt;No records yet.&lt;/li&gt;{{/data.members}}
+&lt;/ul&gt;
+{{#data.more}}&lt;p&gt;Showing the first 100 records. This example has no search or pagination.&lt;/p&gt;{{/data.more}}
+</code></pre></div>
+</details>
+
+<p>Available in Ze’ev 0.4.0, <code>zev_form</code>, included in <code>zev_http</code>, casts only the declared title and completed fields and retains rejected input. The page persists only when casting succeeds, keeps ownership and revision checks explicit, and attaches model-validation issues for field redisplay. An invalid boolean displays an invalid option instead of silently selecting false. See <a href="/zev-docs/docs/forms/">Forms</a>; the PostgreSQL model and adapter have no HTTP dependency.</p>
+<p>This example lists up to 100 todos per account. It has no search or pagination: query parameters return 400 instead of silently displaying an unfiltered result. PostgreSQL persistence does not implement the generator’s optional search feature.</p>
+<h2 id="accounts">5. Create Alice and Bob</h2>
+<p>With the web server stopped, run <code>bin/zev build</code>, then open an operator shell from <code>tasknotes/</code>. It loads crypto without starting the HTTP app:</p>
+<div class="code-block"><div class="code-label">Terminal · tasknotes/</div><pre tabindex="0"><code>rebar3 shell --apps crypto
+</code></pre></div>
+
+<p>At the Erlang prompt, execute the next snippet, including its final period. It opens the existing database and prompts for each account password without echoing your input. Use a UTF-8 terminal and distinct passwords of at least 15 characters. Do not put account passwords in source, commands, environment variables or shell expressions.</p>
+<div class="code-block"><div class="code-label">Erlang operator shell</div><pre tabindex="0"><code>ok = tasknotes_db:start(),
+{ok, ~&quot;alice&quot;} = tasknotes_accounts:create_prompt(~&quot;alice&quot;),
+{ok, ~&quot;bob&quot;} = tasknotes_accounts:create_prompt(~&quot;bob&quot;).
+</code></pre></div>
+
+<p>Expect two hidden password prompts and <code>{ok,&lt;&lt;"bob"&gt;&gt;}</code> after both accounts are created. Run <code>q().</code> to leave the operator shell. Repeating a username returns a conflict without changing its password. A rejected password or username conflict fails the shell match and closes its linked database pool. Reconnect with <code>ok = tasknotes_db:start().</code>, then retry only the failed account’s <code>tasknotes_accounts:create_prompt/1</code> call; do not reset a database containing records you want to retain.</p>
+<h2 id="test">6. Test and try both users</h2>
+<p>Remove generated <code>test/tasknotes_todo_tests.erl</code> and <code>test/tasknotes_todo_page_tests.erl</code>, which assume a public resource. Keep the home-page test. Replace the generated test-store helper and add these tests. They require the separately migrated disposable test database; a missing test database or a name matching the runtime database fails before cleanup.</p>
+<details class="explainer"><summary>Install the isolated application tests</summary>
+<div class="code-block"><div class="code-label">test/tasknotes_test_db.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_test_db).
+-export([with_store/1]).
+
+%% Use only a disposable test database with migration 001 already installed.
+%% This helper deletes its account/todo rows; it never uses the runtime database.
+with_store(Test) when is_function(Test, 1) -&gt;
+    Config = tasknotes_db:pool_config(),
+    TestDatabase = case os:getenv(&quot;ZEV_PG_TEST_DATABASE&quot;) of
+        false -&gt; error({missing_environment, &quot;ZEV_PG_TEST_DATABASE&quot;});
+        Name when Name =/= [] -&gt; Name;
+        _ -&gt; error(empty_test_database)
+    end,
+    case TestDatabase =:= maps:get(database, Config) of
+        true -&gt; error(test_database_must_be_separate);
+        false -&gt; ok
+    end,
+    {ok, _} = zev_data_postgres_pool:start_link(tasknotes_pool, Config#{database =&gt; TestDatabase}),
+    try
+        ok = tasknotes_db:wait(),
+        ok = zev_data_postgres_pool:run(tasknotes_pool, fun(Lease) -&gt;
+            {ok, []} = zev_data_postgres_pool:query(Lease,
+                ~&quot;DELETE FROM private_tasknotes.todos&quot;, []),
+            {ok, []} = zev_data_postgres_pool:query(Lease,
+                ~&quot;DELETE FROM private_tasknotes.accounts&quot;, []),
+            ok
+        end),
+        Test(tasknotes_db:open())
+    after
+        %% An unavailable-storage test can deliberately stop this pool first.
+        case whereis(tasknotes_pool) of
+            undefined -&gt; ok;
+            _ -&gt; zev_data_postgres_pool:stop(tasknotes_pool)
+        end
+    end.
+</code></pre></div>
+<div class="code-block"><div class="code-label">test/tasknotes_auth_tests.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_auth_tests).
+-include_lib(&quot;eunit/include/eunit.hrl&quot;).
+
+public_home_and_private_routes_test() -&gt;
+    {ok, Sessions} = zev_session_memory:start_link(#{}),
+    try
+        App = zev:compile(tasknotes, #{port =&gt; 0, sessions =&gt; #{
+            origin =&gt; ~&quot;https://app.test&quot;, namespace =&gt; ~&quot;auth_test&quot;,
+            store =&gt; {zev_session_memory, Sessions}}}),
+        ?assertMatch(#{status := 200}, zev_web:handle(App, zev_web:request(get, ~&quot;/&quot;))),
+        [begin
+            Response = zev_web:handle(App, zev_web:request(get, Path)),
+            ?assertMatch(#{status := 303, headers := #{~&quot;location&quot; := ~&quot;/login&quot;}}, Response)
+        end || Path &lt;- [~&quot;/todos&quot;, ~&quot;/todos/new&quot;, ~&quot;/todos/guessed&quot;, ~&quot;/todos/guessed/edit&quot;]]
+    after gen_server:stop(Sessions) end.
+
+invalid_fields_test() -&gt;
+    Fields = #{~&quot;title&quot; =&gt; ~&quot;&lt;keep this&gt;&quot;, ~&quot;completed&quot; =&gt; ~&quot;maybe&quot;},
+    {render, Data, #{status := 422}} = tasknotes_todo_page:create(
+        form(unused, ~&quot;alice&quot;, #{}, Fields)),
+    ?assertEqual(Fields, maps:get(values, Data)),
+    ?assertMatch(#{~&quot;completed&quot; := #{invalid := true, true := false, false := false}},
+        maps:get(selected, Data)),
+    ?assertMatch(#{~&quot;completed&quot; := [#{path := [completed], code := invalid_type}]},
+        maps:get(field_errors, Data)),
+    {render, Unsafe, #{status := 422}} = tasknotes_todo_page:create(
+        form(unused, ~&quot;alice&quot;, #{}, Fields#{~&quot;title&quot; =&gt; &lt;&lt;255&gt;&gt;})),
+    ?assertEqual(&lt;&lt;&gt;&gt;, maps:get(~&quot;title&quot;, maps:get(values, Unsafe))).
+
+ownership_test() -&gt; tasknotes_test_db:with_store(fun(Store) -&gt;
+    ?assertMatch({error, {validation, _}}, tasknotes_todo:create(Store,
+        #{title =&gt; ~&quot;Unowned&quot;, completed =&gt; false})),
+    Created = tasknotes_todo_page:create(form(Store, ~&quot;alice&quot;, #{},
+        #{~&quot;title&quot; =&gt; ~&quot;Alice&#39;s todo&quot;, ~&quot;completed&quot; =&gt; ~&quot;false&quot;, ~&quot;owner_id&quot; =&gt; ~&quot;bob&quot;})),
+    ?assertMatch(#{status := 303}, Created),
+    {ok, #{data := [#{id := Id, attributes := #{owner_id := ~&quot;alice&quot;}, meta := #{revision := Revision}}]}} =
+        tasknotes_todo:list(Store, #{filter =&gt; #{owner_id =&gt; ~&quot;alice&quot;}}),
+    Params = #{~&quot;id&quot; =&gt; Id},
+    ?assertMatch(#{status := 404}, tasknotes_todo_page:show(
+        (context(Store, ~&quot;bob&quot;))#{params =&gt; Params})),
+    Fields = #{~&quot;title&quot; =&gt; ~&quot;Forged&quot;, ~&quot;completed&quot; =&gt; ~&quot;true&quot;, ~&quot;revision&quot; =&gt; Revision},
+    ?assertMatch(#{status := 404}, tasknotes_todo_page:update(
+        form(Store, ~&quot;bob&quot;, Params, Fields))),
+    ?assertMatch(#{status := 404}, tasknotes_todo_page:delete(
+        form(Store, ~&quot;bob&quot;, Params, Fields))),
+    {render, #{members := []}} = tasknotes_todo_page:index(context(Store, ~&quot;bob&quot;)),
+    ?assertMatch(#{status := 303}, tasknotes_todo_page:update(
+        form(Store, ~&quot;alice&quot;, Params, Fields#{~&quot;owner_id&quot; =&gt; ~&quot;bob&quot;}))),
+    {ok, #{attributes := #{title := ~&quot;Forged&quot;, owner_id := ~&quot;alice&quot;},
+        meta := #{revision := Current}}} = tasknotes_todo:find(Store, Id),
+    ?assertMatch({render, _, #{status := 409}}, tasknotes_todo_page:update(
+        form(Store, ~&quot;alice&quot;, Params, Fields))),
+    ?assertMatch(#{status := 303}, tasknotes_todo_page:delete(
+        form(Store, ~&quot;alice&quot;, Params, #{~&quot;revision&quot; =&gt; Current}))),
+    ?assertEqual(not_found, tasknotes_todo:find(Store, Id))
+end).
+
+context(Store, User) -&gt;
+    #{store =&gt; Store, request =&gt; #{query_string =&gt; &lt;&lt;&gt;&gt;}, state =&gt; #{user_id =&gt; User}}.
+
+form(Store, User, Params, Fields) -&gt;
+    #{store =&gt; Store, params =&gt; Params, state =&gt; #{user_id =&gt; User, form =&gt; Fields}}.
+</code></pre></div>
+<div class="code-block"><div class="code-label">test/tasknotes_accounts_tests.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_accounts_tests).
+-include_lib(&quot;eunit/include/eunit.hrl&quot;).
+
+password_test_() -&gt; {timeout, 60, fun password_checks/0}.
+
+password_checks() -&gt;
+    Password = ~&quot;a long unique passphrase&quot;,
+    {ok, First} = tasknotes_password:hash(Password),
+    {ok, Second} = tasknotes_password:hash(Password),
+    ?assertNotEqual(First, Second),
+    ?assert(tasknotes_password:verify(Password, First)),
+    ?assertNot(tasknotes_password:verify(~&quot;wrong&quot;, First)),
+    ?assertNot(tasknotes_password:verify(~&quot;a different passphrase&quot;, First)),
+    ?assertEqual(nomatch, binary:match(First, Password)),
+    Unicode = ~&quot;árvíztűrő tükörfúrógép 🐺&quot;,
+    {ok, UnicodeHash} = tasknotes_password:hash(Unicode),
+    ?assert(tasknotes_password:verify(Unicode, UnicodeHash)),
+    %% Count Unicode code points, not UTF-8 bytes, at account creation.
+    ?assertEqual({error, invalid_password}, tasknotes_password:hash(~&quot;🐺🐺🐺🐺🐺🐺🐺🐺&quot;)),
+    Fifteen = binary:copy(~&quot;a&quot;, 15),
+    {ok, Boundary} = tasknotes_password:hash(Fifteen),
+    ?assert(tasknotes_password:verify(Fifteen, Boundary)),
+    Maximum = binary:copy(~&quot;a&quot;, 1024),
+    {ok, MaximumHash} = tasknotes_password:hash(Maximum),
+    ?assert(tasknotes_password:verify(Maximum, MaximumHash)),
+    [?assertEqual({error, invalid_password}, tasknotes_password:hash(Invalid))
+        || Invalid &lt;- [~&quot;short&quot;, &lt;&lt;255&gt;&gt;, binary:copy(~&quot;a&quot;, 1025), &quot;not a binary&quot;]],
+    [?assertNot(tasknotes_password:verify(Invalid, First))
+        || Invalid &lt;- [&lt;&lt;255&gt;&gt;, binary:copy(~&quot;a&quot;, 1025), undefined]],
+    [?assertNot(tasknotes_password:verify(Password, Invalid))
+        || Invalid &lt;- [~&quot;broken&quot;, undefined, &lt;&lt;255&gt;&gt;,
+            binary:replace(First, ~&quot;$1$&quot;, ~&quot;$2$&quot;),
+            binary:replace(First, ~&quot;600000&quot;, ~&quot;999999&quot;),
+            binary:replace(First, ~&quot;$&quot;, ~&quot;!&quot;, [global]),
+            &lt;&lt;First/binary, 0&gt;&gt;]],
+    ?assert(tasknotes_password:verify(~&quot;public dummy password&quot;, tasknotes_password:dummy())).
+
+accounts_test_() -&gt; {timeout, 60, fun() -&gt; tasknotes_test_db:with_store(fun(Store) -&gt;
+    AlicePassword = ~&quot;Alice has a long passphrase&quot;,
+    BobPassword = ~&quot;Bob has another passphrase&quot;,
+    ?assertEqual({ok, ~&quot;alice&quot;}, tasknotes_accounts:create(~&quot;alice&quot;, AlicePassword)),
+    ?assertEqual({ok, ~&quot;bob&quot;}, tasknotes_accounts:create(~&quot;bob&quot;, BobPassword)),
+    ?assertEqual({ok, ~&quot;alice&quot;}, tasknotes_accounts:verify(~&quot;alice&quot;, AlicePassword)),
+    ?assertEqual({ok, ~&quot;bob&quot;}, tasknotes_accounts:verify(~&quot;bob&quot;, BobPassword)),
+    ?assertEqual(error, tasknotes_accounts:verify(~&quot;alice&quot;, BobPassword)),
+    ?assertEqual(error, tasknotes_accounts:verify(~&quot;missing&quot;, AlicePassword)),
+    ?assertEqual(error, tasknotes_accounts:verify(~&quot;missing&quot;, ~&quot;public dummy password&quot;)),
+    {ok, Before} = zev_data:find(Store, account, ~&quot;alice&quot;),
+    ?assertEqual({error, conflict}, tasknotes_accounts:create(~&quot;alice&quot;, BobPassword)),
+    ?assertEqual({ok, Before}, zev_data:find(Store, account, ~&quot;alice&quot;)),
+    ?assertEqual({ok, ~&quot;alice&quot;}, tasknotes_accounts:verify(~&quot;alice&quot;, AlicePassword)),
+    ?assertEqual({error, invalid_password}, tasknotes_accounts:create(~&quot;carol&quot;, ~&quot;short&quot;)),
+    ?assertEqual(not_found, zev_data:find(Store, account, ~&quot;carol&quot;)),
+    ?assertEqual({error, invalid_password},
+        tasknotes_accounts:create(binary:copy(~&quot;a&quot;, 64), ~&quot;short&quot;)),
+    [?assertEqual({error, invalid_username}, tasknotes_accounts:create(Name, AlicePassword))
+        || Name &lt;- [~&quot;&quot;, ~&quot;Alice&quot;, ~&quot; alice&quot;, ~&quot;alice &quot;, ~&quot;a-b&quot;, ~&quot;éva&quot;, ~&quot;1alice&quot;,
+            binary:copy(~&quot;a&quot;, 65), undefined]],
+    ?assertEqual(error, tasknotes_accounts:verify(~&quot;Alice&quot;, AlicePassword)),
+    ?assertEqual({error, invalid_username}, tasknotes_accounts:create_prompt(~&quot;Alice&quot;)),
+    ok = zev_data_postgres_pool:stop(tasknotes_pool),
+    ?assertEqual({error, unavailable}, tasknotes_accounts:verify(~&quot;alice&quot;, AlicePassword)),
+    ?assertEqual({error, unavailable}, tasknotes_accounts:create(~&quot;carol&quot;, AlicePassword))
+end) end}.
+</code></pre></div>
+<div class="code-block"><div class="code-label">test/tasknotes_postgres_tests.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_postgres_tests).
+-include_lib(&quot;eunit/include/eunit.hrl&quot;).
+
+runtime_permissions_test_() -&gt; {timeout, 30, fun() -&gt;
+    tasknotes_test_db:with_store(fun(_) -&gt;
+        ?assertEqual({ok, [{~&quot;tasknotes_app&quot;, false, false}]}, query(
+            ~&quot;SELECT current_user::text, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user&quot;)),
+        ?assertEqual({ok, [{~&quot;tasknotes_migration&quot;}]}, query(
+            ~&quot;SELECT pg_get_userbyid(nspowner)::text FROM pg_namespace WHERE nspname = &#39;private_tasknotes&#39;&quot;)),
+        ?assertEqual({ok, [{true}]}, query(
+            ~&quot;SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()&quot;)),
+        denied(~&quot;CREATE TABLE private_tasknotes.forbidden (id integer)&quot;),
+        denied(~&quot;ALTER TABLE private_tasknotes.todos ADD COLUMN forbidden integer&quot;),
+        denied(~&quot;SET ROLE tasknotes_migration&quot;)
+    end)
+end}.
+
+query(SQL) -&gt; zev_data_postgres_pool:run(tasknotes_pool, fun(Lease) -&gt;
+    zev_data_postgres_pool:query(Lease, SQL, [])
+end).
+
+denied(SQL) -&gt; zev_data_postgres_pool:run(tasknotes_pool, fun(Lease) -&gt;
+    %% Inspect the trusted SQL result inside the lease; run/2 redacts SQL errors.
+    ?assertEqual({error, {sqlstate, ~&quot;42501&quot;}},
+        zev_data_postgres_pool:query(Lease, SQL, []))
+end).
+</code></pre></div>
+<div class="code-block"><div class="code-label">test/tasknotes_logout_tests.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_logout_tests).
+-include_lib(&quot;eunit/include/eunit.hrl&quot;).
+
+logout_response_test() -&gt;
+    Response = tasknotes_logout:handle(#{}),
+    ?assertMatch(#{status := 303, headers := #{&lt;&lt;&quot;location&quot;&gt;&gt; := &lt;&lt;&quot;/login&quot;&gt;&gt;}}, Response),
+    ?assertEqual([clear], maps:get(zev_session, Response)).
+</code></pre></div>
+</details>
+
+<p>Run <code>bin/zev test</code>; expect passing EUnit tests. Then run <code>bin/zev server --port 8080 --no-reload</code> and open <code>http://127.0.0.1:8080/login</code>. Sign in as Alice, create a todo, and use a separate browser profile to sign in as Bob. Bob’s list excludes Alice’s todo; its direct URL returns 404. Try an invalid form, edit and delete your own disposable todo, and sign out. Stop with <code>q().</code>, restart, and sign in again: your saved account and remaining todo still exist.</p>
+<p>An unavailable database returns 503 for sign-in or private record operations; the public home stays available. Writes are never automatically replayed. If a save loses its response, inspect the latest record before deciding whether to retry; a connection error around commit can leave the write outcome uncertain.</p>
+<h2 id="migration">7. Add a database field</h2>
+<p>Save this as <code>priv/migrations/002_archived.sql</code>. With the app stopped, execute it once as the migration owner in each database using the same <code>psql</code> steps as schema setup. Expect <code>ALTER TABLE</code>. Existing records and revision tokens stay intact; the adapter ignores this unmapped column. Exposing it in a form later would require explicit model, mapping and page changes.</p>
+<div class="code-block"><div class="code-label">priv/migrations/002_archived.sql</div><pre tabindex="0"><code>-- Run as the migration owner; this additive migration can safely run again.
+ALTER TABLE private_tasknotes.todos
+    ADD COLUMN IF NOT EXISTS archived boolean NOT NULL DEFAULT false;
+</code></pre></div>
+
+<h2 id="release">8. Package and move the app</h2>
+<p>From <code>tasknotes/</code>, run:</p>
+<div class="code-block"><div class="code-label">Terminal · tasknotes/</div><pre tabindex="0"><code>bin/zev release
+_build/prod/rel/tasknotes/bin/tasknotes console_clean
+</code></pre></div>
+
+<p>The clean release console loads packaged code without starting HTTP. If this database already contains Alice and Bob, do not recreate them. For a new empty, migrated deployment database, load the packaged libraries, then use the same hidden account prompts:</p>
+<div class="code-block"><div class="code-label">Packaged Erlang console · load libraries</div><pre tabindex="0"><code>ok = code:add_paths(filelib:wildcard(&quot;lib/*/ebin&quot;)),
+{ok, _} = application:ensure_all_started(zev_data_postgres).
+</code></pre></div>
+<div class="code-block"><div class="code-label">Packaged Erlang console · fresh database only</div><pre tabindex="0"><code>ok = tasknotes_db:start(),
+{ok, ~&quot;alice&quot;} = tasknotes_accounts:create_prompt(~&quot;alice&quot;),
+{ok, ~&quot;bob&quot;} = tasknotes_accounts:create_prompt(~&quot;bob&quot;).
+</code></pre></div>
+
+<p>Exit with <code>q().</code>. Copy the entire <code>_build/prod/rel/tasknotes/</code> directory to the target working directory, set the runtime database environment and an accessible CA path there, and run <code>bin/tasknotes foreground</code> from that directory. No source checkout or rebar3 is needed for the packaged app. In a second terminal in the release directory, run <code>bin/tasknotes stop</code>, then restart with the foreground command: sign-in expires, but accounts and todos remain in PostgreSQL. Keep database storage independent of the application’s release directory.</p>
+<p>For public hosting, first follow <a href="/zev-docs/docs/https-deployment/">HTTPS deployment</a>, set <code>development_http =&gt; false</code> in <code>src/tasknotes.erl</code>, set <code>APP_ORIGIN</code> to your public HTTPS origin, and rebuild. Arrange provider/PostgreSQL backups and login rate limits at your public entrance. This check demonstrates a native macOS application release with a Linux PostgreSQL database; it does not establish Linux application or hosted-provider compatibility.</p>
+<p>For a Supabase project URL and API key instead of a SQL connection, continue with <a href="/zev-docs/docs/supabase/">Supabase saved data and login</a>. Database credentials differ from API keys, and a server-only PostgreSQL connection does not add Supabase Auth. See <a href="/zev-docs/docs/postgresql/">adapter behavior and limits</a> and <a href="/zev-docs/docs/releases/">release operations</a> for this PostgreSQL setup.</p>
+</div>
+      <nav class="page-turns mt-[55px] flex gap-3.5 border-t border-line pt-[25px]" aria-label="Previous and next guide">
+        <a href="/zev-docs/docs/postgresql/"><span>← Previous</span><strong>PostgreSQL</strong></a>
+        <a class="next" href="/zev-docs/docs/tailwind/"><span>Next →</span><strong>Tailwind CSS</strong></a>
+      </nav>
+      <footer class="article-footer flex justify-between gap-4 pt-[31px] text-[10px] leading-[1.8] text-muted max-[760px]:flex-col max-[760px]:gap-[5px] [&_a]:text-muted"><span>Written for humans. Built with this framework.</span><a href="/zev-docs/docs/development/#troubleshooting">Need a hand?</a></footer>
+    </main>
+    <aside class="on-this-page min-w-0 px-6 pt-[100px] pl-2.5 text-[11px] max-[1150px]:hidden [&_nav]:sticky [&_nav]:top-8"><nav aria-label="On this page"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">On this page</p><a href="#before">Before you start</a><a href="#generate">1. Generate the application</a><a href="#database">2. Prepare two empty databases</a><a href="#connect">3. Connect your application</a><a href="#private">4. Add sign-in and private pages</a><a href="#accounts">5. Create Alice and Bob</a><a href="#test">6. Test and try both users</a><a href="#migration">7. Add a database field</a><a href="#release">8. Package and move the app</a></nav><div class="rail-note"><span class="status-dot mr-[5px] inline-block size-[5px] rounded-full bg-[#769054]" aria-hidden="true"></span> A framework in progress<p>The guides describe what exists today. Names and APIs may change.</p></div></aside>
+  </div>
+</body>
+</html>

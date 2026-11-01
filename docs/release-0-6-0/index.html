@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Release changes and coordinated upgrade instructions.">
+  <title>Release 0.6.0 · Ze'ev documentation</title>
+  <link rel="stylesheet" href="/zev-docs/static/built/tailwind.css">
+</head>
+<body class="" data-layout="docs">
+  <a class="skip-link fixed -top-20 left-[18px] z-5 bg-ink p-3.5 text-white focus:top-3" href="#content">Skip to content</a>
+  <header class="docs-header flex h-[84px] items-center justify-between gap-5 border-b border-line bg-paper px-[38px] max-[1150px]:px-[26px] max-[760px]:h-[72px] max-[760px]:px-5">
+    <a class="wordmark flex items-center gap-[13px] text-[19px] font-[750] tracking-[-0.5px] text-ink no-underline" href="/zev-docs/" aria-label="Ze'ev documentation home"><span class="brand-mark grid size-[34px] place-items-center rounded-[9px] bg-ink pb-1 text-paper font-[Georgia,serif] text-[29px] italic" aria-hidden="true">z.</span><span>Ze'ev <span class="brand-divider mx-[7px] font-normal text-[#a1a79b]">/</span> <span class="brand-label text-[15px] font-[450] tracking-normal max-[760px]:text-[13px]">Erlang</span></span></a>
+    <div class="header-links flex items-center gap-[30px] text-[13px] max-[760px]:gap-3 max-[760px]:text-[11px] [&_a]:no-underline"><span class="version rounded-[5px] border border-line px-2.5 py-[7px] font-mono text-[11px] text-muted max-[760px]:hidden">experimental</span><a href="/zev-docs/docs/local-examples/">Try the guides locally <span aria-hidden="true">↗</span></a></div>
+  </header>
+  <div class="docs-shell mx-auto grid max-w-[1480px] grid-cols-[250px_minmax(0,800px)_218px] min-[1500px]:grid-cols-[260px_minmax(0,930px)_230px] max-[1150px]:grid-cols-[225px_minmax(0,1fr)] max-[760px]:block">
+    <aside class="sidebar min-w-0 border-r border-line px-6 pt-[35px] pb-10 max-[1150px]:px-[22px] max-[760px]:border-r-0 max-[760px]:border-b max-[760px]:p-0">
+      <div class="desktop-nav sticky top-[25px] max-[760px]:hidden"><nav aria-label="Documentation">
+  <div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Start here</p><a href="/zev-docs/">Web development in plain Erlang.</a><a href="/zev-docs/docs/installation/">Installation</a><a href="/zev-docs/docs/getting-started/">Your first app</a><a href="/zev-docs/docs/development/">Development</a><a href="/zev-docs/docs/local-examples/">Try the guides locally</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Concepts</p><a href="/zev-docs/docs/how-it-works/">How the parts fit together</a><a href="/zev-docs/docs/erlang-basics/">Just enough Erlang</a><a href="/zev-docs/docs/adapters/">Adapter pattern</a><a href="/zev-docs/docs/routing/">Routing</a><a href="/zev-docs/docs/views/">Pages</a><a href="/zev-docs/docs/templates/">Templates</a><a href="/zev-docs/docs/components/">Components</a><a href="/zev-docs/docs/layouts/">Layouts</a><a href="/zev-docs/docs/html/">HTML in Erlang</a><a href="/zev-docs/docs/markdown/">Markdown</a><a href="/zev-docs/docs/content-collections/">Content collections</a><a href="/zev-docs/docs/static-assets/">Static assets</a><a href="/zev-docs/docs/page-behavior/">Page behavior</a><a href="/zev-docs/docs/state/">Data stores</a><a href="/zev-docs/docs/records/">Records</a><a href="/zev-docs/docs/models/">Models</a><a href="/zev-docs/docs/forms/">Forms</a><a href="/zev-docs/docs/live-pages/">Live pages</a><a href="/zev-docs/docs/middleware/">Middleware</a><a href="/zev-docs/docs/sessions/">Sessions</a><a href="/zev-docs/docs/auth/">Sign in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Tutorials</p><a href="/zev-docs/docs/fieldnotes-start/">1. Start Fieldnotes</a><a href="/zev-docs/docs/fieldnotes-pages/">2. Pages and shared HTML</a><a href="/zev-docs/docs/fieldnotes-live/">3. A live greeting</a><a href="/zev-docs/docs/fieldnotes-forms/">4. An ordinary form</a><a href="/zev-docs/docs/fieldnotes-records/">5. Saved members and books</a><a href="/zev-docs/docs/fieldnotes-sessions/">6. Remember a visitor</a><a href="/zev-docs/docs/fieldnotes-assets/">7. Styles and page behavior</a><a href="/zev-docs/docs/fieldnotes-release/">8. Package Fieldnotes</a><a href="/zev-docs/docs/live-member-editor/">Live member editor</a><a href="/zev-docs/docs/private-todos/">Private todos with sign-in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Deployment</p><a href="/zev-docs/docs/releases/">Package a release</a><a href="/zev-docs/docs/docker/">Docker and containers</a><a href="/zev-docs/docs/https-deployment/">HTTPS</a><a href="/zev-docs/docs/database-operations/">Database operations</a><a href="/zev-docs/docs/static-export/">Static sites &amp; GitHub Pages</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Integrations</p><a href="/zev-docs/docs/supabase/">Private todos with Supabase</a><a href="/zev-docs/docs/supabase-existing/">Supabase integration reference</a><a href="/zev-docs/docs/postgresql/">PostgreSQL</a><a href="/zev-docs/docs/postgresql-app/">Private todos in PostgreSQL</a><a href="/zev-docs/docs/tailwind/">Tailwind CSS</a><a href="/zev-docs/docs/asset-build/">Build CSS with esbuild</a><a href="/zev-docs/docs/asset-manifests/">Fingerprinted assets</a><a href="/zev-docs/docs/durable-sessions/">Durable sessions</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Reference</p><a href="/zev-docs/docs/cli/">Command line</a><a href="/zev-docs/docs/libraries/">Libraries</a><a href="/zev-docs/docs/configuration/">Configuration</a><a href="/zev-docs/docs/glossary/">Glossary</a><a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a><a href="/zev-docs/docs/release-history/">Release history &amp; upgrades</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Release history</p><a href="/zev-docs/docs/release-alpha-4/">Release 0.1.0-alpha.4</a><a href="/zev-docs/docs/release-alpha-5/">Release 0.1.0-alpha.5</a><a href="/zev-docs/docs/release-alpha-6/">Release 0.1.0-alpha.6</a><a href="/zev-docs/docs/release-alpha-7/">Release 0.1.0-alpha.7</a><a href="/zev-docs/docs/release-alpha-8/">Release 0.1.0-alpha.8</a><a href="/zev-docs/docs/release-alpha-9/">Release 0.1.0-alpha.9</a><a href="/zev-docs/docs/release-0-1-0/">Release 0.1.0</a><a href="/zev-docs/docs/release-0-2-0/">Release 0.2.0</a><a href="/zev-docs/docs/release-0-3-0/">Release 0.3.0</a><a href="/zev-docs/docs/release-0-3-1/">Release 0.3.1</a><a href="/zev-docs/docs/release-0-4-0/">Release 0.4.0</a><a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a><a href="/zev-docs/docs/release-0-6-0/" aria-current="page"><span class="active-dot" aria-hidden="true"></span>Release 0.6.0</a><a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a></div>
+</nav>
+<a class="sidebar-example" href="/zev-docs/docs/local-examples/"><span>Learn by trying</span><strong>Try the guides locally →</strong><small>Build pages, forms, and saved data.</small></a>
+</div>
+      <details class="mobile-nav hidden px-[22px] max-[760px]:block [&_summary]:cursor-pointer [&_summary]:list-inside [&_summary]:py-4 [&_summary]:text-xs [&_nav]:py-2.5 [&_.sidebar-example]:mb-6"><summary>Browse documentation</summary><nav aria-label="Documentation">
+  <div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Start here</p><a href="/zev-docs/">Web development in plain Erlang.</a><a href="/zev-docs/docs/installation/">Installation</a><a href="/zev-docs/docs/getting-started/">Your first app</a><a href="/zev-docs/docs/development/">Development</a><a href="/zev-docs/docs/local-examples/">Try the guides locally</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Concepts</p><a href="/zev-docs/docs/how-it-works/">How the parts fit together</a><a href="/zev-docs/docs/erlang-basics/">Just enough Erlang</a><a href="/zev-docs/docs/adapters/">Adapter pattern</a><a href="/zev-docs/docs/routing/">Routing</a><a href="/zev-docs/docs/views/">Pages</a><a href="/zev-docs/docs/templates/">Templates</a><a href="/zev-docs/docs/components/">Components</a><a href="/zev-docs/docs/layouts/">Layouts</a><a href="/zev-docs/docs/html/">HTML in Erlang</a><a href="/zev-docs/docs/markdown/">Markdown</a><a href="/zev-docs/docs/content-collections/">Content collections</a><a href="/zev-docs/docs/static-assets/">Static assets</a><a href="/zev-docs/docs/page-behavior/">Page behavior</a><a href="/zev-docs/docs/state/">Data stores</a><a href="/zev-docs/docs/records/">Records</a><a href="/zev-docs/docs/models/">Models</a><a href="/zev-docs/docs/forms/">Forms</a><a href="/zev-docs/docs/live-pages/">Live pages</a><a href="/zev-docs/docs/middleware/">Middleware</a><a href="/zev-docs/docs/sessions/">Sessions</a><a href="/zev-docs/docs/auth/">Sign in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Tutorials</p><a href="/zev-docs/docs/fieldnotes-start/">1. Start Fieldnotes</a><a href="/zev-docs/docs/fieldnotes-pages/">2. Pages and shared HTML</a><a href="/zev-docs/docs/fieldnotes-live/">3. A live greeting</a><a href="/zev-docs/docs/fieldnotes-forms/">4. An ordinary form</a><a href="/zev-docs/docs/fieldnotes-records/">5. Saved members and books</a><a href="/zev-docs/docs/fieldnotes-sessions/">6. Remember a visitor</a><a href="/zev-docs/docs/fieldnotes-assets/">7. Styles and page behavior</a><a href="/zev-docs/docs/fieldnotes-release/">8. Package Fieldnotes</a><a href="/zev-docs/docs/live-member-editor/">Live member editor</a><a href="/zev-docs/docs/private-todos/">Private todos with sign-in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Deployment</p><a href="/zev-docs/docs/releases/">Package a release</a><a href="/zev-docs/docs/docker/">Docker and containers</a><a href="/zev-docs/docs/https-deployment/">HTTPS</a><a href="/zev-docs/docs/database-operations/">Database operations</a><a href="/zev-docs/docs/static-export/">Static sites &amp; GitHub Pages</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Integrations</p><a href="/zev-docs/docs/supabase/">Private todos with Supabase</a><a href="/zev-docs/docs/supabase-existing/">Supabase integration reference</a><a href="/zev-docs/docs/postgresql/">PostgreSQL</a><a href="/zev-docs/docs/postgresql-app/">Private todos in PostgreSQL</a><a href="/zev-docs/docs/tailwind/">Tailwind CSS</a><a href="/zev-docs/docs/asset-build/">Build CSS with esbuild</a><a href="/zev-docs/docs/asset-manifests/">Fingerprinted assets</a><a href="/zev-docs/docs/durable-sessions/">Durable sessions</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Reference</p><a href="/zev-docs/docs/cli/">Command line</a><a href="/zev-docs/docs/libraries/">Libraries</a><a href="/zev-docs/docs/configuration/">Configuration</a><a href="/zev-docs/docs/glossary/">Glossary</a><a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a><a href="/zev-docs/docs/release-history/">Release history &amp; upgrades</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Release history</p><a href="/zev-docs/docs/release-alpha-4/">Release 0.1.0-alpha.4</a><a href="/zev-docs/docs/release-alpha-5/">Release 0.1.0-alpha.5</a><a href="/zev-docs/docs/release-alpha-6/">Release 0.1.0-alpha.6</a><a href="/zev-docs/docs/release-alpha-7/">Release 0.1.0-alpha.7</a><a href="/zev-docs/docs/release-alpha-8/">Release 0.1.0-alpha.8</a><a href="/zev-docs/docs/release-alpha-9/">Release 0.1.0-alpha.9</a><a href="/zev-docs/docs/release-0-1-0/">Release 0.1.0</a><a href="/zev-docs/docs/release-0-2-0/">Release 0.2.0</a><a href="/zev-docs/docs/release-0-3-0/">Release 0.3.0</a><a href="/zev-docs/docs/release-0-3-1/">Release 0.3.1</a><a href="/zev-docs/docs/release-0-4-0/">Release 0.4.0</a><a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a><a href="/zev-docs/docs/release-0-6-0/" aria-current="page"><span class="active-dot" aria-hidden="true"></span>Release 0.6.0</a><a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a></div>
+</nav>
+<a class="sidebar-example" href="/zev-docs/docs/local-examples/"><span>Learn by trying</span><strong>Try the guides locally →</strong><small>Build pages, forms, and saved data.</small></a>
+</details>
+    </aside>
+    <main id="content" tabindex="-1" class="min-w-0 px-[50px] pt-[39px] pb-7 min-[1500px]:px-[75px] max-[1150px]:px-[38px] max-[760px]:px-[22px] max-[760px]:py-[27px]">
+      <div class="article-topline mb-9 flex justify-between gap-3.5 text-[10px] tracking-[1.4px] text-muted uppercase max-[760px]:mb-[27px] max-[760px]:text-[9px]"><span>Release history</span><span class="plain-label tracking-[0.2px] normal-case max-[760px]:hidden">Plain Erlang. Explained.</span></div>
+      <header class="article-header"><h1>Release 0.6.0</h1><p class="lede">Release changes and coordinated upgrade instructions.</p></header>
+      <div class="article-body text-sm leading-[1.85]"><p>Release 0.6.0 supports independently released UI packages, preserves literal form
+text and makes the concept guides easier to use in an existing app.</p>
+<h2 id="changes">Changes</h2>
+<ul>
+<li>
+<p>Applications can use a separately released Zev UI package without the CLI
+treating it as a framework version mismatch. Upgrade, optional-library setup,
+resource generation and doctor leave plain Git dependencies from other
+repositories on their own versions.</p>
+</li>
+<li>
+<p>Live-page controllers can respond synchronously before and after DOM
+reconciliation with <code>zev:updating</code> and <code>zev:patched</code>. The first event exposes
+the detached next fragment; the second runs before focus and scroll are
+restored. Trusted controllers can preserve local interaction state while
+server-owned content and removal remain authoritative. Submit controls using
+native <code>form</code> attributes now share live reconnect gating.</p>
+</li>
+<li>
+<p>Query strings and URL-encoded forms preserve literal UTF-8 text such as
+<code>R&amp;#D</code> and <code>&amp;#77;</code>. Numeric HTML character references are no longer interpreted
+after percent decoding. Percent escapes still decode once, and <code>+</code> still
+represents a space.</p>
+</li>
+<li>
+<p>Concept pages explain one topic with focused setup and internally consistent
+examples. Views is split into Pages, Templates, Components, Layouts, HTML,
+Markdown and Content collections; State is split into Data stores, Records,
+Models and Forms. Routing, assets, page behavior, middleware, sessions, sign-in
+and live pages follow the same structure. Record examples use one schema,
+asset examples include their required files, and reload instructions
+distinguish development from packaged releases.</p>
+</li>
+<li>
+<p>Full walkthroughs have their own destinations: the live member editor at
+<code>/docs/live-member-editor</code>, private todos at <code>/docs/private-todos</code>, durable
+sessions at <code>/docs/durable-sessions</code>, and the esbuild recipe at
+<code>/docs/asset-build</code>. Update bookmarks to removed sections of the old concept
+pages. Existing tutorial files remain covered by their integration checks;
+the cumulative tutorial is still follow-up work.</p>
+</li>
+<li>
+<p>Zev UI is maintained in <a href="https://github.com/hegyessy/zev_ui">its own repository</a>
+with its own releases, examples and component history. It was a source preview
+in this repository, rather than a package in the published 0.5.0 release.</p>
+</li>
+</ul>
+<h2 id="upgrade">Upgrade</h2>
+<p>Erlang/OTP 28 or newer is still required. Upgrade all direct framework
+packages together. Updating the installed CLI does not update an application's
+dependencies or rewrite its generated files.</p>
+<p>For an app using tagged framework dependencies and no separately released
+Ze'ev-named package, run these commands from its directory:</p>
+<pre><code class="language-sh">bin/zev upgrade 0.6.0 --dry-run
+bin/zev upgrade 0.6.0
+</code></pre>
+<p>The second command updates direct framework pins, resolves dependencies and runs
+the app's tests. Review and commit <code>rebar.config</code>, <code>rebar.config.script</code> when
+present, and <code>rebar.lock</code>.</p>
+<p>If your app uses framework commit refs from the source preview, or its older
+project CLI refuses a separately released package such as <code>zev_ui</code>, make the
+first upgrade manually:</p>
+<ol>
+<li>In <code>rebar.config</code> and <code>rebar.config.script</code> when present, set every direct
+framework <code>git_subdir</code> dependency to <code>{tag, &quot;v0.6.0&quot;}</code>. Preserve its repository
+URL and <code>apps/PACKAGE</code> subdirectory. Leave separately released Git packages on
+their own versions.</li>
+<li>If <code>zev_ui</code> still points to <code>apps/zev_ui</code> in this repository, replace that
+dependency using the installation instructions in the
+<a href="https://github.com/hegyessy/zev_ui">Zev UI repository</a>. Its version is
+independent of 0.6.0.</li>
+<li>Run <code>rebar3 upgrade</code> with every directly declared framework package name as
+an argument, then run <code>bin/zev test</code>. Review and commit the configuration and
+lockfile changes. Subsequent project commands use the updated CLI.</li>
+</ol>
+<p>The manual path also applies to alpha.9 and older project CLIs. Restart
+development servers and rebuild packaged releases after upgrading. See the
+<a href="https://github.com/hegyessy/zev/blob/v0.6.0/README.md#upgrade-an-app">upgrade guide</a>
+for the general workflow.</p>
+</div>
+      <nav class="page-turns mt-[55px] flex gap-3.5 border-t border-line pt-[25px]" aria-label="Previous and next guide">
+        <a href="/zev-docs/docs/release-0-5-0/"><span>← Previous</span><strong>Release 0.5.0</strong></a>
+        <a class="next" href="/zev-docs/docs/release-0-7-0/"><span>Next →</span><strong>Release 0.7.0</strong></a>
+      </nav>
+      <footer class="article-footer flex justify-between gap-4 pt-[31px] text-[10px] leading-[1.8] text-muted max-[760px]:flex-col max-[760px]:gap-[5px] [&_a]:text-muted"><span>Written for humans. Built with this framework.</span><a href="/zev-docs/docs/development/#troubleshooting">Need a hand?</a></footer>
+    </main>
+    <aside class="on-this-page min-w-0 px-6 pt-[100px] pl-2.5 text-[11px] max-[1150px]:hidden [&_nav]:sticky [&_nav]:top-8"><nav aria-label="On this page"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">On this page</p><a href="#changes">Changes</a><a href="#upgrade">Upgrade</a></nav><div class="rail-note"><span class="status-dot mr-[5px] inline-block size-[5px] rounded-full bg-[#769054]" aria-hidden="true"></span> A framework in progress<p>The guides describe what exists today. Names and APIs may change.</p></div></aside>
+  </div>
+</body>
+</html>

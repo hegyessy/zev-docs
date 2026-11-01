@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A clearer path to private resources, stronger development feedback, and simpler maintenance.">
+  <title>Release 0.1.0-alpha.9 · Ze'ev documentation</title>
+  <link rel="stylesheet" href="/zev-docs/static/built/tailwind.css">
+</head>
+<body class="" data-layout="docs">
+  <a class="skip-link fixed -top-20 left-[18px] z-5 bg-ink p-3.5 text-white focus:top-3" href="#content">Skip to content</a>
+  <header class="docs-header flex h-[84px] items-center justify-between gap-5 border-b border-line bg-paper px-[38px] max-[1150px]:px-[26px] max-[760px]:h-[72px] max-[760px]:px-5">
+    <a class="wordmark flex items-center gap-[13px] text-[19px] font-[750] tracking-[-0.5px] text-ink no-underline" href="/zev-docs/" aria-label="Ze'ev documentation home"><span class="brand-mark grid size-[34px] place-items-center rounded-[9px] bg-ink pb-1 text-paper font-[Georgia,serif] text-[29px] italic" aria-hidden="true">z.</span><span>Ze'ev <span class="brand-divider mx-[7px] font-normal text-[#a1a79b]">/</span> <span class="brand-label text-[15px] font-[450] tracking-normal max-[760px]:text-[13px]">Erlang</span></span></a>
+    <div class="header-links flex items-center gap-[30px] text-[13px] max-[760px]:gap-3 max-[760px]:text-[11px] [&_a]:no-underline"><span class="version rounded-[5px] border border-line px-2.5 py-[7px] font-mono text-[11px] text-muted max-[760px]:hidden">experimental</span><a href="/zev-docs/docs/local-examples/">Try the guides locally <span aria-hidden="true">↗</span></a></div>
+  </header>
+  <div class="docs-shell mx-auto grid max-w-[1480px] grid-cols-[250px_minmax(0,800px)_218px] min-[1500px]:grid-cols-[260px_minmax(0,930px)_230px] max-[1150px]:grid-cols-[225px_minmax(0,1fr)] max-[760px]:block">
+    <aside class="sidebar min-w-0 border-r border-line px-6 pt-[35px] pb-10 max-[1150px]:px-[22px] max-[760px]:border-r-0 max-[760px]:border-b max-[760px]:p-0">
+      <div class="desktop-nav sticky top-[25px] max-[760px]:hidden"><nav aria-label="Documentation">
+  <div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Start here</p><a href="/zev-docs/">Web development in plain Erlang.</a><a href="/zev-docs/docs/installation/">Installation</a><a href="/zev-docs/docs/getting-started/">Your first app</a><a href="/zev-docs/docs/development/">Development</a><a href="/zev-docs/docs/local-examples/">Try the guides locally</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Concepts</p><a href="/zev-docs/docs/how-it-works/">How the parts fit together</a><a href="/zev-docs/docs/erlang-basics/">Just enough Erlang</a><a href="/zev-docs/docs/adapters/">Adapter pattern</a><a href="/zev-docs/docs/routing/">Routing</a><a href="/zev-docs/docs/views/">Pages</a><a href="/zev-docs/docs/templates/">Templates</a><a href="/zev-docs/docs/components/">Components</a><a href="/zev-docs/docs/layouts/">Layouts</a><a href="/zev-docs/docs/html/">HTML in Erlang</a><a href="/zev-docs/docs/markdown/">Markdown</a><a href="/zev-docs/docs/content-collections/">Content collections</a><a href="/zev-docs/docs/static-assets/">Static assets</a><a href="/zev-docs/docs/page-behavior/">Page behavior</a><a href="/zev-docs/docs/state/">Data stores</a><a href="/zev-docs/docs/records/">Records</a><a href="/zev-docs/docs/models/">Models</a><a href="/zev-docs/docs/forms/">Forms</a><a href="/zev-docs/docs/live-pages/">Live pages</a><a href="/zev-docs/docs/middleware/">Middleware</a><a href="/zev-docs/docs/sessions/">Sessions</a><a href="/zev-docs/docs/auth/">Sign in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Tutorials</p><a href="/zev-docs/docs/fieldnotes-start/">1. Start Fieldnotes</a><a href="/zev-docs/docs/fieldnotes-pages/">2. Pages and shared HTML</a><a href="/zev-docs/docs/fieldnotes-live/">3. A live greeting</a><a href="/zev-docs/docs/fieldnotes-forms/">4. An ordinary form</a><a href="/zev-docs/docs/fieldnotes-records/">5. Saved members and books</a><a href="/zev-docs/docs/fieldnotes-sessions/">6. Remember a visitor</a><a href="/zev-docs/docs/fieldnotes-assets/">7. Styles and page behavior</a><a href="/zev-docs/docs/fieldnotes-release/">8. Package Fieldnotes</a><a href="/zev-docs/docs/live-member-editor/">Live member editor</a><a href="/zev-docs/docs/private-todos/">Private todos with sign-in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Deployment</p><a href="/zev-docs/docs/releases/">Package a release</a><a href="/zev-docs/docs/docker/">Docker and containers</a><a href="/zev-docs/docs/https-deployment/">HTTPS</a><a href="/zev-docs/docs/database-operations/">Database operations</a><a href="/zev-docs/docs/static-export/">Static sites &amp; GitHub Pages</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Integrations</p><a href="/zev-docs/docs/supabase/">Private todos with Supabase</a><a href="/zev-docs/docs/supabase-existing/">Supabase integration reference</a><a href="/zev-docs/docs/postgresql/">PostgreSQL</a><a href="/zev-docs/docs/postgresql-app/">Private todos in PostgreSQL</a><a href="/zev-docs/docs/tailwind/">Tailwind CSS</a><a href="/zev-docs/docs/asset-build/">Build CSS with esbuild</a><a href="/zev-docs/docs/asset-manifests/">Fingerprinted assets</a><a href="/zev-docs/docs/durable-sessions/">Durable sessions</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Reference</p><a href="/zev-docs/docs/cli/">Command line</a><a href="/zev-docs/docs/libraries/">Libraries</a><a href="/zev-docs/docs/configuration/">Configuration</a><a href="/zev-docs/docs/glossary/">Glossary</a><a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a><a href="/zev-docs/docs/release-history/">Release history &amp; upgrades</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Release history</p><a href="/zev-docs/docs/release-alpha-4/">Release 0.1.0-alpha.4</a><a href="/zev-docs/docs/release-alpha-5/">Release 0.1.0-alpha.5</a><a href="/zev-docs/docs/release-alpha-6/">Release 0.1.0-alpha.6</a><a href="/zev-docs/docs/release-alpha-7/">Release 0.1.0-alpha.7</a><a href="/zev-docs/docs/release-alpha-8/">Release 0.1.0-alpha.8</a><a href="/zev-docs/docs/release-alpha-9/" aria-current="page"><span class="active-dot" aria-hidden="true"></span>Release 0.1.0-alpha.9</a><a href="/zev-docs/docs/release-0-1-0/">Release 0.1.0</a><a href="/zev-docs/docs/release-0-2-0/">Release 0.2.0</a><a href="/zev-docs/docs/release-0-3-0/">Release 0.3.0</a><a href="/zev-docs/docs/release-0-3-1/">Release 0.3.1</a><a href="/zev-docs/docs/release-0-4-0/">Release 0.4.0</a><a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a><a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a><a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a></div>
+</nav>
+<a class="sidebar-example" href="/zev-docs/docs/local-examples/"><span>Learn by trying</span><strong>Try the guides locally →</strong><small>Build pages, forms, and saved data.</small></a>
+</div>
+      <details class="mobile-nav hidden px-[22px] max-[760px]:block [&_summary]:cursor-pointer [&_summary]:list-inside [&_summary]:py-4 [&_summary]:text-xs [&_nav]:py-2.5 [&_.sidebar-example]:mb-6"><summary>Browse documentation</summary><nav aria-label="Documentation">
+  <div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Start here</p><a href="/zev-docs/">Web development in plain Erlang.</a><a href="/zev-docs/docs/installation/">Installation</a><a href="/zev-docs/docs/getting-started/">Your first app</a><a href="/zev-docs/docs/development/">Development</a><a href="/zev-docs/docs/local-examples/">Try the guides locally</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Concepts</p><a href="/zev-docs/docs/how-it-works/">How the parts fit together</a><a href="/zev-docs/docs/erlang-basics/">Just enough Erlang</a><a href="/zev-docs/docs/adapters/">Adapter pattern</a><a href="/zev-docs/docs/routing/">Routing</a><a href="/zev-docs/docs/views/">Pages</a><a href="/zev-docs/docs/templates/">Templates</a><a href="/zev-docs/docs/components/">Components</a><a href="/zev-docs/docs/layouts/">Layouts</a><a href="/zev-docs/docs/html/">HTML in Erlang</a><a href="/zev-docs/docs/markdown/">Markdown</a><a href="/zev-docs/docs/content-collections/">Content collections</a><a href="/zev-docs/docs/static-assets/">Static assets</a><a href="/zev-docs/docs/page-behavior/">Page behavior</a><a href="/zev-docs/docs/state/">Data stores</a><a href="/zev-docs/docs/records/">Records</a><a href="/zev-docs/docs/models/">Models</a><a href="/zev-docs/docs/forms/">Forms</a><a href="/zev-docs/docs/live-pages/">Live pages</a><a href="/zev-docs/docs/middleware/">Middleware</a><a href="/zev-docs/docs/sessions/">Sessions</a><a href="/zev-docs/docs/auth/">Sign in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Tutorials</p><a href="/zev-docs/docs/fieldnotes-start/">1. Start Fieldnotes</a><a href="/zev-docs/docs/fieldnotes-pages/">2. Pages and shared HTML</a><a href="/zev-docs/docs/fieldnotes-live/">3. A live greeting</a><a href="/zev-docs/docs/fieldnotes-forms/">4. An ordinary form</a><a href="/zev-docs/docs/fieldnotes-records/">5. Saved members and books</a><a href="/zev-docs/docs/fieldnotes-sessions/">6. Remember a visitor</a><a href="/zev-docs/docs/fieldnotes-assets/">7. Styles and page behavior</a><a href="/zev-docs/docs/fieldnotes-release/">8. Package Fieldnotes</a><a href="/zev-docs/docs/live-member-editor/">Live member editor</a><a href="/zev-docs/docs/private-todos/">Private todos with sign-in</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Deployment</p><a href="/zev-docs/docs/releases/">Package a release</a><a href="/zev-docs/docs/docker/">Docker and containers</a><a href="/zev-docs/docs/https-deployment/">HTTPS</a><a href="/zev-docs/docs/database-operations/">Database operations</a><a href="/zev-docs/docs/static-export/">Static sites &amp; GitHub Pages</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Integrations</p><a href="/zev-docs/docs/supabase/">Private todos with Supabase</a><a href="/zev-docs/docs/supabase-existing/">Supabase integration reference</a><a href="/zev-docs/docs/postgresql/">PostgreSQL</a><a href="/zev-docs/docs/postgresql-app/">Private todos in PostgreSQL</a><a href="/zev-docs/docs/tailwind/">Tailwind CSS</a><a href="/zev-docs/docs/asset-build/">Build CSS with esbuild</a><a href="/zev-docs/docs/asset-manifests/">Fingerprinted assets</a><a href="/zev-docs/docs/durable-sessions/">Durable sessions</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Reference</p><a href="/zev-docs/docs/cli/">Command line</a><a href="/zev-docs/docs/libraries/">Libraries</a><a href="/zev-docs/docs/configuration/">Configuration</a><a href="/zev-docs/docs/glossary/">Glossary</a><a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a><a href="/zev-docs/docs/release-history/">Release history &amp; upgrades</a></div><div class="nav-group mb-[25px]"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">Release history</p><a href="/zev-docs/docs/release-alpha-4/">Release 0.1.0-alpha.4</a><a href="/zev-docs/docs/release-alpha-5/">Release 0.1.0-alpha.5</a><a href="/zev-docs/docs/release-alpha-6/">Release 0.1.0-alpha.6</a><a href="/zev-docs/docs/release-alpha-7/">Release 0.1.0-alpha.7</a><a href="/zev-docs/docs/release-alpha-8/">Release 0.1.0-alpha.8</a><a href="/zev-docs/docs/release-alpha-9/" aria-current="page"><span class="active-dot" aria-hidden="true"></span>Release 0.1.0-alpha.9</a><a href="/zev-docs/docs/release-0-1-0/">Release 0.1.0</a><a href="/zev-docs/docs/release-0-2-0/">Release 0.2.0</a><a href="/zev-docs/docs/release-0-3-0/">Release 0.3.0</a><a href="/zev-docs/docs/release-0-3-1/">Release 0.3.1</a><a href="/zev-docs/docs/release-0-4-0/">Release 0.4.0</a><a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a><a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a><a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a></div>
+</nav>
+<a class="sidebar-example" href="/zev-docs/docs/local-examples/"><span>Learn by trying</span><strong>Try the guides locally →</strong><small>Build pages, forms, and saved data.</small></a>
+</details>
+    </aside>
+    <main id="content" tabindex="-1" class="min-w-0 px-[50px] pt-[39px] pb-7 min-[1500px]:px-[75px] max-[1150px]:px-[38px] max-[760px]:px-[22px] max-[760px]:py-[27px]">
+      <div class="article-topline mb-9 flex justify-between gap-3.5 text-[10px] tracking-[1.4px] text-muted uppercase max-[760px]:mb-[27px] max-[760px]:text-[9px]"><span>Release history</span><span class="plain-label tracking-[0.2px] normal-case max-[760px]:hidden">Plain Erlang. Explained.</span></div>
+      <header class="article-header"><h1>Release 0.1.0-alpha.9</h1><p class="lede">A clearer path to private resources, stronger development feedback, and simpler maintenance.</p></header>
+      <div class="article-body text-sm leading-[1.85]"><p>Release 0.1.0-alpha.9.</p>
+<p>Alpha.9 makes the path from a new application to a useful, maintainable feature
+much more direct. It also strengthens the development loop, documentation, and
+release tooling without adding runtime dependencies to ordinary applications.</p>
+<h2 id="highlights">Highlights</h2>
+<ul>
+<li>Build a private, searchable resource from one task-oriented guide. The
+resource generator can now add search, meaningful list labels, boolean
+controls, revision-protected deletion, database maintenance wiring, and an
+isolated test store while leaving authentication and authorization policy in
+the application.</li>
+<li>Get clearer feedback during development. Route inventory, consistent option
+errors, safer reload behavior, explicit database commands, and more honest
+project-local dry runs make failures easier to understand and recover from.</li>
+<li>Compose and publish applications with fewer bespoke helpers. Alpha.9 adds
+shared path construction, static export, an adapter guide, improved static
+asset caching/compression, and documented Tailwind and Deno/esbuild paths.</li>
+<li>Maintain the framework with a smaller toolchain. The supported test and
+release workflows now use Erlang and Deno; they no longer require separate
+Python or Node.js installations.</li>
+</ul>
+<h2 id="compatibility">Compatibility</h2>
+<ul>
+<li>Upgrade every Ze'ev dependency together and regenerate the application
+lockfile. Updating Homebrew changes only the global CLI, not an existing
+application's dependency pins.</li>
+<li>Code that matches configuration failures must adopt the new
+<code>{invalid_option, Scope, Key, Reason}</code> tuples described below.</li>
+<li>Static responses now use content-derived ETags, encoding negotiation, and
+conditional-request status codes. Set <code>static.compress</code> to <code>false</code> if an
+application must opt out of prepared gzip responses.</li>
+</ul>
+<h2 id="changes">Detailed changes</h2>
+<ul>
+<li>
+<p>Extend generated resources with opt-in text search, display fields, and
+revision-protected browser deletion. Generate boolean selects, first-resource
+database maintenance wiring, and an isolated Mnesia test helper. Add a
+task-oriented private-resource guide covering login, logout, ownership,
+authorization, testing, and deployment, and clarify project-local CLI
+bootstrap side effects for dry runs.</p>
+</li>
+<li>
+<p>Keep private inputs for manual asset processors outside the development
+watcher's restart path. Only published files refresh the app; saving an input
+or a failed CSS build preserves the running app and browser reload connection.
+Tailwind continues to watch its inputs when configured.</p>
+</li>
+<li>
+<p>Run the asset, Tailwind, Markdown, content, user-guide, durable-session,
+live-directory, reload, documentation, and stream lifecycle tests with Deno from
+<code>tools/browser</code>, whose <code>deno.lock</code> pins Playwright 1.63.0 and <code>@std/assert</code>.
+Install them with <code>deno install --frozen</code> and <code>deno task browsers</code> in that
+directory. The Erlang harness passes inputs as environment variables and
+explicit permissions, an unknown or empty browser selection fails instead of
+running no tests, and a standard-input lifeline lets Playwright close its
+browsers if the harness goes away. Release checks also type-check, lint, and
+format-check the tests, run the non-browser tests, and run a browser smoke
+check with retained logs on tooling changes. The Tailwind check counts
+compiler runs from plain text, so coloured CI output no longer hides them.
+Reload browser checks now use <code>ZEV_TEST_BROWSERS</code> instead of a script path in
+<code>ZEV_BROWSER_CHECK</code>. Manual sessions/HTTPS suites and the asset-fingerprint
+investigation also run with Deno: the suites share a captured Erlang fixture,
+HTTPS retains its exact-wire proxy through Deno's Node compatibility layer,
+and the fingerprint prototype uses <code>Deno.serve</code>, Web Crypto, and pinned esbuild
+0.28.2. The CSS recipe browser check also uses Deno; release CI installs no
+Node/npm tooling or separate Playwright module. All maintained browser and
+asset checks run without a separate Node.js installation.</p>
+</li>
+<li>
+<p>Add an adapters overview to the documentation site. It explains how Ze'ev
+uses adapter modules for rendering, sessions, and records; how an app chooses
+or swaps one; what a swap still requires; and where to start writing your own.</p>
+</li>
+<li>
+<p>Replace the release coordinator and recovery tests with
+<code>escript scripts/release</code> and <code>escript scripts/test_release_automation</code>.
+Preserve reviewed-head validation, immutable tags, interrupted publication,
+and tested Homebrew and standalone-example retries. Release workflows install
+Erlang tooling before coordination; no maintained tooling requires Python.</p>
+</li>
+<li>
+<p>Replace the asset-serving, optional CSS processing, and Tailwind Python
+drivers with <code>escript scripts/test_assets</code>, <code>escript scripts/test_asset_processing</code>,
+and <code>escript scripts/test_tailwind</code>. Preserve browser refresh, compressed wire
+bytes and cache validators, canonical CSS builds and failure retention,
+Tailwind source scanning, coherent code/CSS recovery and clean relocated
+releases. Full distribution integration now needs neither Python nor Node.js.
+Browser assertions and the CSS recipe use Deno.</p>
+</li>
+<li>
+<p>Replace the reload and SSE Python drivers and local live-directory helper
+with <code>escript scripts/test_reload</code>, <code>escript scripts/test_sse</code>, and
+<code>escript scripts/live_directory</code>. Preserve real CLI reloads, failure isolation
+and recovery, opt-out modes, live cards, offline recovery and revision conflicts,
+and browser protection of dirty forms and POST pages across runtime restarts.
+Erlang owns shells and browser processes; browser restart requests are atomic.
+Local prototype preparation uses only OTP and preserves example release pins.</p>
+</li>
+<li>
+<p>Replace the generated-app user-guide, Markdown, and content Python drivers
+with <code>escript scripts/test_user_guides</code>, <code>escript scripts/test_markdown</code>, and
+<code>escript scripts/test_content</code>. Preserve displayed configuration and setup
+expressions, session/CSRF forms and records, browser reload and safe rendering,
+bundle images and bodyless HEAD responses, and relocated releases with hidden
+sources. Erlang prepares canonical snippets and owns application processes;
+Playwright assertions use Deno.</p>
+</li>
+<li>
+<p>Replace the durable-session Python demo helper and test driver with
+<code>escript scripts/durable_sessions</code> and <code>escript scripts/test_durable_sessions</code>.
+Preserve the canonical standalone application, both hostname cookie jars,
+validation and CSRF checks, saved names and revocation across shutdowns and
+crashes, and offline expiry and store lifecycle checks. The local demo helper
+uses OTP-only process launching; browser assertions remain in Playwright,
+with Erlang owning the application VMs and each crash/restart.</p>
+</li>
+<li>
+<p>Replace the data, database-maintenance, and schema-recovery Python drivers with
+<code>escript scripts/test_data</code>, <code>escript scripts/test_database_maintenance</code>, and
+<code>escript scripts/test_database_schema</code>. Preserve real form edits, cursor and
+write persistence across restarts/crashes, offline generated-app and release
+commands, backups and identity/overwrite refusals, and interrupted schema
+change recovery. Executable schema fixtures remain checked against canonical
+guide snippets. Private helpers parse pagination links and submit URL-encoded
+forms, and synchronize direct-response cookies before the next request;
+consumers gain no dependencies.</p>
+</li>
+<li>
+<p>Replace the five embedded Python preparation blocks in <code>scripts/test_docs.sh</code>
+with Erlang functions in the private tooling project. Continue executing the
+displayed shell commands and canonical worker, asset, component, form, and
+minimal-app snippets. Validate SVG with OTP's XML parser and reject missing
+or ambiguous edit anchors. No Python is needed for this shell tutorial check.</p>
+</li>
+<li>
+<p>Replace the generator and path-helper drivers with
+<code>escript scripts/test_generators</code> and <code>escript scripts/test_path_helpers</code>.
+Preserve separately packaged CLI generation, emitted setup guides and tests,
+model contracts, typed/escaped/CSRF-protected forms and competing saves, OTP-only
+router checks, and standalone example HTTP links and redirects. Shared private
+helpers read actual form fields and execute setup expressions in real shells;
+framework consumers retain their dependencies.</p>
+</li>
+<li>
+<p>Replace the standalone directory driver with <code>escript scripts/test_directory</code>
+and retire its Python release-control helper. Preserve real form submissions,
+template/code reloads, graceful restarts, abrupt VM crashes, and packaged
+release persistence with launcher identity and stop checks. Private integration
+tooling uses pinned HTMerl to read form fields; framework consumers gain no
+dependencies. Release scenarios clear inherited node/config overrides before
+adding their intentional settings.</p>
+</li>
+<li>
+<p>Replace the optional-install and database onboarding drivers with
+<code>escript scripts/test_optional_install</code>, preserving the exact displayed
+dependency and database snippets, dependency closures, shared Git pins,
+unchanged lockfiles, and <code>--github</code> and <code>--command PATH</code>. Release checks still
+build an actual OTP release and drive its launcher's <code>rpc</code>, <code>eval</code>, and <code>stop</code>
+commands, verifying node name and OS process ID before writes or stops. They
+now read the displayed release configuration snippets, and editing a generated
+file fails when its expected anchor is missing. Integration helpers supply
+<code>SHELL=/bin/sh</code> to erlexec's port program when <code>SHELL</code> is unset or empty, so
+these checks also run in noninteractive environments.</p>
+</li>
+<li>
+<p>Replace standalone distribution checks with
+<code>escript scripts/test_distribution</code>, preserving package closures, shared Git
+pins, fresh-clone lockfiles, generated consumers, and coordinated upgrades.
+<code>--packages</code> and <code>--github</code> remain available. All modes use Erlang/OTP and
+external build tools; browser assertions retain their current runtime.</p>
+</li>
+<li>
+<p>Replace installed-CLI checks with <code>escript scripts/test_installed_cli</code>,
+preserving generated consumers, route inventories, project delegation, and
+<code>--command PATH</code> for Homebrew validation. Local Git fixtures and URL rewriting
+now use Erlang.</p>
+</li>
+<li>
+<p>Replace the docs CLI driver and generated fake Python executable with
+<code>escript scripts/test_docs_cli</code> and an Erlang fixture. Private tooling gains
+process, HTTP, and disposable-file helpers with ownership and group cleanup;
+pinned <code>erlexec</code> needs <code>make</code> and a C++17 compiler. Use <code>--unit</code> for helper
+tests; Common Test scenario logs live under <code>tools/integration/_build/test/logs/</code>.
+Framework consumers gain no dependencies.</p>
+</li>
+<li>
+<p>Replace release pin checks and updates with <code>escript scripts/release_metadata</code>
+and EUnit tests in the private tooling project. It requires OTP 28+ and
+rebar3, preserves dry-run checks and historical exclusions, and adds
+<code>--root DIRECTORY</code> and <code>--json</code> for callers.</p>
+</li>
+<li>
+<p>Remove the one-off asset benchmark driver and fixture. Preserve their recorded
+findings as historical evidence; benchmark scope will be researched in #80.</p>
+</li>
+<li>
+<p>Add optional, independently usable <code>zev_static</code> for exporting explicit pages
+and assets through an ordinary rendering function. It depends only on the
+router and OTP. Export the documentation catalog with
+<code>escript docs/site/bin/static export</code>. Support root and project-prefix GitHub Pages
+sites, nested directory indexes, generated-link checks, and a publishing
+walkthrough. Static example links lead to local setup instructions; the local
+documentation application keeps its read-only teaching handlers.</p>
+</li>
+<li>
+<p>Replace the contributor documentation checker with
+<code>escript scripts/check_docs</code>, using OTP and the pinned HTMerl parser in a
+private tooling project. It requires OTP 28+ and rebar3; framework consumers
+gain no dependencies. Use <code>--test</code> for checker tests or <code>--root DIRECTORY</code>
+to validate another checkout.</p>
+</li>
+<li>
+<p>Add <code>zev_router:path/2,3</code> for encoded links and redirects from shared route
+patterns, and <code>zev_router:prefix/2</code> for literal hosting prefixes in declarations.
+Accept decoded binary parameter values, enforce the existing path limits, and
+report invalid values or missing/extra keys. Replace the application-owned
+prototype with these OTP-only helpers; demonstrate shared profile addresses and
+page/asset prefixes for the GitHub Pages documentation-export scenario. Helpers
+construct paths; applications still reserve IDs such as <code>new</code> where a literal
+route would win. Static export and named-route verification remain separate.</p>
+</li>
+<li>
+<p>Add <code>zev routes</code> to list explicit methods and paths, including configured
+static files, without starting application workers or a listener. Add
+<code>zev:routes/1,2</code>, <code>zev_web:routes/1</code> for declarations, and
+<code>zev_router:routes/1</code> for compiled routers. Inventories sort by path then method
+and preserve declared parameter names; inferred HEAD/OPTIONS support is
+explained separately. Document the existing routing and decoding contract.</p>
+</li>
+<li>
+<p>Standardize configuration, view, content-loader, and request-log option errors
+as <code>{invalid_option, Scope, Key, Reason}</code> without supplied values. Unknown keys
+now use <code>{invalid_option, Scope, options, {unknown_keys, SortedKeys}}</code> for all
+<code>zev_options:allowed/3</code> consumers, including CORS, sessions, CSRF, and SSE.
+This replaces previous <code>invalid_config</code>, <code>unknown_options</code>,
+<code>unknown_view_options</code>, <code>unknown_content_options</code>, <code>invalid_content_prefix</code>,
+<code>invalid_content_asset_limit</code>, <code>invalid_layout</code>, and request-log error forms;
+update callers that catch those tuples. Reject malformed renderer registrations
+with the same convention and retain sanitized diagnostic hints. Add
+<code>zev_cowboy:addr/1</code> for actual listener bindings and executable configuration
+examples for restoring defaults and replacing renderer aliases.</p>
+</li>
+<li>
+<p>Add optional standalone Tailwind CSS setup with <code>zev new --tailwind</code> and
+<code>zev add tailwind</code>, pinned/checksummed tools, Git-ignored generated CSS, and
+build/release hooks. Development reload publishes templates and CSS together
+after successful compilation. Migrate the documentation layout to Tailwind
+and add an Integrations documentation section with Tailwind as its first page.</p>
+</li>
+<li>
+<p>Document an optional Deno/esbuild CSS recipe with atomic output replacement,
+development reload, and a production build hook that fails before packaging
+incomplete assets. The app owns <code>deno.json</code>, pinned esbuild 0.28.2, and the
+<code>deno.lock</code> created by its first <code>deno task assets</code>. Production runs
+<code>deno task --frozen assets</code>; failed downloads, lock drift, compiler errors or
+warnings, and empty output preserve the previous CSS and packaged release.
+Plain applications still need no JavaScript toolchain.</p>
+</li>
+<li>
+<p>Revalidate static files with content-derived ETags and prepare beneficial gzip
+copies at load time, with correct encoding negotiation and conditional GET/HEAD.
+Originals reserve the existing asset-body budget first; optional gzip uses only
+spare capacity. Set <code>static.compress</code> to <code>false</code> to disable compression. Add MIME
+types for <code>.mjs</code>, <code>.woff</code>, <code>.ttf</code>, <code>.otf</code>, and <code>.avif</code>. This changes default asset
+response headers and adds 304/412/400/406 handling for conditional/encoding requests.</p>
+</li>
+<li>
+<p>Automate coordinated releases through a reviewed release PR, published-tag
+installation checks, and tested Homebrew and standalone-example updates.
+Interrupted releases can resume without moving tags or duplicating PRs.</p>
+</li>
+</ul>
+<h2 id="upgrade">Upgrade</h2>
+<p>Use <code>v0.1.0-alpha.9</code> for all Ze’ev dependencies, including optional libraries. Run <code>rebar3 upgrade</code> with the packages declared in your app, then <code>bin/zev test</code>. Commit both configuration and regenerated lockfile. Rebuild packaged releases. Updating Homebrew only upgrades the global CLI.</p>
+<p>Review the compatibility notes above and the <a href="https://github.com/hegyessy/zev/blob/v0.1.0-alpha.9/docs/releases.md">upgrade guide</a>.</p>
+</div>
+      <nav class="page-turns mt-[55px] flex gap-3.5 border-t border-line pt-[25px]" aria-label="Previous and next guide">
+        <a href="/zev-docs/docs/release-alpha-8/"><span>← Previous</span><strong>Release 0.1.0-alpha.8</strong></a>
+        <a class="next" href="/zev-docs/docs/release-0-1-0/"><span>Next →</span><strong>Release 0.1.0</strong></a>
+      </nav>
+      <footer class="article-footer flex justify-between gap-4 pt-[31px] text-[10px] leading-[1.8] text-muted max-[760px]:flex-col max-[760px]:gap-[5px] [&_a]:text-muted"><span>Written for humans. Built with this framework.</span><a href="/zev-docs/docs/development/#troubleshooting">Need a hand?</a></footer>
+    </main>
+    <aside class="on-this-page min-w-0 px-6 pt-[100px] pl-2.5 text-[11px] max-[1150px]:hidden [&_nav]:sticky [&_nav]:top-8"><nav aria-label="On this page"><p class="nav-label mt-0 mb-3 text-[10px] font-[750] tracking-[1.6px] text-muted uppercase">On this page</p><a href="#highlights">Highlights</a><a href="#compatibility">Compatibility</a><a href="#changes">Detailed changes</a><a href="#upgrade">Upgrade</a></nav><div class="rail-note"><span class="status-dot mr-[5px] inline-block size-[5px] rounded-full bg-[#769054]" aria-hidden="true"></span> A framework in progress<p>The guides describe what exists today. Names and APIs may change.</p></div></aside>
+  </div>
+</body>
+</html>
