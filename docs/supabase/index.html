@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -301,7 +304,7 @@
       </header>
       <div class="article-body"><p>Create <code>tasknotes</code>: an app where people register, sign in, recover forgotten passwords and keep private todos. Ze’ev generates the working application; you supply your Supabase project settings. Optional durable sessions keep users signed in across app restarts.</p>
 <h2 id="before">Before you start</h2>
-<p>Ze'ev <code>v0.7.0</code> includes these account features. Follow <a href="/zev-docs/docs/installation/">Install Ze'ev</a>, then continue with this guide.</p>
+<p>Ze'ev <code>v0.8.0</code> includes these account features. Follow <a href="/zev-docs/docs/installation/">Install Ze'ev</a>, then continue with this guide.</p>
 <p>You need the <a href="/zev-docs/docs/installation/">Ze’ev CLI</a>, Erlang/OTP 28+, rebar3, and a fresh Supabase project with its Data API enabled. Have the project URL and publishable API key ready. For an existing Ze’ev application, use <a href="/zev-docs/docs/supabase-existing/">the integration reference</a>.</p>
 <h2 id="quick-start">1. Create your app</h2>
 <p id="generate">Run these commands from your projects folder. The first previews the files; the second creates the complete application:</p>
@@ -342,7 +345,7 @@ bin/zev server --port 8080 --no-reload</code></pre></div>
 SESSION_DATA_DIR=data/development
 SUPABASE_TOKEN_KEY_FILE=secrets/supabase-token.key
 </code></pre></div>
-<p>For local-account mode, omit <code>SUPABASE_TOKEN_KEY_FILE</code> and make <code>SESSION_DATA_DIR</code> equal <code>LOCAL_ACCOUNT_DIR</code>. Both stores use the same Erlang database. In production, use absolute persistent paths outside the release directory. Ignore <code>data/</code> and <code>secrets/</code> in Git.</p>
+<p>For local accounts, omit <code>SUPABASE_TOKEN_KEY_FILE</code>. Choose a directory such as <code>data/sessions</code> for Mnesia sessions. SQLite keeps accounts in <code>LOCAL_ACCOUNT_DIR</code>. In production, use absolute persistent paths outside the release directory. Ignore <code>data/</code> and <code>secrets/</code> in Git.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · tasknotes/ with the application stopped</div><pre tabindex="0"><code>bin/zev supabase setup --sessions
 bin/zev supabase setup --sessions --apply --offline
 </code></pre></div>

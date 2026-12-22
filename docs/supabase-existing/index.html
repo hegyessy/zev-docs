@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -302,7 +305,7 @@
       <div class="article-body"><p>Add Supabase sign-in and private records to an existing Ze’ev app. This integration reference explains the generated files so you can adapt them while keeping your own routes, pages and business rules. For a fresh app, follow <a href="/zev-docs/docs/supabase/">the generated-app walkthrough</a>.</p>
 <p>Keep all Ze'ev dependencies, including the app's CLI, on the same release tag. See <a href="/zev-docs/docs/layouts/#add">Shared layouts</a>.</p>
 <h2 id="before">Before you start</h2>
-<p>Ze'ev <code>v0.7.0</code> includes these account features. Follow <a href="/zev-docs/docs/installation/">Install Ze'ev</a>, then continue with this guide.</p>
+<p>Ze'ev <code>v0.8.0</code> includes these account features. Follow <a href="/zev-docs/docs/installation/">Install Ze'ev</a>, then continue with this guide.</p>
 <p>The examples use an application named <code>tasknotes</code>. Substitute your own module prefix and merge the shown settings with your existing configuration. Use a fresh Supabase project for the example table; adapting existing production data requires a planned migration.</p>
 <h2 id="generate">1. Generate a reference beside your app</h2>
 <p>From a separate working folder, generate a reference app. This creates files to compare with your application and does not change your existing app:</p>
@@ -505,7 +508,7 @@ SESSION_STORE=memory
 # Setup creates the configured key file if it does not exist.
 # SUPABASE_TOKEN_KEY_FILE=secrets/supabase-token.key
 </code></pre></div>
-<p>Create this configuration module. It explicitly reads <code>tasknotes/.env</code> when present, once when the site starts. <code>zev_env</code> treats the file as fallback values: host environment variables take precedence, and a packaged release can omit the file entirely. Changing the file while serving takes effect after restart. <code>zev_supabase_web:from_env/1</code> builds the connection with the selected account mode and validates its key type; file reading remains explicit application code.</p>
+<p>Create this configuration module. It explicitly reads <code>tasknotes/.env</code> when present, when the site starts. <code>zev_env</code> treats the file as fallback values: host environment variables take precedence, and a packaged release can omit the file entirely. Changing the file while serving takes effect after restart. <code>zev_supabase_web:from_env/1</code> builds the connection with the selected account mode and validates its key type; file reading remains explicit application code.</p>
 <p>Invalid setup identifies the setting with <code>{invalid_option, Scope, Key, Reason}</code>. The scopes are <code>supabase</code> for the client, <code>supabase_web</code> for integration options, and <code>supabase_sessions</code> for authority settings checked by <code>children/1</code>. A nested encryption-key error identifies <code>{store, key}</code> and requires 32 bytes or a zero-argument function returning them. Supplied values are omitted, including unknown map keys. Follow the named requirement in the startup diagnostic and restart after correcting your configuration.</p>
 <div class="code-block"><div class="code-label">src/tasknotes_config.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_config).
 -export([load/0, settings/0, provider_auth/0, install_sessions/0]).
@@ -514,7 +517,6 @@ load() -&gt;
     Local = environment(),
     {Connection, Provider} = connection(Local),
     ok = zev_supabase_web:start_storage(Connection),
-    ok = start_accounts(Provider, Local),
     ok = application:set_env(tasknotes, supabase, Connection),
     ok = application:set_env(tasknotes, provider_auth, Provider),
     {ok, Ip} = inet:parse_address(binary_to_list(
@@ -531,7 +533,6 @@ install_sessions() -&gt;
     Local = environment(),
     {Connection, Provider} = connection(Local),
     ok = zev_supabase_web:start_storage(Connection),
-    ok = start_accounts(Provider, Local),
     case Provider of false -&gt; ok = tasknotes_db:setup(); true -&gt; ok end,
     zev_supabase_web:install_storage(Connection).
 
@@ -544,11 +545,6 @@ connection(Local) -&gt;
     end,
     {zev_supabase_web:from_env(Auth#{env =&gt; Local,
         session_table =&gt; tasknotes_browser_sessions}), maps:is_key(authority, Auth)}.
-
-start_accounts(true, _) -&gt; ok;
-start_accounts(false, Local) -&gt;
-    tasknotes_db:start(binary_to_list(
-        zev_env:get(&quot;LOCAL_ACCOUNT_DIR&quot;, ~&quot;data/development&quot;, Local))).
 
 environment() -&gt;
     case filelib:is_regular(&quot;.env&quot;) of
@@ -596,7 +592,12 @@ routes() -&gt;
 
 config() -&gt; tasknotes_config:load().
 
-children() -&gt; zev_supabase_web:children(tasknotes_config:settings()).
+children() -&gt;
+    Sessions = zev_supabase_web:children(tasknotes_config:settings()),
+    case tasknotes_config:provider_auth() of
+        true -&gt; Sessions;
+        false -&gt; [tasknotes_db:child_spec() | Sessions]
+    end.
 </code></pre></div>
 <div class="code-block"><div class="code-label">src/tasknotes_login_page.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_login_page).
 -behaviour(zev_page).
@@ -784,9 +785,9 @@ render(Ctx) -&gt; zev_view:template(Ctx, ~&quot;account&quot;).
 </details>
 <p><code>zev_supabase_web:children/1</code> supervises the existing token authority. Its connection middleware makes that connection available to the login and logout handlers; <code>require/0</code> verifies a private request before its page runs. The login page passes the username, password and request to <code>sign_in/3</code>, then gives the returned session data to <code>zev_session:renew/2</code>. The logout route calls <code>sign_out/2</code> with its response. You own the form, messages and destination URLs.</p>
 <p>Private routes check the browser session before loading records. A rejected or expired login redirects to <code>/login</code>; temporary authentication failures return 503. Logout stays reachable after expiry, deletes the local authority entry even if remote sign-out fails, and clears the browser session. A Supabase access token already issued may remain valid until its expiry; clearing this application’s authority prevents its later use here.</p>
-<p>Create the table-specific repository, todo page and index template. If your app already has these, adapt their business rules and templates instead of overwriting them. The page receives an opaque Supabase context under the request’s <code>supabase</code> entry: it provides verified identity and data access without exposing tokens as map entries. The repository uses <code>zev_supabase_context:owner_id/1</code> and <code>request/5</code>, so it never reads connection keys or selects an access token. It remains ordinary application code over the HTTP Data API; it does not claim the <code>zev_data</code> adapter contract or replace the PostgreSQL adapter.</p>
+<p>Create the table-specific repository, todo page and index template. If your app already has these, adapt their business rules and templates instead of overwriting them. The page receives an opaque Supabase context under the request’s <code>supabase</code> entry: it provides verified identity and data access without exposing tokens as map entries. The repository uses <code>zev_supabase_context:owner_id/1</code> and <code>request/5</code>, so it never reads connection keys or selects an access token. It remains ordinary application code over the HTTP Data API; the app calls Supabase directly.</p>
 <details class="explainer"><summary>Create the repository and private todo page</summary>
-<div class="code-block"><div class="code-label">src/tasknotes_todos.erl · complete file</div><pre tabindex="0"><code>%% An application repository for this table, not a zev_data adapter.
+<div class="code-block"><div class="code-label">src/tasknotes_todos.erl · complete file</div><pre tabindex="0"><code>%% The application owns its queries against the Supabase HTTP Data API.
 -module(tasknotes_todos).
 -export([list/1, find/2, create/2, update/4, delete/3, validate/1]).
 
@@ -1054,7 +1055,7 @@ list(#{supabase := Supabase}) -&gt;
 <p><code>require(#{auth =&gt; bearer})</code> checks the token against Supabase Auth before running the handler. Missing or invalid credentials return 401; an unavailable authentication service returns 503. It does not accept the browser session instead. A publishable key identifies your application, not a signed-in user; a server secret key is not a user bearer token. This endpoint returns the caller’s todo page as JSON and is not included in the default generated app.</p>
 </details>
 <h2 id="try">5. Test and try both accounts</h2>
-<p>If your app still has the starter’s public Mnesia todo tests (<code>test/tasknotes_test_db.erl</code>, <code>test/tasknotes_todo_tests.erl</code> and <code>test/tasknotes_todo_page_tests.erl</code>), replace those when switching the todo resource to Supabase. Keep your application’s other tests and adapt this validation test to your repository module; it makes no provider calls:</p>
+<p>If your app still has the generated todo tests (<code>test/tasknotes_todo_tests.erl</code> and <code>test/tasknotes_todo_page_tests.erl</code>), replace those when switching the todo resource to Supabase. Keep your application’s other tests and adapt this validation test to your repository module; it makes no provider calls:</p>
 <div class="code-block"><div class="code-label">test/tasknotes_supabase_tests.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_supabase_tests).
 -include_lib(&quot;eunit/include/eunit.hrl&quot;).
 
@@ -1079,8 +1080,8 @@ validation_test() -&gt;
 <p>With the default memory store, stop with <code>q().</code>, restart, and sign in again. Saved todos retain their IDs and revisions. The <a href="/zev-docs/docs/supabase/#durable">durable-session option</a> preserves confirmed sign-ins as well. Authentication or data outages return 503, while the public home remains available. If a save loses its response, inspect the latest records before retrying: a network failure after the database committed can leave the outcome uncertain.</p>
 <p>Follow the generated-app guide to <a href="/zev-docs/docs/supabase/#accounts">register and recover a password</a> and <a href="/zev-docs/docs/supabase/#durable">enable durable sign-ins</a>. The configuration above exposes the same setup functions.</p>
 <h2 id="local">Alternative: keep application-owned accounts</h2>
-<p>Use this mode when your application already verifies local usernames and passwords and needs Supabase only for saved records. It uses the password and account code from <a href="/zev-docs/docs/private-todos/">the local sign-in tutorial</a>. Local login never calls Supabase Auth. Supabase policies do not recognize these local accounts: the <code>sb_secret_…</code> key bypasses RLS, so every owner filter in your server repository is an authorization requirement. Never expose that key in HTML, browser code, request logs or source.</p>
-<p>For a fresh local-account example, create the three files below. The account database contains only credentials; todos always live in Supabase. Existing account databases require a deliberate schema/mapping change: this fresh setup does not import accounts or todos from the local sign-in guide.</p>
+<p>Use this mode when your application already verifies local usernames and passwords and needs Supabase only for saved records. It uses the password module from <a href="/zev-docs/docs/private-todos/">the local sign-in tutorial</a>. Local login never calls Supabase Auth. Supabase policies do not recognize these local accounts: the <code>sb_secret_…</code> key bypasses RLS, so every owner filter in your server repository is an authorization requirement. Never expose that key in HTML, browser code, request logs or source.</p>
+<p>For a fresh local-account example, create the three files below. SQLite stores usernames and password hashes in <code>accounts.sqlite3</code>. Todos stay in Supabase.</p>
 <details class="explainer"><summary>Create local password, account and database modules</summary>
 <div class="code-block"><div class="code-label">src/tasknotes_password.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_password).
 -export([hash/1, verify/2, dummy/0]).
@@ -1140,9 +1141,13 @@ decode(&lt;&lt;&quot;tasknotes-pbkdf2-sha256$1$600000$&quot;, Encoded/binary&gt;
 decode(_) -&gt; invalid.
 </code></pre></div>
 <div class="code-block"><div class="code-label">src/tasknotes_accounts.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_accounts).
+-behaviour(zev_model).
 -export([schema/0, create/2, create_prompt/1, verify/2]).
 
-schema() -&gt; #{attributes =&gt; #{password_hash =&gt; text}}.
+schema() -&gt;
+    #{table =&gt; accounts, fields =&gt; #{
+        username =&gt; #{type =&gt; text, required =&gt; true, unique =&gt; true},
+        password_hash =&gt; #{type =&gt; text, required =&gt; true}}}.
 
 create(Username, Password) -&gt;
     case valid_username(Username) of
@@ -1152,11 +1157,13 @@ create(Username, Password) -&gt;
                 case tasknotes_password:hash(Password) of
                     {error, invalid_password} -&gt; {error, invalid_password};
                     {ok, Credential} -&gt;
-                        Store = tasknotes_db:open(),
-                        case zev_data:create(Store, account,
-                                #{password_hash =&gt; Credential}, #{id =&gt; Username}) of
+                        Save = fun(Store) -&gt;
+                            zev_store:create(Store, ?MODULE,
+                                #{username =&gt; Username, password_hash =&gt; Credential})
+                        end,
+                        case tasknotes_db:offline(Save) of
                             {ok, _} -&gt; {ok, Username};
-                            {error, conflict} -&gt; {error, conflict};
+                            {error, unique} -&gt; {error, conflict};
                             _ -&gt; {error, unavailable}
                         end
                 end
@@ -1199,14 +1206,17 @@ verify(Username, Password) -&gt;
         false -&gt; error;
         true -&gt;
             try
-                Store = tasknotes_db:open(),
-                case zev_data:find(Store, account, Username) of
-                    {ok, #{attributes := #{password_hash := Credential}}} -&gt;
+                %% Release the connection before running the password verifier.
+                Find = fun(Store) -&gt;
+                    zev_store:all(Store, ?MODULE, #{where =&gt; #{username =&gt; Username}})
+                end,
+                case zev_pool:run(tasknotes_db, Find) of
+                    {ok, [#{password_hash := Credential}]} -&gt;
                         case tasknotes_password:verify(Password, Credential) of
                             true -&gt; {ok, Username};
                             false -&gt; error
                         end;
-                    not_found -&gt;
+                    {ok, []} -&gt;
                         _ = tasknotes_password:verify(Password, tasknotes_password:dummy()),
                         error;
                     _ -&gt; {error, unavailable}
@@ -1214,7 +1224,7 @@ verify(Username, Password) -&gt;
             catch _:_ -&gt; {error, unavailable} end
     end.
 
-%% Usernames are immutable resource IDs; no trimming or case conversion.
+%% Usernames are immutable owner names; no trimming or case conversion.
 valid_username(&lt;&lt;First, Rest/binary&gt;&gt;) when First &gt;= $a, First =&lt; $z,
         byte_size(Rest) &lt; 64 -&gt; username_tail(Rest);
 valid_username(_) -&gt; false.
@@ -1226,43 +1236,50 @@ username_tail(&lt;&lt;Char, Rest/binary&gt;&gt;) when
 username_tail(_) -&gt; false.
 </code></pre></div>
 <div class="code-block"><div class="code-label">src/tasknotes_db.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_db).
--export([schema/0, start/0, start/1, setup/0, open/0]).
+-export([child_spec/0, setup/0, offline/1]).
 
-%% Local accounts only. Todos always use Supabase&#39;s HTTP Data API.
-schema() -&gt;
-    #{table =&gt; tasknotes_accounts_rows,
-      resources =&gt; #{account =&gt; tasknotes_accounts:schema()}}.
-
-start() -&gt;
+%% Only local accounts live in this file. Todos stay in Supabase.
+options() -&gt;
     Local = case filelib:is_regular(&quot;.env&quot;) of
         true -&gt; zev_env:from_file(&quot;.env&quot;);
         false -&gt; #{}
     end,
-    start(binary_to_list(zev_env:get(&quot;LOCAL_ACCOUNT_DIR&quot;, ~&quot;data/development&quot;, Local))).
-start(Directory) -&gt;
-    %% Set this before starting Mnesia; the server and operator use the same path.
-    case lists:keymember(mnesia, 1, application:which_applications()) of
-        false -&gt; ok = application:set_env(mnesia, dir, Directory);
+    Directory = zev_env:get(&quot;LOCAL_ACCOUNT_DIR&quot;, ~&quot;data/development&quot;, Local),
+    #{database =&gt; filename:join(Directory, ~&quot;accounts.sqlite3&quot;), models =&gt; [tasknotes_accounts]}.
+
+child_spec() -&gt;
+    #{database := File} = Options = options(),
+    case filelib:is_regular(File) of
         true -&gt;
-            {ok, Existing} = application:get_env(mnesia, dir),
-            case filename:absname(Existing) =:= filename:absname(Directory) of
-                true -&gt; ok;
-                false -&gt; error({local_accounts, directory_conflict})
-            end
-    end,
-    {ok, _} = application:ensure_all_started(mnesia),
-    {ok, _} = application:ensure_all_started(zev_data_mnesia),
-    ok.
+            {ok, _} = application:ensure_all_started(zev_sqlite),
+            zev_pool:child_spec(?MODULE, Options);
+        false -&gt; error({local_accounts, setup_required})
+    end.
 
+%% Run these functions only from the operator shell with the server stopped.
 setup() -&gt;
-    {ok, Directory} = application:get_env(mnesia, dir),
-    ok = filelib:ensure_dir(filename:join(Directory, &quot;schema.DAT&quot;)),
-    zev_data_mnesia:install(schema()).
+    #{database := File} = Options = options(),
+    ok = filelib:ensure_dir(File),
+    case file:open(File, [write, exclusive]) of
+        {ok, Io} -&gt;
+            try ok = file:change_mode(File, 8#600)
+            after file:close(Io) end;
+        {error, eexist} -&gt; ok
+    end,
+    offline(Options, fun zev_store:migrate/1).
 
-open() -&gt; zev_data_mnesia:store(schema()).
+offline(Fun) -&gt;
+    #{database := File} = Options = options(),
+    true = filelib:is_regular(File),
+    offline(Options, Fun).
+
+offline(#{database := File, models := Models}, Fun) -&gt;
+    {ok, _} = application:ensure_all_started(zev_sqlite),
+    {ok, Store} = zev_store:open(File, Models),
+    try Fun(Store) after zev_store:close(Store) end.
 </code></pre></div>
 </details>
-<p>Use a reference app generated with <code>--supabase --local-auth</code> when merging dependencies in step 1. It includes the local account database packages. The local database starts explicitly after its directory is configured.</p>
+<p>Use a reference app generated with <code>--supabase --local-auth</code> when merging dependencies in step 1. It includes <code>zev_store</code> and <code>zev_sqlite</code>. The application supervises a pool for account lookups.</p>
 <p>Replace <code>.env</code> with the following values, copying a server secret key from the project’s API-key panel. The default mode needs no secret key; supplying one does not cause an automatic fallback. Local owner IDs have a <code>local:</code> prefix, separating them from Supabase UUID accounts in the same table. The configuration supplies your account verifier to the web connection; the helper checks it before creating the scoped context. Local mode is a deliberate privileged connection, so application-owned owner filters remain necessary on every repository operation.</p>
 <div class="code-block"><div class="code-label">.env · local-account alternative</div><pre tabindex="0"><code>SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 SUPABASE_SECRET_KEY=sb_secret_REPLACE_WITH_YOUR_SERVER_KEY
@@ -1275,13 +1292,12 @@ LOCAL_ACCOUNT_DIR=data/development
 # bin/zev supabase setup --sessions --apply --offline
 SESSION_STORE=memory
 # SESSION_STORE=mnesia
-# SESSION_DATA_DIR=data/development
-# SESSION_DATA_DIR must match LOCAL_ACCOUNT_DIR in this Erlang node.
+# SESSION_DATA_DIR=data/sessions
 </code></pre></div>
-<p>Merge the <code>shell</code> and <code>relx</code> entries below with your own release settings. Add <code>data/</code> to <code>.gitignore</code>. Packaging loads the Mnesia library without automatically starting it; your configuration module sets <code>LOCAL_ACCOUNT_DIR</code> first. The operator shell and server both read <code>LOCAL_ACCOUNT_DIR</code> from <code>.env</code>, with host environment variables taking precedence. For a release, set it in the host environment to an absolute persistent directory. The default is <code>data/development</code> relative to the working directory.</p>
+<p>Merge the <code>shell</code> and <code>relx</code> entries below with your own release settings. Add <code>data/</code> to <code>.gitignore</code>. The release includes SQLite for accounts and Mnesia for optional durable sessions. The operator shell and server both read <code>LOCAL_ACCOUNT_DIR</code> from <code>.env</code>, with host environment variables taking precedence. For a release, set it in the host environment to an absolute persistent directory. The default is <code>data/development</code> relative to the working directory.</p>
 <div class="code-block"><div class="code-label">rebar.config · shell and relx entries</div><pre tabindex="0"><code>{shell, [{apps, [tasknotes]}]}.
 {relx, [
-    {release, {tasknotes, &quot;0.1.0&quot;}, [sasl, tasknotes, {mnesia, load}, {zev_session_mnesia, load}, {zev_data_mnesia, load}]},
+    {release, {tasknotes, &quot;0.1.0&quot;}, [sasl, tasknotes, {mnesia, load}, {zev_session_mnesia, load}, {zev_sqlite, load}]},
     {vm_args, &quot;config/vm.args&quot;},
     {dev_mode, false},
     {include_erts, true},
@@ -1292,8 +1308,7 @@ SESSION_STORE=memory
 <div class="code-block terminal"><div class="code-label">Terminal · tasknotes/</div><pre tabindex="0"><code>rebar3 shell --apps crypto
 </code></pre></div>
 <p>At the Erlang prompt, execute this expression, including the final period. Expect two hidden password prompts followed by <code>{ok,&lt;&lt;"bob"&gt;&gt;}</code>. Use a UTF-8 terminal and distinct passwords of at least 15 characters. A rejected password may be retried for that account; an existing username returns a conflict without replacing its password. Do not put passwords in commands or source. Exit with <code>q().</code>.</p>
-<div class="code-block terminal"><div class="code-label">Erlang operator shell · fresh local accounts</div><pre tabindex="0"><code>ok = tasknotes_db:start(),
-ok = tasknotes_db:setup(),
+<div class="code-block terminal"><div class="code-label">Erlang operator shell · fresh local accounts</div><pre tabindex="0"><code>ok = tasknotes_db:setup(),
 {ok, ~&quot;alice&quot;} = tasknotes_accounts:create_prompt(~&quot;alice&quot;),
 {ok, ~&quot;bob&quot;} = tasknotes_accounts:create_prompt(~&quot;bob&quot;).
 </code></pre></div>
@@ -1309,7 +1324,7 @@ cd _build/prod/rel/tasknotes
 bin/tasknotes foreground
 </code></pre></div>
 <p>Copy the entire <code>_build/prod/rel/tasknotes/</code> directory to the destination, supply the same project URL, publishable key and APP_ORIGIN through the host environment, and run <code>bin/tasknotes foreground</code> from that release directory. The release contains neither <code>.env</code> nor the source checkout. No rebar3 is needed there. In a second terminal in the release directory, run <code>bin/tasknotes stop</code>, then restart: users retain their remote records. Memory sessions require a new sign-in; installed durable sessions preserve confirmed sign-ins.</p>
-<p>Local-account mode needs a separate credential store for its named release. The development shell uses the Erlang node identity <code>nonode@nohost</code>; the release uses the name in <code>config/vm.args</code>. Mnesia ties its database to that identity. Do not copy or move the development account directory into the release. Supabase todos remain in the same remote project.</p>
+<p>Keep the SQLite credential file in a private directory outside the release so it survives deployments. Supabase todos remain in the same remote project.</p>
 <p>For this fresh Alice/Bob walkthrough, build the local-mode release using the configuration above. Run these commands from <code>tasknotes/</code>, replacing the directory placeholder with a new absolute persistent path outside the release directory. Supply <code>SUPABASE_URL</code> and <code>SUPABASE_SECRET_KEY</code> through the host environment’s secret mechanism in this terminal; the development <code>.env</code> does not export them.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · tasknotes/, then the release directory</div><pre tabindex="0"><code>bin/zev build
 bin/zev release
@@ -1321,17 +1336,16 @@ export LOCAL_ACCOUNT_DIR=/absolute/path/to/tasknotes-release-accounts
 <p>Before starting HTTP, open the clean release console. It uses the release’s actual node identity without starting the application:</p>
 <div class="code-block terminal"><div class="code-label">Terminal · _build/prod/rel/tasknotes/</div><pre tabindex="0"><code>bin/tasknotes console_clean
 </code></pre></div>
-<p>At its Erlang prompt, load the packaged modules and start only crypto. Mnesia is started by the next setup expression after its directory is configured:</p>
+<p>At its Erlang prompt, load the packaged modules and start only crypto. The next setup expression starts SQLite.</p>
 <div class="code-block terminal"><div class="code-label">Clean release console · load packaged modules</div><pre tabindex="0"><code>ok = code:add_paths(filelib:wildcard(&quot;lib/*/ebin&quot;)),
 {ok, _} = application:ensure_all_started(crypto).
 </code></pre></div>
 <p>Run the same fresh-store setup expression below, including its final period. It creates the release’s local accounts through hidden password prompts. For this operator-managed walkthrough, deliberately recreate the same <code>alice</code> and <code>bob</code> usernames: their permanent ownership identifiers select their existing remote todos. This is fresh account creation, not database migration or password copying. Use a UTF-8 terminal and distinct passwords of at least 15 characters; expect two prompts and <code>{ok,&lt;&lt;"bob"&gt;&gt;}</code>.</p>
-<div class="code-block terminal"><div class="code-label">Clean release console · fresh release accounts only</div><pre tabindex="0"><code>ok = tasknotes_db:start(),
-ok = tasknotes_db:setup(),
+<div class="code-block terminal"><div class="code-label">Clean release console · fresh release accounts only</div><pre tabindex="0"><code>ok = tasknotes_db:setup(),
 {ok, ~&quot;alice&quot;} = tasknotes_accounts:create_prompt(~&quot;alice&quot;),
 {ok, ~&quot;bob&quot;} = tasknotes_accounts:create_prompt(~&quot;bob&quot;).
 </code></pre></div>
-<p>Exit with <code>q().</code>, then run <code>bin/tasknotes foreground</code> from the release directory in the same terminal. Sign in with the release accounts; the existing remote todo IDs and revisions remain unchanged. Stop from a second terminal with <code>bin/tasknotes stop</code>. Every later restart uses the same absolute <code>LOCAL_ACCOUNT_DIR</code> and release node identity; do not repeat fresh account setup. When relocating this release, preserve that persistent credential store and identity. Existing account deployments need a planned migration or recovery procedure instead of this fresh example. See <a href="/zev-docs/docs/database-operations/">database operations</a> and <a href="/zev-docs/docs/releases/">release control</a>.</p>
+<p>Exit with <code>q().</code>, then run <code>bin/tasknotes foreground</code> from the release directory in the same terminal. Sign in with the release accounts; the existing remote todo IDs and revisions remain unchanged. Stop from a second terminal with <code>bin/tasknotes stop</code>. Use the same absolute <code>LOCAL_ACCOUNT_DIR</code> on later restarts. Run account creation only once. If you use durable sessions, also preserve the session directory and release node identity. See <a href="/zev-docs/docs/database-operations/">database operations</a> and <a href="/zev-docs/docs/releases/">release control</a>.</p>
 <p>Before public hosting, follow <a href="/zev-docs/docs/https-deployment/">HTTPS deployment</a>. Set <code>DEVELOPMENT_HTTP=false</code> and <code>APP_ORIGIN</code> to your public HTTPS origin in the host environment before starting the release. Arrange provider backups and login rate limits. Use the <a href="/zev-docs/docs/supabase/#durable">durable-session setup</a> to preserve sign-ins. Public registration and password recovery use Supabase Auth; application-owned account management remains your application’s responsibility. Provider-specific deployment automation remains outside this example.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">

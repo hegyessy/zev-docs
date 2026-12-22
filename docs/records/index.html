@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/" aria-current="page"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -299,68 +302,26 @@
         <h1>Records</h1>
         
       </header>
-      <div class="article-body"><p>A record represents a saved member, team or order. It has a type, an ID, attributes, optional relationships and a revision that changes whenever it is saved. The <code>zev_data</code> functions read and change records through the store you pass them.</p>
+      <div class="article-body"><p>A saved member is an Erlang map. Match its fields directly and keep the original map for the next edit. The store adds an integer <code>id</code> and a revision under <code>'__meta__'</code>. The revision tells you whether someone else has saved a newer version.</p>
 <h2 id="add">Add it</h2>
-<p>Describe your record types in the store's schema. Each type lists its attributes and their kinds, and may name the types it refers to:</p>
-<div class="code-block"><div class="code-label">Erlang · store configuration</div><pre tabindex="0"><code>#{table =&gt; team_app_rows,&#10;  resources =&gt; #{&#10;      member =&gt; #{attributes =&gt; #{name =&gt; text, email =&gt; {nullable, text}},&#10;                  relationships =&gt; #{team =&gt; team}},&#10;      team =&gt; #{attributes =&gt; #{name =&gt; text}}&#10;  },&#10;  max_records =&gt; 10000,&#10;  max_resource_bytes =&gt; 16384}&#10;</code></pre></div>
-<p>Attribute kinds are <code>text</code>, <code>integer</code>, <code>boolean</code>, or <code>{nullable, Kind}</code> to allow an explicit <code>null</code>. An omitted attribute differs from one set to <code>null</code>. Here <code>team</code> is a relationship: it holds another record's type and ID, rather than its attributes.</p>
+<p>Follow <a href="/zev-docs/docs/state/">Data stores</a> to build <code>your_app</code> with a member model. Start <code>bin/zev server</code> from <code>your_app/</code>. The number at the Erlang prompt changes after every expression.</p>
 <h2 id="use">Use it</h2>
-<p>The examples use <code>Store</code>, opened as shown in <a href="/zev-docs/docs/state/">Data stores</a>. Read a record with <code>zev_data:find(Store, member, ~&quot;ada&quot;)</code>. It returns <code>{ok, Resource}</code> in this shape, or <code>not_found</code>:</p>
-<div class="code-block"><div class="code-label">Erlang · a resource</div><pre tabindex="0"><code>#{type =&gt; member,&#10;  id =&gt; &lt;&lt;&quot;ada&quot;&gt;&gt;,&#10;  attributes =&gt; #{name =&gt; &lt;&lt;&quot;Ada Lovelace&quot;&gt;&gt;},&#10;  relationships =&gt; #{team =&gt; #{type =&gt; team, id =&gt; &lt;&lt;&quot;engineering&quot;&gt;&gt;}},&#10;  meta =&gt; #{revision =&gt; &lt;&lt;&quot;opaque-token&quot;&gt;&gt;}}&#10;</code></pre></div>
-<p>Create one with its attributes, and optionally an ID and relationships:</p>
-<div class="code-block"><div class="code-label">Erlang · create a member</div><pre tabindex="0"><code>zev_data:create(Store, member, #{name =&gt; &lt;&lt;&quot;Ada&quot;&gt;&gt;},&#10;    #{id =&gt; &lt;&lt;&quot;ada&quot;&gt;&gt;, relationships =&gt; #{team =&gt; null}}).&#10;</code></pre></div>
-<p>Updates and deletes require the last revision you read. The first update below succeeds; repeating it with the old revision returns a conflict:</p>
-<div class="code-block"><div class="code-label">Erlang prompt · after creating ada</div><pre tabindex="0"><code>{ok, Member} = zev_data:find(Store, member, ~&quot;ada&quot;).&#10;Revision = maps:get(revision, maps:get(meta, Member)).&#10;&#10;{ok, Updated} = zev_data:update(Store, member, ~&quot;ada&quot;,&#10;    #{name =&gt; ~&quot;Ada Byron&quot;}, #{if_revision =&gt; Revision}).&#10;&#10;{error, conflict} = zev_data:update(Store, member, ~&quot;ada&quot;,&#10;    #{name =&gt; ~&quot;An older edit&quot;}, #{if_revision =&gt; Revision}).&#10;</code></pre></div>
-<p>Deletion uses <code>zev_data:delete/4</code> with the record's current revision in the same <code>if_revision</code> option. Both operations refuse a stale revision.</p>
-<p><code>query/3</code> returns matching records under <code>data</code>, with <code>meta.has_more</code> indicating whether further matches remain:</p>
-<div class="code-block"><div class="code-label">Erlang prompt · query the same store</div><pre tabindex="0"><code>zev_data:query(Store, member, #{&#10;    search =&gt; #{text =&gt; ~&quot;ada&quot;, fields =&gt; [name]},&#10;    sort =&gt; [{name, asc}],&#10;    limit =&gt; 12&#10;}).&#10;</code></pre></div>
-<p>Add <code>filter =&gt; #{name =&gt; ~&quot;Ada Byron&quot;}</code> to match that name exactly. Search finds case-insensitive substrings in text attributes; relationships such as <code>team</code> cannot be searched this way.</p>
-<p>For cursor pagination with Mnesia, first add <code>pagination =&gt; #{scope =&gt; ~&quot;my-app:members&quot;, key =&gt; Key}</code> to the store configuration. <code>Key</code> must be a secret 32-byte binary kept in persistent storage and reused across restarts. Then <code>zev_data:page(Store, member, #{sort =&gt; [{name, asc}], limit =&gt; 12})</code> returns records and <code>meta.next_cursor</code> and <code>meta.previous_cursor</code>. Pass a non-null cursor back unchanged as <code>'after'</code> or <code>before</code>, keeping the search, filters and sort the same.</p>
+<p>Borrow a connection to create a member. Keep the returned row after the connection goes back to the pool.</p>
+<div class="code-block"><div class="code-label">Erlang prompt · your_app</div><pre tabindex="0"><code>Run = fun(Fun) -&gt; zev_pool:run(your_app_db, Fun) end.&#10;{ok, Ada} = Run(fun(S) -&gt;&#10;    zev_store:create(S, your_app_member, #{name =&gt; ~&quot;Ada&quot;})&#10;end).&#10;Rename = fun(Name) -&gt;&#10;    Run(fun(S) -&gt; zev_store:update(S, Ada, #{name =&gt; Name}) end)&#10;end.&#10;{ok, Saved} = Rename(~&quot;Ada Lovelace&quot;).&#10;{error, conflict} = Rename(~&quot;Older draft&quot;).&#10;</code></pre></div>
+<p>The first update returns the renamed member. The second returns <code>{error, conflict}</code> because it uses the older revision. Fetch the latest row and let the person review their draft before saving again.</p>
+<p>Read just the matching members in name order. A page includes the rows and either <code>done</code> or a continuation for the next call.</p>
+<div class="code-block"><div class="code-label">Erlang prompt · your_app</div><pre tabindex="0"><code>{ok, #{rows := Members, next := Next}} = Run(fun(S) -&gt;&#10;    zev_store:page(S, your_app_member, #{&#10;        search =&gt; #{fields =&gt; [name], text =&gt; ~&quot;Ada&quot;},&#10;        order_by =&gt; [{name, asc}], limit =&gt; 20})&#10;end).&#10;[Name || #{name := Name} &lt;- Members].&#10;</code></pre></div>
+<p>Search matches a literal, case-sensitive substring in any listed text field. A blank search matches everything. The ID breaks ties. Keep continuations within trusted Erlang code. Generated pages pass only the last numeric ID in the URL and rebuild the query for each request.</p>
+<h3 id="summary">Which names appear most often?</h3>
+<p>Two members can share a name. Before contacting them, find the ten most common names and the first member ID for each. Use <code>group_by</code> to get one row per name. The keys you choose in <code>select</code> become fields in each result.</p>
+<div class="code-block"><div class="code-label">Erlang prompt · your_app</div><pre tabindex="0"><code>ByName = fun(S) -&gt;&#10;    zev_store:summarize(S, your_app_member, #{&#10;        group_by =&gt; name,&#10;        select =&gt; #{members =&gt; count, first_id =&gt; {min, id}},&#10;        order_by =&gt; [{members, desc}], limit =&gt; 10})&#10;end.&#10;{{ok, Names}, Trace} = Run(fun(S) -&gt; zev_inspect:trace(S, ByName) end).&#10;maps:with([queries, repeated], Trace).&#10;</code></pre></div>
+<p>On a fresh database, <code>Names</code> contains one map with Ada Lovelace's name, <code>members =&gt; 1</code> and <code>first_id =&gt; 1</code>. The last expression shows <code>#{queries =&gt; 1, repeated =&gt; []}</code>. The database did the counting in one request.</p>
+<p>You can trace a whole page's data function the same way. Check <code>repeated</code> for a lookup that runs once per member. If the model declares a relationship, try loading it with <code>include</code> and compare the counts. Tracing runs the function once, including any writes.</p>
 <h2 id="limits">Limits</h2>
-<p>Your page chooses a response for each result. Common failures are:</p>
-<table>
-<thead>
-<tr>
-<th>Result</th>
-<th>Usual response</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>not_found</code></td>
-<td>404</td>
-</tr>
-<tr>
-<td><code>{error, conflict}</code></td>
-<td>409; keep the visitor's input and show the latest record</td>
-</tr>
-<tr>
-<td><code>{error, {validation, Issues}}</code></td>
-<td>422; explain the fields</td>
-</tr>
-<tr>
-<td><code>{error, unavailable}</code></td>
-<td>503; the write may have happened, so check before retrying</td>
-</tr>
-<tr>
-<td><code>{error, full}</code></td>
-<td>the store's capacity is reached</td>
-</tr>
-<tr>
-<td><code>{error, unsupported}</code></td>
-<td>the store cannot do that operation</td>
-</tr>
-</tbody>
-</table>
-<p>Query limits run from 1 to 100, with 25 as the default. Cursor pages read the live collection, so rows can shift while someone browses. Updates change only the attributes supplied. Load related records separately and handle missing references in your <a href="/zev-docs/docs/models/">model</a>.</p>
+<p>Omitting a field on update preserves it. Use <code>null</code> to clear an optional field. For a form, retrieve the saved row using the route ID and check its revision against the submitted revision before binding editable fields. Never accept a saved row from a browser.</p>
+<p>If several operations must succeed together, use <code>zev_store:transaction/2</code> and pass its handle to each call. Return <code>ok</code> or <code>{ok, Value}</code> to commit. Other results roll back the transaction. If the connection fails during commit, check the saved state before retrying. The write may have succeeded.</p>
 <h2 id="next">Go further</h2>
-<ul>
-<li><a href="/zev-docs/docs/fieldnotes-records/">Fieldnotes: saved members and books</a> creates, edits and searches two resources.</li>
-<li><a href="/zev-docs/docs/models/">Models</a> is where the rules about valid records belong.</li>
-<li><a href="/zev-docs/docs/state/">Data stores</a> sets up the store these functions use.</li>
-<li><a href="/zev-docs/docs/forms/">Forms</a> turns a visitor's input into attributes safely.</li>
-<li>In an Erlang shell, <code>h(zev_data).</code> gives every option and result shape.</li>
-</ul>
+<p>See <a href="/zev-docs/docs/models/">models and validation</a>, <a href="/zev-docs/docs/fieldnotes-records/">generated forms</a> and <a href="/zev-docs/docs/state/">connection supervision</a>.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
         <a href="/zev-docs/docs/state/"><span>← Previous</span>Data stores</a>

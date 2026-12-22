@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -304,7 +307,7 @@
 <h2 id="add">Add it</h2>
 <p>Start in a generated app such as <code>garden/</code> from <a href="/zev-docs/docs/local-examples/#first-app">Your first app</a>. From that app folder:</p>
 <div class="code-block terminal"><div class="code-label">Terminal · garden/</div><pre tabindex="0"><code>bin/zev add content --dry-run&#10;bin/zev add content&#10;bin/zev generate blog posts --path /journal --dry-run&#10;bin/zev generate blog posts --path /journal&#10;bin/zev build&#10;bin/zev test&#10;bin/zev server --port 4000&#10;</code></pre></div>
-<p>The previews show the complete file plan. Setup installs <code>zev_content</code>, <code>zev_markdown</code>, <code>zev_frontmatter</code> and <code>zev_data</code>; repeating it is safe. Generation adds a listing page, two editable article layouts, example posts, tests and <code>docs/generated/posts_blog.md</code>. It preserves your home page, site layout and other collections. It refuses existing scaffold files or configuration it cannot safely inspect before writing changes.</p>
+<p>The previews show the complete file plan. Setup installs <code>zev_content</code>, <code>zev_markdown</code> and <code>zev_frontmatter</code>. You can repeat setup safely. Generation adds a listing page, two editable article layouts, example posts, tests and <code>docs/generated/posts_blog.md</code>. It preserves your home page, site layout and other collections. It refuses existing scaffold files or configuration it cannot safely inspect before writing changes.</p>
 <p>Open <code>http://127.0.0.1:4000/journal</code>. Expect the feature story first, followed by the welcome post. Follow each link: one uses ordinary browser styling; the other has its own composition and colors. Exit the server with <code>q().</code>.</p>
 <p>The generated app module adds this collection to <code>config/0</code>:</p>
 <div class="code-block"><div class="code-label">src/garden.erl · content setting</div><pre tabindex="0"><code>content =&gt; #{posts =&gt; #{&#10;    directory =&gt; ~&quot;priv/content/posts&quot;,&#10;    path =&gt; ~&quot;/journal/:entry&quot;,&#10;    index =&gt; garden_posts_blog_page,&#10;    layout =&gt; ~&quot;layouts/blog_posts&quot;,&#10;    layouts =&gt; #{~&quot;feature&quot; =&gt; ~&quot;layouts/blog_posts_feature&quot;}&#10;}}&#10;</code></pre></div>
@@ -315,7 +318,8 @@
 <p>Save it while the development server runs. The listing gains the new post automatically at <code>/journal/my-next-post/</code>. No route or Erlang edit is needed. <code>slug</code> can override the file name; <code>draft: true</code> hides the article and its assets.</p>
 <p>Dates keep their original display text. The collection also provides <code>published_at</code>, a UTC timestamp in microseconds, so timestamps with different timezone offsets sort chronologically. Use quoted <code>YYYY-MM-DD</code> dates or RFC3339 timestamps with a timezone and up to six fractional digits. Missing dates sort after dated posts. The generated listing calls this small API, which returns flat article attributes and pagination metadata:</p>
 <div class="code-block"><div class="code-label">src/garden_posts_blog_page.erl · listing query</div><pre tabindex="0"><code>{ok, #{data := Posts, meta := Meta}} =&#10;    zev_content:list(Ctx, posts, #{sort =&gt; [{published_at, desc}], limit =&gt; 10}).&#10;</code></pre></div>
-<p>Each result includes the article's public <code>url</code>; templates use it directly. The generated listing shows ten posts. Change the query limit or use the <a href="/zev-docs/docs/records/#use">record query options</a> for filtering and sorting.</p>
+<p>Each article includes its public <code>url</code> for direct use in templates. The generated listing shows ten posts. Change <code>limit</code> to show up to 100, or add <code>filter =&gt; #{title =&gt; ~&quot;Welcome&quot;}</code> to select an exact title. The result's <code>meta.has_more</code> flag tells you whether more posts matched.</p>
+<p>To look up one post in the same request, call <code>zev_content:find(Ctx, posts, ~&quot;welcome&quot;)</code>. It returns <code>{ok, Article}</code> or <code>not_found</code> for a missing or draft post. Both calls read the collection already prepared for that request. They require no database.</p>
 <p>For an individually designed post, keep Markdown and assets together in a folder. The generated <code>priv/content/posts/field-notes/index.md</code> selects <code>layout: feature</code> and <code>styles: [feature.css]</code>. Its collection's <code>layouts</code> map permits that layout name; an unknown name fails loading. Edit the corresponding Mustache layout and adjacent CSS. Put a photo beside <code>index.md</code> and add a Markdown image link with <code>valley.jpg</code> as its destination. Article URLs end in <code>/</code>, so that link resolves beside the article. The layout's <code>{{{head}}}</code> slot includes the stylesheet automatically.</p>
 <p>To move the entire journal, change only <code>content.posts.path</code> in <code>src/garden.erl</code> to <code>~&quot;/dispatches/:entry&quot;</code>. After restart, the listing, articles, generated backlinks, styles and image addresses use <code>/dispatches</code>. Update the explicit request paths in your generated tests. The old addresses have no automatic redirects.</p>
 <h2 id="limits">Limits</h2>
@@ -332,7 +336,7 @@
 <li><a href="/zev-docs/docs/static-export/#collections">Static sites</a> exports a selected collection, its listing and adjacent assets for hosting without Erlang.</li>
 <li>The generated <code>docs/generated/posts_blog.md</code> walks through writing and designing posts; its scaffold is exercised by the content integration check.</li>
 <li><a href="/zev-docs/docs/markdown/">Markdown</a> explains rendering; <a href="/zev-docs/docs/layouts/">Layouts</a> explains presentation.</li>
-<li>In an Erlang shell, <code>h(zev_content).</code> documents independent renderer/store composition; <code>h(zev, config, 2).</code> documents the shorthand.</li>
+<li>In an Erlang shell, <code>h(zev_content).</code> describes reading a collection directly. Use <code>h(zev, config, 2).</code> for the shorthand.</li>
 </ul>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">

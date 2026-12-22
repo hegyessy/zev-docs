@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -301,26 +304,24 @@
       </header>
       <div class="article-body"><p>Package the complete Fieldnotes app and run it with a separate persistent database. Continue in <code>fieldnotes/</code> after <a href="/zev-docs/docs/fieldnotes-assets/">Styles and page behavior</a>. Stop the development server with <code>q().</code> before starting.</p>
 <h2 id="build">Build the release</h2>
-<p>From <code>fieldnotes/</code>, with the sibling <code>fieldnotes-data/</code> and <code>fieldnotes-release.config</code> paths unused:</p>
-<div class="code-block terminal"><div class="code-label">Terminal · fieldnotes/</div><pre tabindex="0"><code>bin/zev test&#10;bin/zev release&#10;mkdir -p ../fieldnotes-data&#10;cp config/release.config.example ../fieldnotes-release.config&#10;</code></pre></div>
-<p>Expect passing tests, then a release under <code>_build/prod/rel/fieldnotes/</code>. The last two commands prepare a persistent sibling directory and copy the generated configuration example outside the release. Development records are not copied.</p>
-<p>A release includes your app, its libraries and the Erlang runtime. Keep the whole release folder together and build for the destination operating system and processor. It uses prepared templates and assets; rebuild and restart after source changes.</p>
+<p>From <code>fieldnotes/</code>, with an unused sibling path for <code>fieldnotes-data/</code>:</p>
+<div class="code-block terminal"><div class="code-label">Terminal · fieldnotes/</div><pre tabindex="0"><code>bin/zev test&#10;bin/zev release&#10;mkdir -p ../fieldnotes-data&#10;</code></pre></div>
+<p>Expect passing tests, then a release under <code>_build/prod/rel/fieldnotes/</code>. The last command creates a directory outside the release for its own SQLite file. The development database stays in place.</p>
 <h2 id="configure">Choose storage and origin</h2>
-<p>Run <code>(cd ../fieldnotes-data &amp;&amp; pwd)</code> to print the new directory's absolute path. Replace <code>/absolute/path/fieldnotes-data</code> below with that output, then replace the copied <code>../fieldnotes-release.config</code> with:</p>
-<div class="code-block"><div class="code-label">../fieldnotes-release.config</div><pre tabindex="0"><code>[{mnesia, [{dir, &quot;/absolute/path/fieldnotes-data&quot;}]}].&#10;</code></pre></div>
-<p>The override replaces the packaged application configuration; include any other settings your own app needs. Keep the configuration and database outside folders replaced during future releases.</p>
-<p>The generated <code>config/vm.args</code> fixes the release identity at <code>fieldnotes@localhost</code>. Setup, startup and control must use that same identity and database configuration. Development uses a different identity; changing directories does not migrate its store.</p>
+<p>In the same terminal, set the absolute path used by setup and startup.</p>
+<div class="code-block terminal"><div class="code-label">Terminal · fieldnotes/</div><pre tabindex="0"><code>export ZEV_DATABASE=&quot;$(cd ../fieldnotes-data &amp;&amp; pwd)/fieldnotes.sqlite3&quot;&#10;</code></pre></div>
+<p>This keeps the database when you replace the release directory. Make sure the account running the app can write to <code>fieldnotes-data/</code>.</p>
 <p>This local release listens at <code>http://127.0.0.1:4000</code>. <code>APP_ORIGIN</code> explicitly selects that address for the browser session checks; packaged startup cannot infer it from the development server. For public use, follow <a href="/zev-docs/docs/https-deployment/">HTTPS deployment</a>, use your public HTTPS origin and arrange persistent storage and <a href="/zev-docs/docs/database-operations/#backups">backups</a>.</p>
 <h2 id="start">Set up and start</h2>
 <p>Still in <code>fieldnotes/</code>, with every database user stopped:</p>
-<div class="code-block terminal"><div class="code-label">Terminal · fieldnotes/, release stopped</div><pre tabindex="0"><code>export RELX_CONFIG_PATH=&quot;$(cd .. &amp;&amp; pwd)/fieldnotes-release.config&quot;&#10;export APP_ORIGIN=http://127.0.0.1:4000&#10;bin/zev db setup --release _build/prod/rel/fieldnotes/bin/fieldnotes --config &quot;$RELX_CONFIG_PATH&quot; --offline&#10;bin/zev db status --release _build/prod/rel/fieldnotes/bin/fieldnotes --config &quot;$RELX_CONFIG_PATH&quot; --offline&#10;PORT=4000 _build/prod/rel/fieldnotes/bin/fieldnotes foreground&#10;</code></pre></div>
-<p>Expect setup and status to name your external directory and <code>fieldnotes@localhost</code>. They use packaged libraries without starting the website. Then <code>foreground</code> starts the release in this terminal. This setup is for the <strong>new empty release store</strong> only; later startup reuses it. Setup does not migrate an existing store.</p>
+<div class="code-block terminal"><div class="code-label">Terminal · fieldnotes/, release stopped</div><pre tabindex="0"><code>export APP_ORIGIN=http://127.0.0.1:4000&#10;bin/zev db setup --release _build/prod/rel/fieldnotes/bin/fieldnotes --offline&#10;bin/zev db status --release _build/prod/rel/fieldnotes/bin/fieldnotes --offline&#10;PORT=4000 _build/prod/rel/fieldnotes/bin/fieldnotes foreground&#10;</code></pre></div>
+<p>Expect a plan for both tables and then <code>Schema is up to date.</code> The commands load the packaged libraries with the website stopped. The last command starts the release in this terminal.</p>
 <p>Open <a href="http://127.0.0.1:4000/">http://127.0.0.1:4000/</a>. The styles and home button should work. Check <code>/hello/Ada</code>, <code>/teams/gardeners</code>, <code>/greeting</code> and <code>/interactive/Ada</code>. At <code>/members</code> and <code>/books</code>, expect empty lists; create a new member and book in this release store. Save a display name at <code>/preferences</code> too.</p>
 <h2 id="check">Identify, stop and restart</h2>
 <p>Open a second terminal in the same <code>fieldnotes/</code> folder:</p>
-<div class="code-block terminal"><div class="code-label">Second terminal · fieldnotes/</div><pre tabindex="0"><code>export RELX_CONFIG_PATH=&quot;$(cd .. &amp;&amp; pwd)/fieldnotes-release.config&quot;&#10;_build/prod/rel/fieldnotes/bin/fieldnotes rpc erlang node&#10;_build/prod/rel/fieldnotes/bin/fieldnotes rpc os getpid&#10;_build/prod/rel/fieldnotes/bin/fieldnotes stop&#10;</code></pre></div>
+<div class="code-block terminal"><div class="code-label">Second terminal · fieldnotes/</div><pre tabindex="0"><code>_build/prod/rel/fieldnotes/bin/fieldnotes rpc erlang node&#10;_build/prod/rel/fieldnotes/bin/fieldnotes rpc os getpid&#10;_build/prod/rel/fieldnotes/bin/fieldnotes stop&#10;</code></pre></div>
 <p>Before stopping, expect the node name <code>fieldnotes@localhost</code> and check that the reported operating-system process ID identifies your release. <code>stop</code> waits for orderly shutdown; the website becomes unavailable.</p>
-<p>In the first terminal, where <code>RELX_CONFIG_PATH</code> and <code>APP_ORIGIN</code> remain exported, run <code>PORT=4000 _build/prod/rel/fieldnotes/bin/fieldnotes foreground</code> again. The release's member and book must remain; its memory-session preference disappears. Stop with the same second-terminal commands when finished.</p>
+<p>In the first terminal, where <code>ZEV_DATABASE</code> and <code>APP_ORIGIN</code> remain exported, run <code>PORT=4000 _build/prod/rel/fieldnotes/bin/fieldnotes foreground</code> again. The release's member and book must remain; its memory-session preference disappears. Stop with the same second-terminal commands when finished.</p>
 <p>You have now carried one app from a generated page through live behavior, invalid forms, saved resources, browser sessions, styles and packaging. Keep the source, lockfile, external configuration and database according to their separate lifecycles. <a href="/zev-docs/docs/releases/">Package a release</a> covers deployment control and compatibility; <a href="/zev-docs/docs/docker/">Docker and containers</a> builds a Linux image from the same application source.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">

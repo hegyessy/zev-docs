@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -301,29 +304,25 @@
       </header>
       <div class="article-body"><p>Choose how Ze'ev renders pages or stores data without changing the public functions your application calls. An <strong>adapter</strong> is a module that implements those functions for a particular tool.</p>
 <h2 id="idea">Understand the contract</h2>
-<p>Erlang calls a required set of functions a <strong>behaviour</strong>. An adapter declares one, such as <code>-behaviour(zev_data_adapter).</code>; the compiler warns about missing required functions.</p>
-<details class="explainer"><summary>What is a callback?</summary><p>A callback is a function the library calls. Your page calls <code>zev_data:find/3</code>; the data library checks arguments, then calls the adapter's <code>find/3</code>. See <a href="/zev-docs/docs/erlang-basics/#functions">reading Erlang functions</a>.</p></details>
+<p>Erlang calls a required set of functions a <strong>behaviour</strong>. An adapter declares one, such as <code>-behaviour(zev_store_adapter).</code>; the compiler warns about missing required functions.</p>
+<details class="explainer"><summary>What is a callback?</summary><p>A callback is a function the library calls. Your page calls <code>zev_store:get/3</code>; the data library checks arguments, then calls the adapter's <code>execute/4</code>. See <a href="/zev-docs/docs/erlang-basics/#functions">reading Erlang functions</a>.</p></details>
 <h3 id="where">Available adapters</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Adapter behaviours"><table><thead><tr><th>Job</th><th>Behaviour</th><th>Supplied modules</th></tr></thead><tbody>
 <tr><td>Rendering</td><td><code>zev_renderer</code></td><td><code>zev_mustache</code>, <code>zev_markdown</code>, <code>zev_content</code></td></tr>
 <tr><td>Sessions</td><td><code>zev_session_store</code></td><td><code>zev_session_memory</code>, <code>zev_session_mnesia</code></td></tr>
-<tr><td>Records</td><td><code>zev_data_adapter</code></td><td><code>zev_data_mnesia</code>, <code>zev_data_postgres</code>, <code>zev_data_sqlite</code>, read-only <code>zev_content_store</code></td></tr>
+<tr><td>Records</td><td><code>zev_store_adapter</code></td><td><code>zev_sqlite</code>, <code>zev_postgres</code></td></tr>
 </tbody></table></div>
-<p>Mustache is the initial renderer. Enabled sessions default to memory. Data has no default store.</p>
+<p>Mustache is the initial renderer. Enabled sessions default to memory. Generated resources use SQLite.</p>
 <h2 id="choose">Choose an adapter</h2>
-<p>For sessions and records, a <strong>store</strong> pairs an adapter module with its reference: <code>{Module, Reference}</code>. The reference tells that adapter which data to use. For example:</p>
+<p>For sessions, a <strong>store</strong> pairs an adapter module with its reference: <code>{Module, Reference}</code>. The reference tells that adapter which data to use. For example:</p>
 <div class="code-block"><div class="code-label">Inside sessions configuration</div><pre tabindex="0"><code>store =&gt; {zev_session_mnesia, my_sessions}</code></pre></div>
-<p>Follow <a href="/zev-docs/docs/durable-sessions/#install">durable session setup</a> to install and supervise it. For records, <code>zev_data_mnesia:store(Config)</code> builds a store passed explicitly to <code>zev_data</code> calls.</p>
+<p>Follow <a href="/zev-docs/docs/durable-sessions/#install">durable session setup</a> to install and supervise it. Pass the record store explicitly to <code>zev_store</code> calls.</p>
 <p>Renderers use a name and options:</p>
 <div class="code-block"><div class="code-label">Inside config/0</div><pre tabindex="0"><code>views =&gt; #{engines =&gt; #{markdown =&gt; {zev_markdown, #{}}}}</code></pre></div>
 <p>A page selects <code>#{engine =&gt; markdown}</code> in <code>zev_view:template/3</code>. Follow <a href="/zev-docs/docs/markdown/#add">Markdown setup</a> for a complete example. <code>views =&gt; #{engine =&gt; Name}</code> changes the default.</p>
 <h3 id="sqlite">Keep records in one SQLite file</h3>
-<p><code>zev_data_sqlite</code> suits an application that runs on one server and wants its records in a single file it can copy. There are no tables to design and no migrations: every record is stored as a row of JSON under its type and ID.</p>
-<p>Add the library to <code>rebar.config</code> beside your other Ze'ev packages, using the same release tag, and list <code>zev_data_sqlite</code> under <code>applications</code> in <code>src/your_app.app.src</code>. It compiles SQLite itself, so the computer building the app needs a C compiler. Then give the database a name and a file, and describe your records, in one module:</p>
-<div class="code-block"><div class="code-label">src/notes_db.erl</div><pre tabindex="0"><code>-module(notes_db).&#10;-export([child_spec/0, options/0, store/0]).&#10;&#10;child_spec() -&gt;&#10;    zev_data_sqlite:child_spec(notes_db, #{file =&gt; &quot;data/notes.sqlite3&quot;}).&#10;&#10;options() -&gt;&#10;    #{database =&gt; notes_db, resources =&gt; #{&#10;        note =&gt; #{attributes =&gt; #{title =&gt; text, pinned =&gt; boolean}}&#10;    }}.&#10;&#10;store() -&gt; zev_data_sqlite:store(options()).&#10;</code></pre></div>
-<p>Return <code>[notes_db:child_spec()]</code> from <a href="/zev-docs/docs/how-it-works/#children">children/0</a> so the file is opened when the app starts, and pass <code>notes_db:store()</code> to <code>zev_data</code> calls. The file and its <code>data</code> folder appear on first start; keep that folder out of Git.</p>
-<p>In tests, <code>zev_data_sqlite_test:with_store(notes_db:options(), Fun)</code> runs <code>Fun(Store)</code> against an empty database held in memory, so nothing touches the real file.</p>
-<p>Queries read every record of one type, which is comfortable for thousands of records. Search and cursor pages are not supported. Move to <a href="/zev-docs/docs/postgresql/">PostgreSQL</a> when several servers must share the data.</p>
+<p>In an app directory, run <code>bin/zev add data</code>. It adds <code>zev_store</code> and <code>zev_sqlite</code>. Build with a C compiler installed. <a href="/zev-docs/docs/state/">Data stores</a> shows the model, supervised connection and explicit setup.</p>
+<p>SQLite uses a table per model, with typed columns and foreign keys. Call <code>zev_store:temporary(Models, Fun)</code> to run a test on a fresh database in memory. Use <a href="/zev-docs/docs/postgresql/">PostgreSQL</a> to share a database between servers.</p>
 <h2 id="swap">Change implementations</h2>
 <p>Install the new <a href="/zev-docs/docs/libraries/#install">library</a>, configure it, and start any workers through <a href="/zev-docs/docs/how-it-works/#children">children/0</a>. Rewrite template files when changing formats. Existing records and sessions are not copied automatically; plan their transfer separately.</p>
 <h3 id="rules">Check adapter guarantees</h3>
@@ -335,9 +334,8 @@
 <div class="code-block"><div class="code-label">src/garden_markup.erl</div><pre tabindex="0"><code>-module(garden_markup).&#10;-behaviour(zev_renderer).&#10;-export([prepare/2, templates/1, render/3]).&#10;&#10;%% The converter belongs to your app or chosen library. It returns finished HTML.&#10;prepare(Directory, #{extension := Extension, convert := Convert}) -&gt;&#10;    Templates = maps:from_list([&#10;        begin&#10;            {ok, Source} = file:read_file(Path),&#10;            Html = Convert(Source),&#10;            _ = iolist_size(Html),&#10;            {filename:rootname(Name, Extension), Html}&#10;        end || {Name, Path} &lt;- zev_files:scan(Directory),&#10;               filename:extension(Name) =:= Extension&#10;    ]),&#10;    #{templates =&gt; Templates}.&#10;&#10;templates(#{templates := Templates}) -&gt; maps:keys(Templates).&#10;&#10;render(Name, _Ctx, #{templates := Templates}) -&gt;&#10;    case maps:find(Name, Templates) of&#10;        {ok, Html} -&gt; Html;&#10;        error -&gt; error({unknown_template, Name})&#10;    end.&#10;</code></pre></div>
 <p>Register it under a name in <code>views.engines</code>, for example <code>markdown =&gt; {garden_markup, #{extension =&gt; &lt;&lt;&quot;.md&quot;&gt;&gt;, convert =&gt; fun your_converter:to_html/1}}</code>, and add the converter's library to your dependencies. Your converter owns escaping and size limits. The <a href="/zev-docs/docs/markdown/">Markdown</a> page shows how pages then select the engine.</p>
 <h3 id="stores">A data store or session store</h3>
-<p>A data store declares <code>-behaviour(zev_data_adapter).</code> and implements the five callbacks, each taking the reference your <code>store/1</code> returned:</p>
-<div class="code-block"><div class="code-label">Required callbacks</div><pre tabindex="0"><code>find(Reference, Type, Id).&#10;create(Reference, Type, Attributes, Options).&#10;update(Reference, Type, Id, Changes, Options).&#10;delete(Reference, Type, Id, Options).&#10;query(Reference, Type, Query).&#10;</code></pre></div>
-<p><code>page/3</code> and <code>supports(Reference, search)</code> are optional; report anything unsupported as an error rather than approximating it. Conditional writes must check the revision and change the record in one atomic step. Call <code>zev_data_adapter:validate/3</code> before every write and filter, and order as <code>zev_data_adapter:before/3</code> does, so an app can change adapters without its data being accepted or sorted differently. The shared contract tests in <code>zev_data</code> cover writes, accepted values, queries, paging and search. A session store declares <code>zev_session_store</code>; see <a href="/zev-docs/docs/sessions/#limits">session effects</a>.</p>
+<p>An adapter implements <code>zev_store_adapter</code>. Each connection has an owner. The adapter translates validated operations into database calls and returns Erlang values. It must compare revisions within the write, preserve the declared ordering and undo failed transactions. See the contract in <code>zev_store_adapter</code> and the lending tests in <code>apps/zev_sqlite/test/</code>.</p>
+<p>Session stores implement <code>zev_session_store</code>. See <a href="/zev-docs/docs/sessions/#limits">session effects</a>.</p>
 <h3 id="not-adapters">When a function is enough</h3>
 <p>Middleware, handlers, and layout <code>render/1</code> functions need no adapter behaviour. The web server currently uses Cowboy. Plain request and response maps let tests call <code>zev_web:handle/2</code> without starting it.</p>
 </div>

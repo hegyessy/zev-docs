@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -310,7 +313,7 @@
 <p>For a Linux image built from source, continue with <a href="/zev-docs/docs/docker/">Docker and containers</a>. The generated recipe builds the release inside Linux and runs it as a non-root user.</p>
 <h2 id="hosting">Before moving to a server</h2>
 <p>The default listener accepts connections only from the same machine. Follow <a href="/zev-docs/docs/https-deployment/">HTTPS deployment</a> to configure a public HTTPS address and private app listener. Arrange for your host to keep the release running.</p>
-<p>Keep database files outside folders replaced during updates. For <a href="/zev-docs/docs/glossary/#mnesia">Mnesia</a>, follow <a href="#database">Database in a release</a> below and <a href="/zev-docs/docs/database-operations/#backups">backups and recovery</a>. Setup and startup must use the same configuration and node identity.</p>
+<p>Keep database files outside folders replaced during updates. For generated resources, follow <a href="#database">Database in a release</a> below.</p>
 <h2 id="stable-local-identity">Stable local identity</h2>
 <p>A <strong>node identity</strong> names a running Erlang system. Generated apps include <code>config/vm.args</code>; replace <code>your_app</code> with your app’s name:</p>
 <div class="code-block"><div class="code-label">config/vm.args</div><pre tabindex="0"><code>-sname your_app@localhost&#10;-kernel inet_dist_use_interface {127,0,0,1}&#10;-setcookie your_app&#10;</code></pre></div>
@@ -325,25 +328,15 @@
 <p>Before stopping, check that the reported node and operating-system process ID identify your release. <code>stop</code> waits for orderly shutdown; the website should become unavailable. For <code>fieldnotes</code>, the command is <code>_build/prod/rel/fieldnotes/bin/fieldnotes stop</code>. A release started with <code>console</code> also accepts <code>q().</code>.</p>
 <details class="explainer"><summary>Overriding control settings</summary><p>If using <code>VMARGS_PATH</code>, supply the same absolute path for database setup, startup, and control. The control client’s <code>RELX_COOKIE</code> must match the running system’s <code>-setcookie</code> value; this shared value authenticates Erlang control connections.</p></details>
 <h2 id="database">Database in a release</h2>
-<p>A release needs its own database directory and a stable node name. Rebar3 already includes the conventional <code>config/sys.config</code> automatically; <code>shell.config</code> alone does not select a differently named file for the release.</p>
-<p><code>zev add data</code> and automatic resource setup connect the selected plain shell configuration to <code>relx.sys_config</code> when no separate release choice exists. Keep the CLI and framework dependencies on the same release tag. They preserve explicit release settings, profile choices and existing default release files. Repeating setup can add the missing reference without replacing your configuration. Run <code>zev doctor</code> to review differences and unresolved storage choices; its report does not certify a deployment.</p>
-<p>For manual setup with a custom filename, add this entry to the existing <code>relx</code> list, substituting your actual file. Do not replace a deliberate <code>sys_config</code>, <code>sys_config_src</code> or profile override:</p>
-<div class="code-block"><div class="code-label">rebar.config · inside relx</div><pre tabindex="0"><code>{sys_config, &quot;config/sys.config&quot;},&#10;</code></pre></div>
-<p>The packaged development directory is not a production storage choice. Data setup also creates <code>config/release.config.example</code> if absent; it is never loaded automatically. Copy it outside the release folder, replace <code>/CHANGE_ME/...</code> with your chosen absolute persistent directory, and merge any other application settings the release needs. An explicit override replaces the packaged configuration; it is not an additional file layered over it. The resulting deployment file might contain:</p>
-<div class="code-block"><div class="code-label">/absolute/path/release.config</div><pre tabindex="0"><code>[{mnesia, [{dir, &quot;/absolute/path/release-data&quot;}]}].&#10;</code></pre></div>
-<p>For a generated resource, <code>database/0</code> already supplies the schema. With the app and all database users stopped, use a matching installed CLI for explicit setup of a <strong>new</strong> store:</p>
-<div class="code-block terminal"><div class="code-label">Terminal · app folder, release stopped</div><pre tabindex="0"><code>export RELX_CONFIG_PATH=/absolute/path/release.config&#10;zev db setup --release _build/prod/rel/your_app/bin/your_app --config &quot;$RELX_CONFIG_PATH&quot; --offline&#10;zev db status --release _build/prod/rel/your_app/bin/your_app --config &quot;$RELX_CONFIG_PATH&quot; --offline&#10;</code></pre></div>
-<p>Expect setup to succeed and status to report the chosen directory and <code>your_app@localhost</code>, not the development identity. These commands use the packaged libraries without starting the website. On a deployment machine, replace the build-output launcher path with the absolute path to the copied release's <code>bin/your_app</code>. <code>--offline</code> acknowledges that you stopped all users; it does not stop them for you.</p>
-<details><summary>Manual database module without database/0</summary>
-<p>For the manually written module from <a href="/zev-docs/docs/state/">Data stores</a>, open the release's setup shell with the same configuration, create the tables once, and leave:</p>
-<div class="code-block"><div class="code-label">Terminal · release setup shell</div><pre tabindex="0"><code>export RELX_CONFIG_PATH=/absolute/path/release.config&#10;_build/prod/rel/your_app/bin/your_app console_clean&#10;</code></pre></div>
-<div class="code-block"><div class="code-label">Erlang prompt · expect ok, then exit</div><pre tabindex="0"><code>code:add_paths(filelib:wildcard(&quot;lib/*/ebin&quot;)).&#10;application:ensure_all_started(zev_data_mnesia).&#10;your_app_db:setup().&#10;q().&#10;</code></pre></div>
-</details>
-<p>Keep <code>RELX_CONFIG_PATH</code> exported when starting. A resource using the generated development session origin also needs your actual public HTTPS <code>APP_ORIGIN</code> (or an explicit application origin). Run <code>export APP_ORIGIN=https://app.example.com</code>, replacing the hostname with yours. Start with the same launcher and configuration:</p>
-<div class="code-block"><div class="code-label">Terminal · start the release</div><pre tabindex="0"><code>_build/prod/rel/your_app/bin/your_app foreground&#10;</code></pre></div>
-<p>In another terminal, use the same configuration and launcher. Check the node name before stopping:</p>
-<div class="code-block"><div class="code-label">Terminal · identify and stop</div><pre tabindex="0"><code>export RELX_CONFIG_PATH=/absolute/path/release.config&#10;_build/prod/rel/your_app/bin/your_app rpc erlang node&#10;_build/prod/rel/your_app/bin/your_app stop&#10;</code></pre></div>
-<p>Keep the same <code>vm.args</code> for setup, startup and control. Development data is not copied or converted to the release identity. Rerunning setup does not migrate an existing store; use <a href="/zev-docs/docs/database-operations/">Database operations</a> for backups and schema changes.</p>
+<p>A generated resource uses SQLite. Set <code>ZEV_DATABASE</code> to an absolute filename on persistent storage that the release can write. Use the same path for setup and startup. Otherwise the development default, <code>data/development.sqlite3</code>, depends on the current working directory.</p>
+<p>For a fresh database, stop the app and all other processes using the file. From the app folder, replace the example path and <code>your_app</code> with your own values. Use an installed CLI matching your release.</p>
+<div class="code-block terminal"><div class="code-label">Terminal · app folder, release stopped</div><pre tabindex="0"><code>export ZEV_DATABASE=/absolute/path/release-data.sqlite3&#10;zev db setup --release _build/prod/rel/your_app/bin/your_app --offline&#10;zev db status --release _build/prod/rel/your_app/bin/your_app --offline&#10;</code></pre></div>
+<p>Expect <code>Schema is up to date.</code> These commands use the packaged code without starting the website. On another machine, use the full path to the copied release’s <code>bin/your_app</code>. The <code>--offline</code> flag confirms that you stopped the app.</p>
+<p>Keep <code>ZEV_DATABASE</code> exported in the terminal that starts the release. If the app uses the generated browser sessions, also set <code>APP_ORIGIN</code> to the public HTTPS address, for example <code>export APP_ORIGIN=https://app.example.com</code>.</p>
+<div class="code-block terminal"><div class="code-label">Terminal · start the release</div><pre tabindex="0"><code>_build/prod/rel/your_app/bin/your_app foreground&#10;</code></pre></div>
+<p>In another terminal, check the node name before stopping the release.</p>
+<div class="code-block terminal"><div class="code-label">Terminal · identify and stop</div><pre tabindex="0"><code>_build/prod/rel/your_app/bin/your_app rpc erlang node&#10;_build/prod/rel/your_app/bin/your_app stop&#10;</code></pre></div>
+<p>Restart with the same database filename to keep your records. When a new version changes a model, review <a href="/zev-docs/docs/database-operations/">Database operations</a> before applying the change.</p>
 <h2 id="compatibility">Troubleshoot release control</h2>
 <p><span id="fresh-database-for-this-alpha-change"></span>
 <span id="why-hostname-based-control-failed"></span></p>

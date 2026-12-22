@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -302,7 +305,7 @@
       <div class="article-body"><p>Some pages are mostly writing: an about page, a help article, a post. Markdown lets you write those as text files and have Ze'ev render them inside your site's layout, with the same title handling and escaping as any other page.</p>
 <h2 id="add">Add it</h2>
 <p>Add <code>zev_markdown</code> to <code>deps</code> in <code>rebar.config</code>, at the same release tag as the rest of Ze'ev, and to the <code>applications</code> list in your <code>.app.src</code> file:</p>
-<div class="code-block"><div class="code-label">rebar.config · additional dependency entry</div><pre tabindex="0"><code>{zev_markdown, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;, {tag, &quot;v0.7.0&quot;}, &quot;apps/zev_markdown&quot;}}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · additional dependency entry</div><pre tabindex="0"><code>{zev_markdown, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;, {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_markdown&quot;}}&#10;</code></pre></div>
 <p>Register a renderer under the name <code>markdown</code> in your app's <code>config/0</code>. A renderer turns a file into HTML. Mustache remains the default for templates and layouts:</p>
 <div class="code-block"><div class="code-label">src/your_app.erl · merge into config/0</div><pre tabindex="0"><code>config() -&gt;&#10;    #{views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;,&#10;        engines =&gt; #{markdown =&gt; {zev_markdown, #{}}}}}.&#10;</code></pre></div>
 <h2 id="use">Use it</h2>

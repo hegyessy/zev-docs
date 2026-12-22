@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -304,14 +307,14 @@
 <p>A <strong>resource</strong> is a saved kind of thing, such as a member or book. Its model defines fields and rules; its pages handle browser requests. From <code>fieldnotes/</code>:</p>
 <div class="code-block terminal"><div class="code-label">Terminal · fieldnotes/</div><pre tabindex="0"><code>bin/zev generate resource member name:text active:boolean --path /members --search name --display name --with-delete --dry-run&#10;bin/zev generate resource member name:text active:boolean --path /members --search name --display name --with-delete&#10;bin/zev generate resource book title:text --path /books --dry-run&#10;bin/zev generate resource book title:text --path /books&#10;</code></pre></div>
 <p>Inspect each dry run before applying it. The first generator installs the matching data packages, sets up database configuration, and adds a model, page actions, path helpers, templates and tests. The second extends the same database schema and browser route group with books. It keeps all earlier routes and member files.</p>
-<p>The main new files are <code>src/fieldnotes_member.erl</code>, <code>src/fieldnotes_member_page.erl</code>, <code>src/fieldnotes_member_paths.erl</code> and <code>priv/views/member/</code>, with corresponding book files. <code>src/fieldnotes_db.erl</code> lists <strong>both</strong> resource schemas; <code>src/fieldnotes.erl</code> now exports <code>database/0</code> for explicit maintenance commands.</p>
-<p>Both resources must be generated <strong>before the first database setup in this tutorial</strong>. Adding a resource to an existing store changes its schema. Generation edits code; it does not migrate saved data. For an existing app, stop here and follow <a href="/zev-docs/docs/database-operations/#schema-changes">schema changes</a> with a backup and reviewed migration.</p>
+<p>The main new files are <code>src/fieldnotes_member.erl</code>, <code>src/fieldnotes_member_page.erl</code>, <code>src/fieldnotes_member_paths.erl</code> and <code>priv/views/member/</code>, with corresponding book files. <code>src/fieldnotes_db.erl</code> lists both models. The application exports <code>database/0</code> for offline commands and <code>children/0</code> to supervise a connection while the server runs.</p>
+<p>Generation only edits source files. You can add another model to a populated database. Stop the server, review the proposed changes and <a href="/zev-docs/docs/database-operations/#backups">back up the database</a> before applying them.</p>
 <p>Create and edit forms share <code>priv/views/member/fields.mustache</code>; books have their own equivalent. Change a label or field error there to affect both forms. Keep the surrounding templates' CSRF fields, edit revisions, form actions and buttons. The <a href="/zev-docs/docs/cli/#generate-resource">CLI reference</a> explains the generated files and customization flags.</p>
 <h2 id="setup">Initialize the new store</h2>
 <p>Keep the server stopped and run:</p>
-<div class="code-block terminal"><div class="code-label">Terminal · fieldnotes/, app stopped</div><pre tabindex="0"><code>bin/zev test&#10;bin/zev build&#10;bin/zev db setup --offline&#10;bin/zev db status --offline&#10;</code></pre></div>
-<p>Expect passing tests, then successful setup and a status report naming the development directory, node identity and empty store. <code>--offline</code> acknowledges that every database user is stopped; it does not stop them for you. Normal startup opens the existing store rather than creating or migrating it.</p>
-<p>The generated tests use isolated stores. Your development records live under the configured <code>data/</code> directory, outside <code>_build/</code>. Keep that directory out of Git and preserve it between restarts.</p>
+<div class="code-block terminal"><div class="code-label">Terminal · fieldnotes/, app stopped</div><pre tabindex="0"><code>bin/zev test&#10;bin/zev build&#10;bin/zev db status --offline&#10;bin/zev db setup --offline&#10;bin/zev db status --offline&#10;</code></pre></div>
+<p>Expect passing tests. The first status lists two tables to create. Setup applies the plan and the next status reports <code>Schema is up to date.</code> Use <code>--offline</code> only after stopping database users. Startup checks the schema and leaves pending changes for you to apply.</p>
+<p>Each generated browser test opens a fresh SQLite database in memory. Development records live in <code>data/development.sqlite3</code>. Keep that file outside Git and preserve it between restarts.</p>
 <h2 id="check">Check saved records</h2>
 <p>Run <code>bin/zev server --port 4000</code>. At <a href="http://127.0.0.1:4000/members">members</a>, choose <strong>Create a record</strong>. Enter <code>Ada</code> and choose an active state. Submit: expect a redirect to its saved detail page. Edit its name to <code>Ada Lovelace</code>, save, then search for <code>Lovelace</code> on the listing. Create and delete a second member to check deletion without removing Ada.</p>
 <p>At <a href="http://127.0.0.1:4000/books">books</a>, create <code>The Practical Gardener</code>, edit its title, and return to the book list. The member listing must still show Ada: each resource has its own model, templates and paths while sharing one store.</p>

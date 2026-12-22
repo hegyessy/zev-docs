@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -302,7 +305,7 @@
       <div class="article-body"><p>Signing in means your app checks who someone is, then remembers that in their session. Ze'ev provides the session, the browser protection and the record storage. Your app owns the accounts and the rules about who may see what.</p>
 <h2 id="add">Add it</h2>
 <p>Start from an app with <a href="/zev-docs/docs/sessions/">sessions</a>. Then write one middleware that lets a request through only when the session names an account, and otherwise sends the visitor to the login page:</p>
-<div class="code-block"><div class="code-label">src/tasknotes_auth.erl</div><pre tabindex="0"><code>-module(tasknotes_auth).&#10;-export([require/2, verify/2]).&#10;&#10;require(Ctx, Next) -&gt;&#10;    case zev_session:get(user_id, Ctx, undefined) of&#10;        undefined -&gt; zev_http:redirect(~&quot;/login&quot;);&#10;        UserId -&gt; Next(zev_http:assign(user_id, UserId, Ctx))&#10;    end.&#10;&#10;verify(Username, Password) -&gt; tasknotes_accounts:verify(Username, Password).&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">src/tasknotes_auth.erl</div><pre tabindex="0"><code>-module(tasknotes_auth).&#10;-export([require/2, verify/2]).&#10;&#10;require(Ctx, Next) -&gt;&#10;    case zev_session:get(user_id, Ctx, undefined) of&#10;        undefined -&gt; zev_http:redirect(~&quot;/login&quot;);&#10;        UserId -&gt; Next(zev_http:assign(user_id, UserId, Ctx))&#10;    end.&#10;&#10;verify(Username, Password) -&gt;&#10;    %% Return the connection before doing the expensive password check.&#10;    Account = zev_pool:run(tasknotes_db, fun(Store) -&gt;&#10;        tasknotes_accounts:find(Store, Username)&#10;    end),&#10;    tasknotes_accounts:verify(Account, Password).&#10;</code></pre></div>
 <p><code>verify/2</code> belongs to your own accounts module. The tutorial linked below stores passwords hashed with PBKDF2 from the <code>crypto</code> application that ships with Erlang.</p>
 <h2 id="use">Use it</h2>
 <p>A login page shows its form on GET and checks the submission on POST. Only a verified account reaches <code>zev_session:renew/2</code>, which replaces the session's data and gives the browser a new identifier and token:</p>

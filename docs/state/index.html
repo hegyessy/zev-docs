@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Keep records between visits with the database built into Erlang, set up once and opened at startup.">
+  <meta name="description" content="Save records in SQLite and lend a supervised database connection to each request.">
   <title>Data stores · Ze'ev documentation</title>
   <link rel="stylesheet" href="/zev-docs/static/built/tailwind.css">
   <script src="/zev-docs/static/docs.js" defer></script>
@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/" aria-current="page"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -299,34 +302,27 @@
         <h1>Data stores</h1>
         
       </header>
-      <div class="article-body"><p>Most apps need to remember things between visits: members, orders, notes. Ze'ev keeps records through a small data library and a store you choose. The store that comes with it uses Mnesia, the database built into Erlang, so there is nothing separate to install or run. Your pages are handed the store and pass it to every call; there is no hidden global database.</p>
+      <div class="article-body"><p>Give each member a saved name and let a page read it after a restart. A <strong>store</strong> is the handle your Erlang code passes to a database operation. A supervised pool lends one to a request and takes it back when the request finishes.</p>
 <h2 id="add">Add it</h2>
-<p>From your app's folder, run <code>zev add data --dry-run</code> to preview setup, then <code>zev add data</code> and <code>bin/zev build</code> to apply it. This adds the dependency, application entry, development configuration and <code>.gitignore</code> line below. Setup also connects a custom plain shell config to the release when no separate release choice exists, and creates an inactive deployment example. Keep the CLI and framework dependencies on the same release tag. See <a href="/zev-docs/docs/releases/#database">Database in a release</a>.</p>
-<p>For manual setup, add this dependency to <code>rebar.config</code> and <code>zev_data_mnesia</code> to <code>applications</code> in your <code>.app.src</code> file:</p>
-<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_data_mnesia, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.7.0&quot;}, &quot;apps/zev_data_mnesia&quot;}}&#10;</code></pre></div>
-<p>Tell Mnesia where to keep its files, and make the development shell load that setting. Add <code>/data/</code> to <code>.gitignore</code>:</p>
-<div class="code-block"><div class="code-label">config/sys.config</div><pre tabindex="0"><code>[{mnesia, [{dir, &quot;data/development&quot;}]}].&#10;</code></pre></div>
-<div class="code-block"><div class="code-label">rebar.config · shell entry</div><pre tabindex="0"><code>{shell, [{apps, [your_app]}, {config, &quot;config/sys.config&quot;}]}.&#10;</code></pre></div>
-<p>Then give your app one module that knows the schema. It has two jobs: <code>setup/0</code> creates the tables once, and <code>open/0</code> connects to tables that already exist:</p>
-<div class="code-block"><div class="code-label">src/your_app_db.erl</div><pre tabindex="0"><code>-module(your_app_db).&#10;-export([setup/0, open/0]).&#10;&#10;schema() -&gt;&#10;    #{table =&gt; your_app_rows,&#10;      resources =&gt; #{member =&gt; #{attributes =&gt; #{name =&gt; text}}}}.&#10;&#10;directory() -&gt;&#10;    case application:get_env(mnesia, dir) of&#10;        {ok, Dir} -&gt; Dir;&#10;        undefined -&gt; error({database_configuration_missing,&#10;            &quot;Load config/sys.config before starting Mnesia&quot;})&#10;    end.&#10;&#10;setup() -&gt;&#10;    ok = filelib:ensure_dir(filename:join(directory(), &quot;schema.DAT&quot;)),&#10;    zev_data_mnesia:install(schema()).&#10;&#10;open() -&gt;&#10;    _ = directory(),&#10;    try zev_data_mnesia:store(schema())&#10;    catch error:{data_table_not_ready, _} -&gt;&#10;        error({database_not_ready,&#10;            &quot;Check the database directory and node name. Set up a new store explicitly; existing stores may need a migration&quot;})&#10;    end.&#10;</code></pre></div>
-<p>Open the store when the app starts and hand it to every request through middleware:</p>
-<div class="code-block"><div class="code-label">src/your_app.erl · merge into config/0</div><pre tabindex="0"><code>config() -&gt;&#10;    Store = your_app_db:open(),&#10;    #{views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;},&#10;      middleware =&gt; [fun(Ctx, Next) -&gt; Next(Ctx#{store =&gt; Store}) end]}.&#10;</code></pre></div>
+<p>The <a href="/zev-docs/docs/fieldnotes-records/">Fieldnotes tutorial</a> generates the model, database module and pages together. To wire storage by hand, start in a new app named <code>your_app</code> with OTP 28 and a C compiler. Run <code>bin/zev add data</code>. The command adds two packages and their runtime applications. For a manual install, make these same edits.</p>
+<div class="code-block"><div class="code-label">rebar.config · inside deps</div><pre tabindex="0"><code>{zev_store, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_store&quot;}},&#10;{zev_sqlite, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_sqlite&quot;}}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">src/your_app.app.src · applications entry</div><pre tabindex="0"><code>{applications, [kernel, stdlib, zev, zev_store, zev_sqlite]},&#10;</code></pre></div>
+<p>Declare the model and choose the database file.</p>
+<div class="code-block"><div class="code-label">src/your_app_member.erl</div><pre tabindex="0"><code>-module(your_app_member).&#10;-behaviour(zev_model).&#10;-export([schema/0]).&#10;&#10;schema() -&gt;&#10;    #{table =&gt; members, fields =&gt; #{name =&gt; #{type =&gt; text, required =&gt; true}}}.&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">src/your_app_db.erl</div><pre tabindex="0"><code>-module(your_app_db).&#10;-export([models/0, options/0, assign/2]).&#10;&#10;models() -&gt; [your_app_member].&#10;&#10;options() -&gt;&#10;    #{models =&gt; models(), database =&gt; os:getenv(&quot;ZEV_DATABASE&quot;, &quot;data/development.sqlite3&quot;)}.&#10;&#10;assign(Ctx, Next) -&gt;&#10;    case zev_pool:run(your_app_db, fun(Store) -&gt; Next(Ctx#{store =&gt; Store}) end) of&#10;        {error, _} -&gt; zev_http:text(503, ~&quot;Storage unavailable. Check the latest record before retrying.&quot;);&#10;        Response -&gt; Response&#10;    end.&#10;</code></pre></div>
+<p>In <code>src/your_app.erl</code>, keep <code>routes/0</code> and export <code>database/0</code>, <code>children/0</code> and <code>config/0</code>. Replace the generated <code>config/0</code> with these functions. The middleware passes a store to the request handler.</p>
+<div class="code-block"><div class="code-label">src/your_app.erl · application callbacks</div><pre tabindex="0"><code>database() -&gt; {zev_store, your_app_db:options()}.&#10;&#10;children() -&gt; [zev_pool:child_spec(your_app_db, your_app_db:options())].&#10;&#10;config() -&gt;&#10;    #{views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;},&#10;      middleware =&gt; [fun your_app_db:assign/2]}.&#10;</code></pre></div>
 <h2 id="use">Use it</h2>
-<p>Initialize the module above once, from a shell that starts the data library without the website:</p>
-<div class="code-block"><div class="code-label">Terminal · your app folder</div><pre tabindex="0"><code>zev build&#10;rebar3 shell --apps zev_data_mnesia&#10;</code></pre></div>
-<div class="code-block"><div class="code-label">Erlang prompt · expect ok, then exit</div><pre tabindex="0"><code>your_app_db:setup().&#10;q().&#10;</code></pre></div>
-<p>For a generated resource, <code>database/0</code> already supplies the schema: use <code>bin/zev db setup --offline</code> instead, with the app stopped. Expect successful setup; <code>bin/zev db status --offline</code> checks the directory and records.</p>
-<p>After setup, <code>zev server</code> starts the website. Stop with <code>q().</code>; records stay on disk. In a page, the store arrives as <code>store</code> in the request, ready to pass to the <a href="/zev-docs/docs/records/">record</a> functions.</p>
+<p>From <code>your_app/</code>, build the app. With the server stopped, inspect the proposed table, apply the change and check again.</p>
+<div class="code-block terminal"><div class="code-label">Terminal · your_app/</div><pre tabindex="0"><code>bin/zev build&#10;</code></pre></div>
+<div class="code-block terminal"><div class="code-label">Terminal · your_app/</div><pre tabindex="0"><code>bin/zev db status --offline&#10;bin/zev db setup --offline&#10;bin/zev db status --offline&#10;</code></pre></div>
+<p>Expect <code>{create,members}</code>, then <code>Schema is up to date.</code> The default file is <code>data/development.sqlite3</code>. Start the server and try <a href="/zev-docs/docs/records/#use">saving a member</a> at the Erlang prompt.</p>
+<div class="code-block terminal"><div class="code-label">Terminal · your_app/</div><pre tabindex="0"><code>bin/zev server&#10;</code></pre></div>
 <h2 id="limits">Limits</h2>
-<p>Setting up and opening are deliberately separate. Setup creates or checks tables; opening never creates or migrates them, so a schema change is an explicit step you take with <a href="/zev-docs/docs/database-operations/">database operations</a>. Keep one running Erlang system per database directory, with the same node name each time. Tests should use their own temporary directory. A packaged release needs its own directory and configuration; see <a href="/zev-docs/docs/releases/#database">Database in a release</a>. The Mnesia store is single-node and bounded: 10,000 records and 16 KiB per record by default, with no replication or encryption; backups are a separate offline step. For a SQL database, use the <a href="/zev-docs/docs/postgresql/">PostgreSQL adapter</a> instead.</p>
+<p>Keep database work short. By default one connection serves the file. Another request may get <code>{error, busy}</code> while it is borrowed. A lease expires after five seconds. The connection is retired and the caller keeps running. Never pass the handle to a spawned process.</p>
+<p>Startup checks the schema. If a migration is pending, the pool waits for setup before serving requests. Set <code>ZEV_DATABASE</code> to the same absolute filename for offline commands and release startup.</p>
 <h2 id="next">Go further</h2>
-<ul>
-<li><a href="/zev-docs/docs/fieldnotes-records/">Fieldnotes: saved members and books</a> sets up two resources in one app.</li>
-<li><a href="/zev-docs/docs/records/">Records</a> reads, saves, queries and pages through what the store holds.</li>
-<li><a href="/zev-docs/docs/models/">Models</a> puts your rules about those records in one place.</li>
-<li><a href="/zev-docs/docs/database-operations/">Database operations</a> covers backups, seed data and changing the shape of saved data.</li>
-<li>In an Erlang shell, <code>h(zev_data_mnesia).</code> describes the store's configuration and guarantees.</li>
-</ul>
+<p>Learn about <a href="/zev-docs/docs/database-operations/">schema changes and backups</a>, <a href="/zev-docs/docs/models/">models</a> and <a href="/zev-docs/docs/postgresql/">PostgreSQL</a>.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
         <a href="/zev-docs/docs/page-behavior/"><span>← Previous</span>Page behavior</a>

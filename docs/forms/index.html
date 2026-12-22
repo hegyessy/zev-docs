@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -302,7 +305,7 @@
       <div class="article-body"><p>A form submits a visitor's input to your app. Use <code>zev:browser()</code> to check the request's origin and <a href="/zev-docs/docs/glossary/#csrf">CSRF token</a>, and <code>zev_form</code> to convert the submitted fields. Your page validates the values, saves changes and shows errors beside the fields when needed.</p>
 <h2 id="add">Add it</h2>
 <p>From your app's folder, run <code>zev add sessions --dry-run</code> to preview setup, then <code>zev add sessions</code> and <code>bin/zev build</code> to apply it. This adds the session and CSRF libraries. For manual setup, add these dependencies to <code>rebar.config</code> and <code>zev_session</code> and <code>zev_csrf</code> to <code>applications</code> in your <code>.app.src</code> file:</p>
-<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_session, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.7.0&quot;}, &quot;apps/zev_session&quot;}},&#10;{zev_csrf, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.7.0&quot;}, &quot;apps/zev_csrf&quot;}}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_session, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_session&quot;}},&#10;{zev_csrf, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_csrf&quot;}}&#10;</code></pre></div>
 <p>Then put both the GET and POST routes behind <code>zev:browser()</code>, which loads the session and checks the submission:</p>
 <p>The module below shows the form routes and settings. If you are following Fieldnotes, use <a href="/zev-docs/docs/fieldnotes-forms/#page">the application module in An ordinary form</a>, which includes the routes built throughout the tutorial.</p>
 <div class="code-block"><div class="code-label">src/fieldnotes.erl</div><pre tabindex="0"><code>-module(fieldnotes).&#10;-behaviour(zev_app).&#10;-export([routes/0, config/0]).&#10;&#10;routes() -&gt;&#10;    Browser = [zev:browser()],&#10;    [&#10;        {get, &lt;&lt;&quot;/&quot;&gt;&gt;, zev_view:page(fieldnotes_home_page)},&#10;        {get, &lt;&lt;&quot;/preferences&quot;&gt;&gt;, Browser, zev_view:page(fieldnotes_preferences_page)},&#10;        {post, &lt;&lt;&quot;/preferences&quot;&gt;&gt;, Browser, zev_view:page(fieldnotes_preferences_page)}&#10;    ].&#10;&#10;config() -&gt;&#10;    #{port =&gt; 4000,&#10;      views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;},&#10;      sessions =&gt; #{store =&gt; memory,&#10;          origin =&gt; &lt;&lt;&quot;http://127.0.0.1:4000&quot;&gt;&gt;,&#10;          development_http =&gt; true}}.&#10;</code></pre></div>

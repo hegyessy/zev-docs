@@ -71,7 +71,7 @@
     <a href="/zev-docs/docs/page-behavior/"
       data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
     <a href="/zev-docs/docs/state/"
-      data-search="state Data stores Keep records between visits with the database built into Erlang, set up once and opened at startup. Add it Use it Limits Go further">Data stores</a>
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
     <a href="/zev-docs/docs/records/"
       data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
     <a href="/zev-docs/docs/models/" aria-current="page"
@@ -187,6 +187,8 @@
       data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/"
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -283,6 +285,7 @@
     <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
   </details>
 </nav>
 
@@ -299,36 +302,22 @@
         <h1>Models</h1>
         
       </header>
-      <div class="article-body"><p>A model is where your rules about a record live: what a name may look like, which fields a page may change, what should be loaded alongside. In Ze'ev a model is an ordinary Erlang module you write; there is no behaviour to implement and no process to run. Pages, tests and the Erlang shell all call the same functions.</p>
+      <div class="article-body"><p>A model is an Erlang module that describes a table. It can also express rules that matter to the application. For example, a parcel can weigh zero but cannot have a negative weight.</p>
 <h2 id="add">Add it</h2>
-<p>Create a module named for the records it looks after, such as <code>src/recordnotes_members.erl</code>, and export the functions pages need. A rename checks the name and the revision before it touches the store:</p>
-<div class="code-block"><div class="code-label">src/recordnotes_members.erl · rename and validation</div><pre tabindex="0"><code>rename(Store, Id, Name, Revision) -&gt;&#10;    case valid_name(Name) of&#10;        {ok, Trimmed} when is_binary(Revision), byte_size(Revision) &gt; 0, byte_size(Revision) =&lt; 1024 -&gt;&#10;            zev_data:update(Store, member, Id, #{name =&gt; Trimmed}, #{if_revision =&gt; Revision});&#10;        {ok, _} -&gt; {error, {validation, [#{path =&gt; [revision], code =&gt; required}]}};&#10;        Error -&gt; Error&#10;    end.&#10;&#10;valid_name(Name) when is_binary(Name), byte_size(Name) =&lt; 320 -&gt;&#10;    case unicode:characters_to_binary(Name) of&#10;        Name -&gt;&#10;            case string:trim(Name) of&#10;                &lt;&lt;&gt;&gt; -&gt; invalid(required);&#10;                Trimmed -&gt; case string:length(Trimmed) =&lt; 80 of&#10;                    true -&gt; {ok, Trimmed}; false -&gt; invalid(too_long)&#10;                end&#10;            end;&#10;        _ -&gt; invalid(invalid_text)&#10;    end;&#10;valid_name(Name) when is_binary(Name) -&gt; invalid(too_long);&#10;valid_name(_) -&gt; invalid(invalid_text).&#10;invalid(Code) -&gt; {error, {validation, [#{path =&gt; [name], code =&gt; Code}]}}.&#10;</code></pre></div>
-<p>The store enforces types; the model enforces meaning. Here that is a trimmed name of 1 to 80 characters, and a revision so an old edit cannot win.</p>
-<p><code>zev_data:validate_attributes/2</code> checks scalar types before applying
-a model's own rules. Every supplied adapter applies the same checks: text is
-UTF-8 without a NUL byte, and an integer fits in signed 64 bits. Keep all framework dependencies on the same release tag.
-For example, a generated parcel model can reject negative weights while sharing
-type checking with other models:</p>
-<div class="code-block"><div class="code-label">src/APP_parcel.erl · replace validate/1</div><pre tabindex="0"><code>validate(Attributes) -&gt;&#10;    case zev_data:validate_attributes(schema(), Attributes) of&#10;        ok -&gt; case maps:find(weight, Attributes) of&#10;            {ok, Weight} when Weight &lt; 0 -&gt;&#10;                {error, {validation, [#{path =&gt; [weight], code =&gt; nonnegative}]}};&#10;            _ -&gt; ok&#10;        end;&#10;        Error -&gt; Error&#10;    end.&#10;</code></pre></div>
-<p>The shared check accepts only the submitted fields, so <code>#{label =&gt; ~&quot;Fragile&quot;}</code>
-can update the label without resubmitting the weight. It reports unknown fields
-and wrong scalar types; the application's rule checks nonnegative weight after
-those checks pass. The store still validates every write. Generating another
-resource does not alter this model's rule.</p>
+<p>From your app directory, run <code>bin/zev generate model parcel weight:integer</code>. The generator adds <code>zev_store</code>, a model and a test. A model can validate a draft without opening a database.</p>
+<p>In the generated module under <code>src/</code>, export <code>validate/1</code> alongside <code>schema/0</code> and add this function.</p>
+<div class="code-block"><div class="code-label">src/APP_parcel.erl · use your application name for APP</div><pre tabindex="0"><code>validate(#{weight := Weight}) when Weight &lt; 0 -&gt; #{weight =&gt; nonnegative};&#10;validate(_) -&gt; #{}.&#10;</code></pre></div>
 <h2 id="use">Use it</h2>
-<p>A rejected value leaves saved data unchanged and comes back in one shape:</p>
-<div class="code-block"><div class="code-label">Erlang · validation result</div><pre tabindex="0"><code>{error, {validation, [&#10;    #{path =&gt; [name], code =&gt; required}&#10;]}}.&#10;</code></pre></div>
-<p><code>path</code> names the field, and <code>code</code> is a stable label rather than a sentence. The page decides what to say and which status to send, which keeps wording out of the model and out of the store.</p>
-<p>Models also decide what a page gets. A profile function can read a member, follow its team reference, and return a flat map ready for the template, with the revision included so the edit form can send it back. A missing relationship is a fact to handle, not an error: a member with no team and a member whose team was never recorded are different things, and the model can say which.</p>
+<p>With the application named <code>shipping</code>, run <code>bin/zev server</code> and try these expressions at the Erlang prompt.</p>
+<div class="code-block"><div class="code-label">Erlang prompt · shipping</div><pre tabindex="0"><code>#{errors := #{weight := nonnegative}} =&#10;    zev_model:change(shipping_parcel, #{weight =&gt; -1}).&#10;#{errors := #{weight := invalid_type}} =&#10;    zev_model:change(shipping_parcel, #{weight =&gt; ~&quot;heavy&quot;}).&#10;</code></pre></div>
+<p>The store validates field types first. Only valid candidates reach <code>validate/1</code>. It receives the complete set of proposed field values, including defaults and unchanged fields. Return an empty map to accept them or a map of fields to error atoms. The store checks again when saving.</p>
+<p>A model can also own a named operation. Here a member can be renamed only if the current revision matches the one the editor saw.</p>
+<div class="code-block"><div class="code-label">src/recordnotes_members.erl · validation and rename</div><pre tabindex="0"><code>validate(#{name := Name}) -&gt;&#10;    case string:trim(Name) of&#10;        &lt;&lt;&gt;&gt; -&gt; #{name =&gt; required};&#10;        Text -&gt;&#10;            case string:length(Text) =&lt; 80 of&#10;                true -&gt; #{};&#10;                false -&gt; #{name =&gt; too_long}&#10;            end&#10;    end.&#10;&#10;rename(Store, Id, Name, Revision) -&gt;&#10;    case zev_store:get(Store, ?MODULE, Id) of&#10;        {ok, _} when Revision =:= &lt;&lt;&gt;&gt; -&gt; {error, {validation, #{revision =&gt; required}}};&#10;        {ok, #{&#39;__meta__&#39; := #{revision := Revision}} = Member} -&gt;&#10;            case zev_model:valid(text, Name) of&#10;                true -&gt; zev_store:update(Store, Member, #{name =&gt; string:trim(Name)});&#10;                false -&gt; {error, {validation, #{name =&gt; invalid_type}}}&#10;            end;&#10;        {ok, _} -&gt; {error, conflict};&#10;        Other -&gt; Other&#10;    end.&#10;</code></pre></div>
 <h2 id="limits">Limits</h2>
-<p>Attribute names are atoms your code chooses; never make them from visitor input. A relationship is a reference, so loading the related record is a second read and the two can see different moments. Validation in the model does not replace the type checks in the store, and neither replaces checking that the visitor is allowed to make the change.</p>
+<p>Keep validation pure. Use a database constraint such as <code>unique =&gt; true</code> for a rule that two concurrent writers could otherwise violate. A required text field accepts an empty binary. Check for blank names explicitly if your application needs one.</p>
+<p>A relationship stores an integer foreign key. Use <code>include</code> in a query or call <code>zev_store:load/3</code> to fetch the related rows. Until you do, the relationship key is absent. Loading an empty relationship returns <code>null</code> for one row or <code>[]</code> for a collection.</p>
 <h2 id="next">Go further</h2>
-<ul>
-<li><a href="/zev-docs/docs/fieldnotes-records/">Fieldnotes: saved members and books</a> uses generated models behind browser forms.</li>
-<li><a href="/zev-docs/docs/records/">Records</a> lists the functions a model calls and every result they return.</li>
-<li><a href="/zev-docs/docs/forms/">Forms</a> converts submitted fields before a model sees them.</li>
-<li><a href="/zev-docs/docs/state/">Data stores</a> sets up the store a model is handed.</li>
-</ul>
+<p><a href="/zev-docs/docs/records/">Records</a> covers queries and revisions. <a href="/zev-docs/docs/fieldnotes-records/">Fieldnotes</a> adds routes and forms to a generated model.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
         <a href="/zev-docs/docs/records/"><span>← Previous</span>Records</a>
