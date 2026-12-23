@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Keep a server-rendered region connected to an Erlang process, respond to browser events, and update it from Erlang messages.">
-  <title>Live pages · Ze'ev documentation</title>
+  <meta name="description" content="Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components.">
+  <title>Live components · Ze'ev documentation</title>
   <link rel="stylesheet" href="/zev-docs/static/built/tailwind.css">
   <script src="/zev-docs/static/docs.js" defer></script>
 </head>
@@ -61,7 +61,7 @@
     <a href="/zev-docs/docs/layouts/"
       data-search="layouts Layouts Wrap every page in the same document head, navigation and footer. Add it Use it Limits Go further">Layouts</a>
     <a href="/zev-docs/docs/html/"
-      data-search="html HTML in Erlang Build pages as checked Erlang data when structure depends on your values. Add it Use it Limits Go further">HTML in Erlang</a>
+      data-search="html HTML in Erlang Build HTML with ordinary Erlang lists and catch mistakes with the parse transform. Add it Use it Limits Go further">HTML in Erlang</a>
     <a href="/zev-docs/docs/markdown/"
       data-search="markdown Markdown Write articles and help pages as text files rendered inside your layout. Add it Use it Limits Go further">Markdown</a>
     <a href="/zev-docs/docs/content-collections/"
@@ -77,15 +77,15 @@
     <a href="/zev-docs/docs/models/"
       data-search="models Models Put your rules about records in one ordinary Erlang module that pages, tests and the shell share. Add it Use it Limits Go further">Models</a>
     <a href="/zev-docs/docs/forms/"
-      data-search="forms Forms Accept what a visitor sends, convert it safely, and show the form again when something is wrong. Add it Use it Limits Go further">Forms</a>
-    <a href="/zev-docs/docs/live-pages/" aria-current="page"
-      data-search="live-pages Live pages Keep a server-rendered region connected to an Erlang process, respond to browser events, and update it from Erlang messages. Add it Use it Limits Go further">Live pages</a>
+      data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
+    <a href="/zev-docs/docs/live-components/" aria-current="page"
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
       data-search="sessions Sessions Remember a browser between requests, on the server, with protection for every write. Add it Use it Limits Go further">Sessions</a>
     <a href="/zev-docs/docs/auth/"
-      data-search="auth Sign in Turn a verified account into a session, keep private routes private, and let visitors sign out. Add it Use it Limits Go further">Sign in</a>
+      data-search="auth Sign in Start a session, protect private routes, sign out or try experimental passkeys. Add it Use it Limits Go further">Sign in</a>
   </details>
   <details class="nav-group" name="docs-desktop-navigation">
     <summary>Tutorials</summary>
@@ -106,7 +106,7 @@
     <a href="/zev-docs/docs/fieldnotes-release/"
       data-search="fieldnotes-release 8. Package Fieldnotes Package the completed app with explicit configuration and a separate persistent database. Build the release Choose storage and origin Set up and start Identify, stop and restart">8. Package Fieldnotes</a>
     <a href="/zev-docs/docs/live-member-editor/"
-      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each page Try two independent browsers Understand interruption and ownership">Live member editor</a>
+      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each editor Try two independent browsers Understand interruption and ownership">Live member editor</a>
     <a href="/zev-docs/docs/private-todos/"
       data-search="private-todos Private todos with sign-in Create local accounts, sign in with real passwords, and keep each user&#39;s todos private across restarts and packaged releases. Before you start Generate the resource Install storage and password verification Add login and logout Enforce ownership Add a second resource Create Alice and Bob before serving Test and try both accounts Try a fresh packaged release Keep local accounts signed in">Private todos with sign-in</a>
   </details>
@@ -223,7 +223,7 @@
     <a href="/zev-docs/docs/records/">Records</a>
     <a href="/zev-docs/docs/models/">Models</a>
     <a href="/zev-docs/docs/forms/">Forms</a>
-    <a href="/zev-docs/docs/live-pages/" aria-current="page">Live pages</a>
+    <a href="/zev-docs/docs/live-components/" aria-current="page">Live components</a>
     <a href="/zev-docs/docs/middleware/">Middleware</a>
     <a href="/zev-docs/docs/sessions/">Sessions</a>
     <a href="/zev-docs/docs/auth/">Sign in</a>
@@ -299,35 +299,62 @@
     </aside>
     <main id="content" tabindex="-1">
       <header class="article-header">
-        <h1>Live pages</h1>
+        <h1>Live components</h1>
         
       </header>
-      <div class="article-body"><p>A live page stays connected to your app after it loads. Erlang code responds as the visitor types and updates the page in place. Use one for a form preview or information shared between visitors. An ordinary <a href="/zev-docs/docs/views/">page</a> or <a href="/zev-docs/docs/forms/">form</a> is simpler for a single request and answer.</p>
-<p><code>zev_live</code> is an optional library and requires OTP 28+. Keep every framework dependency, including <code>zev_cli</code>, <code>zev_dev</code> and optional packages, on the same release tag.</p>
+      <div class="article-body"><p>A live component lets an Erlang process update part of an ordinary page. A librarian can offer to check a book’s publication date until they finish or disconnect. The book <a href="/zev-docs/docs/forms/#feedback">form</a> keeps its own Save button, draft and revision.</p>
 <h2 id="add">Add it</h2>
-<p>Start in an ordinary generated app, such as <code>fieldnotes/</code> from <a href="/zev-docs/docs/local-examples/#first-app">Your first app</a>. Keep its existing home page and <code>priv/views/layouts/site.mustache</code>. From that app folder:</p>
-<div class="code-block"><div class="code-label">Terminal · fieldnotes/</div><pre tabindex="0"><code>zev add live --dry-run&#10;zev add live&#10;zev generate live greeting --path /greeting --dry-run&#10;zev generate live greeting --path /greeting&#10;bin/zev test&#10;bin/zev server&#10;</code></pre></div>
-<p>The previews show the complete file plan. Setup adds <code>zev_live</code>, <code>zev_html</code>, a direct matching <code>zev_view</code> pin, sessions and CSRF support, retaining compatible existing session settings and static assets. It includes the client asset once. Generation creates <code>src/fieldnotes_greeting_live.erl</code>, its test and GET/POST routes behind <code>zev:browser()</code>:</p>
-<div class="code-block"><div class="code-label">src/fieldnotes.erl · added routes</div><pre tabindex="0"><code>{get, ~&quot;/greeting&quot;, [zev:browser()],&#10;    zev:live_page(fieldnotes_greeting_live)},&#10;{post, ~&quot;/greeting&quot;, [zev:browser()],&#10;    zev:live_page(fieldnotes_greeting_live)}&#10;</code></pre></div>
-<p>Open <code>http://127.0.0.1:8080/greeting</code>. Expect the existing site header and styles, a name field, and “Hello, stranger.” Type a name: the greeting changes without navigating. No account or database is needed. Exit the server with <code>q().</code>. New session setup follows the printed loopback address when you use <code>bin/zev server --port 9090</code>. Existing explicit session origins are preserved; update those through your existing settings. See <a href="/zev-docs/docs/configuration/#sessions">session origin rules</a> for <code>APP_ORIGIN</code> overrides and production setup.</p>
-<p><code>zev:live_page/1</code> places the live region in your configured view layout's <code>content</code> slot and one deferred client script in <code>head</code>. Keep <code>{{{content}}}</code> and <code>{{{head}}}</code> once each in that layout; do not add the client script yourself. Pass <code>#{data =&gt; #{title =&gt; ~&quot;Greeting&quot;}}</code> to <code>zev:live_page/2</code> to supply layout data. Repeating <code>add live</code> preserves compatible setup; generation refuses existing files. For computed configuration or custom routing, use the <a href="/zev-docs/docs/cli/#generate-live">manual flags</a> and follow the printed checklist. For manual setup, pin <code>zev_view</code> directly to the same release tag as the other framework dependencies.</p>
+<p>Start in the <code>fieldnotes/</code> folder from <a href="/zev-docs/docs/local-examples/#first-app">Your first app</a>, with the server stopped. Generate a greeting to try beside the existing Hello heading.</p>
+<div class="code-block"><div class="code-label">Terminal · fieldnotes/</div><pre tabindex="0"><code>bin/zev generate live greeting --dry-run&#10;bin/zev generate live greeting&#10;</code></pre></div>
+<p>The first command previews the files. The second creates <code>src/fieldnotes_greeting_live.erl</code> and its test. It adds the optional packages, browser sessions, CSRF protection and the client asset, preserving compatible settings. Your routes, templates and layout stay as they are. Use OTP 28 or later with matching framework and CLI versions. For custom routing or configuration see the <a href="/zev-docs/docs/cli/#generate-live">generator options</a>.</p>
+<h3 id="components">Place it on the Hello page</h3>
+<p>In <code>src/fieldnotes.erl</code>, move the GET for <code>/hello/:name</code> out of the route list. Append this expression to that list with <code>++</code> before the final period of <code>routes/0</code>.</p>
+<div class="code-block"><div class="code-label">src/fieldnotes.erl · Hello route</div><pre tabindex="0"><code>zev_live:components(fieldnotes_greeting_live, [&#10;    {get, ~&quot;/hello/:name&quot;, [zev:browser()],&#10;        zev_view:page(fieldnotes_hello_page)}&#10;])&#10;</code></pre></div>
+<p>Leave <code>src/fieldnotes_hello_page.erl</code> alone. In <code>priv/views/hello.mustache</code>, add the component under the existing paragraph.</p>
+<div class="code-block"><div class="code-label">priv/views/hello.mustache · append</div><pre tabindex="0"><code>{{{live}}}&#10;&lt;script src=&quot;{{#asset}}zev-live.js{{/asset}}&quot; defer&gt;&lt;/script&gt;&#10;</code></pre></div>
+<p><code>{{{live}}}</code> renders the declared component. Include the client script once per document. If the layout already loads it, add just the first line. For a page rendered in Erlang, <code>zev_live:component(Ctx)</code> returns the same HTML as iodata.</p>
+<p>The route now uses a browser session. Replace the Hello test with one that makes a request with an in-memory session.</p>
+<div class="code-block"><div class="code-label">test/fieldnotes_hello_page_tests.erl</div><pre tabindex="0"><code>-module(fieldnotes_hello_page_tests).&#10;-include_lib(&quot;eunit/include/eunit.hrl&quot;).&#10;&#10;page_test() -&gt;&#10;    {ok, _} = application:ensure_all_started(zev_live),&#10;    zev_test:with_app(fieldnotes, #{}, fun(Client) -&gt;&#10;        {Page, _} = zev_test:get(Client, ~&quot;/hello/Ada&quot;),&#10;        ?assertMatch(#{status := 200}, Page),&#10;        Body = zev_test:body(Page),&#10;        ?assertNotEqual(nomatch, binary:match(Body, ~&quot;Hello, Ada.&quot;)),&#10;        ?assertNotEqual(nomatch, binary:match(Body, ~&quot;Hello, stranger.&quot;))&#10;    end).&#10;</code></pre></div>
+<p>Run <code>bin/zev test</code>, then <code>bin/zev server --port 4000</code>. Open <a href="http://127.0.0.1:4000/hello/Ada">Hello, Ada</a>. Type <code>Lin</code>. The heading stays “Hello, Ada.” and the greeting becomes “Hello, Lin.” Stop with <code>q().</code></p>
 <h2 id="use">Use it</h2>
-<p>A live module needs three callbacks. The generated file is complete:</p>
-<div class="code-block"><div class="code-label">src/fieldnotes_greeting_live.erl</div><pre tabindex="0"><code>-module(fieldnotes_greeting_live).&#10;-include_lib(&quot;zev_html/include/zev_html.hrl&quot;).&#10;-export([mount/1, handle_event/3, render/1]).&#10;&#10;mount(_Ctx) -&gt; {ok, #{name =&gt; ~&quot;&quot;}}.&#10;&#10;handle_event(~&quot;preview&quot;, #{~&quot;name&quot; := Name}, State) when is_binary(Name) -&gt;&#10;    {ok, State#{name := Name}};&#10;handle_event(_, _, State) -&gt; {ok, State}.&#10;&#10;render(#{name := Name}) -&gt;&#10;    Greeting = case Name of ~&quot;&quot; -&gt; ~&quot;Hello, stranger.&quot;; _ -&gt; [~&quot;Hello, &quot;, Name, ~&quot;.&quot;] end,&#10;    Tree = ?Form(#{id =&gt; ~&quot;greeting&quot;, &#39;data-zev-change&#39; =&gt; ~&quot;preview&quot;,&#10;                  &#39;data-zev-submit&#39; =&gt; ~&quot;preview&quot;}, fun() -&gt;&#10;        ?Label(#{for =&gt; ~&quot;name&quot;}, ~&quot;Your name &quot;),&#10;        ?Input(#{id =&gt; ~&quot;name&quot;, name =&gt; ~&quot;name&quot;, value =&gt; Name, maxlength =&gt; ~&quot;80&quot;}),&#10;        ?P(#{id =&gt; ~&quot;hello&quot;, role =&gt; ~&quot;status&quot;}, Greeting)&#10;    end),&#10;    zev_html:render(Tree).&#10;</code></pre></div>
+<p>The greeting listens for input from its own form. Here <code>?Form</code> takes an attribute map and a <a href="/zev-docs/docs/html/#use">list of children</a>. The <code>case</code> expression chooses the text to display.</p>
+<div class="code-block"><div class="code-label">src/fieldnotes_greeting_live.erl</div><pre tabindex="0"><code>-module(fieldnotes_greeting_live).&#10;-behaviour(zev_live).&#10;-include_lib(&quot;zev_html/include/zev_html.hrl&quot;).&#10;-export([mount/1, handle_event/3, render/1]).&#10;&#10;mount(#{live := #{region := Id}}) -&gt;&#10;    {ok, #{id =&gt; Id, name =&gt; ~&quot;&quot;}}.&#10;&#10;handle_event(~&quot;preview&quot;, #{~&quot;name&quot; := Name}, State) when is_binary(Name) -&gt;&#10;    {ok, State#{name := Name}};&#10;handle_event(_, _, State) -&gt; {ok, State}.&#10;&#10;render(#{id := Id, name := Name}) -&gt;&#10;    Field = &lt;&lt;&quot;name-&quot;, Id/binary&gt;&gt;,&#10;    Greeting = case Name of ~&quot;&quot; -&gt; ~&quot;Hello, stranger.&quot;; _ -&gt; [~&quot;Hello, &quot;, Name, ~&quot;.&quot;] end,&#10;    Tree = ?Form(#{id =&gt; &lt;&lt;&quot;greeting-&quot;, Id/binary&gt;&gt;,&#10;        &#39;data-zev-change&#39; =&gt; ~&quot;preview&quot;, &#39;data-zev-submit&#39; =&gt; ~&quot;preview&quot;}, [&#10;        ?Label(#{for =&gt; Field}, ~&quot;Your name &quot;),&#10;        ?Input(#{id =&gt; Field, name =&gt; ~&quot;name&quot;, value =&gt; Name, maxlength =&gt; ~&quot;80&quot;}),&#10;        ?P(#{role =&gt; ~&quot;status&quot;}, Greeting)&#10;    ]),&#10;    zev_html:render(Tree).&#10;</code></pre></div>
 <ul>
-<li><code>mount/1</code> creates initial state. It runs for the HTTP page and again when the browser connects, so make it repeatable. Subscribe only when <code>Ctx.live.connected</code> is true.</li>
-<li><code>handle_event/3</code> receives a binary event name, untrusted form fields and current state. Validate their shapes and values. The final clause deliberately ignores unknown events.</li>
-<li><code>render/1</code> returns escaped HTML. Stable form/control IDs let the browser preserve typing and the cursor.</li>
+<li><code>mount/1</code> sets up the initial HTML, then runs again in the connected process. <code>Ctx.live.region</code> is the component name (<code>main</code> by default). The greeting uses it for unique form and input IDs, so two copies can share a document. Subscribe to changes only when <code>Ctx.live.connected</code> is true.</li>
+<li><code>handle_event/3</code> receives an event name, untrusted fields and the current state. Check the names, shapes and values. Omit this callback for a read-only component.</li>
+<li><code>handle_info/2</code> is optional. Use it to respond to Erlang messages, for example by rereading a shared record.</li>
+<li><code>render/1</code> returns escaped HTML after mount or a state change. Returning unchanged state skips rendering. Keep IDs stable and unique so typing and focus survive updates.</li>
 </ul>
-<p>Add optional <code>handle_info/2</code> when the module receives application messages, usually to reread shared data. Without it, messages leave state unchanged. Returning unchanged state from either handler skips rendering.</p>
+<h3 id="keep-ordinary-forms">Keep ordinary forms</h3>
+<p>Declare an existing POST together with its GET in <code>zev_live:components/2</code>. Normal submissions still run your original handler. For a GET alone, the helper adds a POST for the client at the same path. When you already group both routes behind <code>zev:browser()</code>, you can instead add <code>zev_live:components(Module)</code> to the group’s middleware. Put shared access checks and record lookup before the component middleware.</p>
+<h3 id="fill-the-body-or-use-several-components">Fill the body or use several components</h3>
+<p>For a greeting on its own URL, the same two template lines can be the entire body. Starting in a fresh app, <code>bin/zev g live greeting --path /greeting</code> generates that template and this route.</p>
+<div class="code-block"><div class="code-label">src/fieldnotes.erl · optional host</div><pre tabindex="0"><code>zev_live:components(fieldnotes_greeting_live, [&#10;    {get, ~&quot;/greeting&quot;, [zev:browser()], zev_view:page(~&quot;greeting&quot;)}&#10;])&#10;</code></pre></div>
+<p>To use the greeting twice, give each copy a name. Append this expression to <code>routes/0</code> with <code>++</code> and create the template.</p>
+<div class="code-block"><div class="code-label">src/fieldnotes.erl · two copies</div><pre tabindex="0"><code>zev_live:components(#{~&quot;first&quot; =&gt; fieldnotes_greeting_live,&#10;                      ~&quot;second&quot; =&gt; fieldnotes_greeting_live}, [&#10;    {get, ~&quot;/twice&quot;, [zev:browser()], zev_view:page(~&quot;twice&quot;)}&#10;])&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">priv/views/twice.mustache</div><pre tabindex="0"><code>{{{live.first}}}&#10;{{{live.second}}}&#10;&lt;script src=&quot;{{#asset}}zev-live.js{{/asset}}&quot; defer&gt;&lt;/script&gt;&#10;</code></pre></div>
+<p>Open <code>/twice</code> and type a different name into each form. Each copy has its own state and event order. In Erlang place the first with <code>zev_live:component(Ctx, ~&quot;first&quot;)</code>. Each slot renders only when used. Place each ID once and keep forms and component roots separate.</p>
+<p>Here the <a href="/zev-docs/docs/live-member-editor/">member editor</a> places two components in Erlang. Its layout takes the same HTML it takes on the sign-in route.</p>
+<div class="code-block"><div class="code-label">src/live_members.erl · named components</div><pre tabindex="0"><code>member(Ctx) -&gt;&#10;    Body = [zev_live:component(Ctx, ~&quot;editor&quot;), zev_live:component(Ctx, ~&quot;summary&quot;)],&#10;    zev_http:html(live_members_layout:render(Body, Ctx)).&#10;</code></pre></div>
+<h3 id="connect-two-components">Connect two components</h3>
+<p>Keep controls in one component when they must update together. If two components work independently and one needs a current value from the other, connect them with an input. They still render separately.</p>
+<p>In the <a href="https://github.com/hegyessy/zev/tree/main/experiments/forms">book editor example</a>, you volunteer to check a publication date. If someone saves a different date, you want to see both. The date check remembers the saved date when you start. The saved copy already listens for changes to the book. Connect them in the route.</p>
+<div class="code-block"><div class="code-label">books.erl · Team</div><pre tabindex="0"><code>Team = #{&#10;    ~&quot;date&quot; =&gt; date_check,&#10;    ~&quot;tabs&quot; =&gt; open_tabs,&#10;    ~&quot;copy&quot; =&gt; #{&#10;        module =&gt; saved_copy,&#10;        inputs =&gt; #{watch =&gt; {~&quot;date&quot;, checking}}&#10;    }&#10;},&#10;</code></pre></div>
+<p><code>date_check:outputs/1</code> returns <code>#{checking =&gt; {published, Date}}</code> while you check. In the same tab, <code>saved_copy:handle_info/2</code> receives <code>{input, watch, {published, Date}}</code>. The panel compares that date with the latest saved date. Choosing <strong>I’m done checking</strong> sends <code>none</code> and clears the comparison. Each tab has its own starting date.</p>
+<p>Use inputs for current values. A replacement receives the latest value and a slow receiver can skip intermediate changes. Keep writes in explicit actions. For limits and access checks see <code>h(zev_live, components, 1).</code></p>
+<h3 id="offer-a-choice-to-an-ordinary-form">Offer a choice to an ordinary form</h3>
+<p>In the source checkout, the librarian can accept the corrected date or choose an author. The page <a href="/zev-docs/docs/forms/#feedback">loads the forms script</a> and names each destination by its field ID.</p>
+<div class="code-block"><div class="code-label">priv/views/layout.mustache · beside the book form</div><pre tabindex="0"><code>&lt;section data-zev-choices-for=&quot;author&quot;&gt;&#10;  {{{live.authors}}}&#10;&lt;/section&gt;&#10;&#10;&lt;aside data-zev-choices-for=&quot;published&quot;&gt;&#10;  {{{live.copy}}}&#10;&lt;/aside&gt;&#10;</code></pre></div>
+<p>The author component renders a <a href="/zev-docs/docs/forms/#choices">choice button</a> for each result. The date component uses the same helper. Choosing a value changes one field locally. A reconnect never repeats that edit. Only Save writes the book.</p>
 <h2 id="limits">Limits</h2>
-<p>Page state lives in memory while connected. After interruption, the page mounts again and revalidates recoverable typing; saves never replay. Keep records in application storage and reread them after uncertain writes. Set an explicit <code>authorize</code> check for protected pages; it runs before each render and event. Recheck ownership when writing. Losing session validity or access clears protected content.</p>
-<p>Connected work has five seconds by default; page counts and input bounds are configurable. The tutorial explains <a href="/zev-docs/docs/live-member-editor/#recovery">recovery</a>, <a href="/zev-docs/docs/live-member-editor/#contract">callbacks</a> and <a href="/zev-docs/docs/live-member-editor/#limits">limits</a>.</p>
+<p>A browser can request any declared ID. For a private component use <code>#{module =&gt; Module, authorize =&gt; fun allowed/1}</code> as the value for that ID. Check current permission whenever the callback runs and again as part of the write. Losing permission clears that component. Losing the session ends access to all of them.</p>
+<p>One stream carries updates for the document. Each component has its own process, event order and access checks. A crash remounts just that component. A replacement that fails to mount or crashes within five seconds of the first failure stays unavailable until reload.</p>
+<p>A reconnect, including rotation after five minutes, mounts fresh state and revalidates eligible typing. Saves never replay. Keep records in storage and reread them if the reply to a save was lost. The <a href="/zev-docs/docs/live-member-editor/#limits">member editor</a> explains callback budgets, connection limits and draft recovery.</p>
 <h2 id="next">Go further</h2>
 <ul>
-<li><a href="/zev-docs/docs/fieldnotes-live/">Fieldnotes: a live greeting</a> adds this module to an app with ordinary pages.</li>
-<li><a href="/zev-docs/docs/live-member-editor/">Live member editor</a> builds two regions with shared records, validation and permissions. It deliberately teaches the independent <code>zev_live:page/2</code> layout callback, which remains available without the <code>zev</code> bundle.</li>
-<li>In an Erlang shell, <code>h(zev, live_page, 2).</code> documents the bridge; <code>h(zev_live).</code> documents standalone setup and callbacks.</li>
+<li><a href="/zev-docs/docs/fieldnotes-live/">Fieldnotes, a live greeting</a> uses a single component as the body of an ordinary template.</li>
+<li><a href="/zev-docs/docs/live-member-editor/">Live member editor</a> separates a private draft from a shared saved summary.</li>
+<li>In the Erlang shell, try <code>h(zev_live, components, 2).</code> and <code>h(zev_live, component, 1).</code></li>
 <li><a href="https://github.com/hegyessy/zev_ui">Zev UI</a> is a separate component library with controls and form helpers.</li>
 </ul>
 </div>

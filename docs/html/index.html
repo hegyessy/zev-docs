@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Build pages as checked Erlang data when structure depends on your values.">
+  <meta name="description" content="Build HTML with ordinary Erlang lists and catch mistakes with the parse transform.">
   <title>HTML in Erlang · Ze'ev documentation</title>
   <link rel="stylesheet" href="/zev-docs/static/built/tailwind.css">
   <script src="/zev-docs/static/docs.js" defer></script>
@@ -61,7 +61,7 @@
     <a href="/zev-docs/docs/layouts/"
       data-search="layouts Layouts Wrap every page in the same document head, navigation and footer. Add it Use it Limits Go further">Layouts</a>
     <a href="/zev-docs/docs/html/" aria-current="page"
-      data-search="html HTML in Erlang Build pages as checked Erlang data when structure depends on your values. Add it Use it Limits Go further">HTML in Erlang</a>
+      data-search="html HTML in Erlang Build HTML with ordinary Erlang lists and catch mistakes with the parse transform. Add it Use it Limits Go further">HTML in Erlang</a>
     <a href="/zev-docs/docs/markdown/"
       data-search="markdown Markdown Write articles and help pages as text files rendered inside your layout. Add it Use it Limits Go further">Markdown</a>
     <a href="/zev-docs/docs/content-collections/"
@@ -77,15 +77,15 @@
     <a href="/zev-docs/docs/models/"
       data-search="models Models Put your rules about records in one ordinary Erlang module that pages, tests and the shell share. Add it Use it Limits Go further">Models</a>
     <a href="/zev-docs/docs/forms/"
-      data-search="forms Forms Accept what a visitor sends, convert it safely, and show the form again when something is wrong. Add it Use it Limits Go further">Forms</a>
-    <a href="/zev-docs/docs/live-pages/"
-      data-search="live-pages Live pages Keep a server-rendered region connected to an Erlang process, respond to browser events, and update it from Erlang messages. Add it Use it Limits Go further">Live pages</a>
+      data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
+    <a href="/zev-docs/docs/live-components/"
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
       data-search="sessions Sessions Remember a browser between requests, on the server, with protection for every write. Add it Use it Limits Go further">Sessions</a>
     <a href="/zev-docs/docs/auth/"
-      data-search="auth Sign in Turn a verified account into a session, keep private routes private, and let visitors sign out. Add it Use it Limits Go further">Sign in</a>
+      data-search="auth Sign in Start a session, protect private routes, sign out or try experimental passkeys. Add it Use it Limits Go further">Sign in</a>
   </details>
   <details class="nav-group" name="docs-desktop-navigation">
     <summary>Tutorials</summary>
@@ -106,7 +106,7 @@
     <a href="/zev-docs/docs/fieldnotes-release/"
       data-search="fieldnotes-release 8. Package Fieldnotes Package the completed app with explicit configuration and a separate persistent database. Build the release Choose storage and origin Set up and start Identify, stop and restart">8. Package Fieldnotes</a>
     <a href="/zev-docs/docs/live-member-editor/"
-      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each page Try two independent browsers Understand interruption and ownership">Live member editor</a>
+      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each editor Try two independent browsers Understand interruption and ownership">Live member editor</a>
     <a href="/zev-docs/docs/private-todos/"
       data-search="private-todos Private todos with sign-in Create local accounts, sign in with real passwords, and keep each user&#39;s todos private across restarts and packaged releases. Before you start Generate the resource Install storage and password verification Add login and logout Enforce ownership Add a second resource Create Alice and Bob before serving Test and try both accounts Try a fresh packaged release Keep local accounts signed in">Private todos with sign-in</a>
   </details>
@@ -223,7 +223,7 @@
     <a href="/zev-docs/docs/records/">Records</a>
     <a href="/zev-docs/docs/models/">Models</a>
     <a href="/zev-docs/docs/forms/">Forms</a>
-    <a href="/zev-docs/docs/live-pages/">Live pages</a>
+    <a href="/zev-docs/docs/live-components/">Live components</a>
     <a href="/zev-docs/docs/middleware/">Middleware</a>
     <a href="/zev-docs/docs/sessions/">Sessions</a>
     <a href="/zev-docs/docs/auth/">Sign in</a>
@@ -302,24 +302,29 @@
         <h1>HTML in Erlang</h1>
         
       </header>
-      <div class="article-body"><p>Sometimes a page is easier to write in Erlang than in a template: when its structure depends on data, or when you want the compiler to catch a mistake before a visitor does. <code>zev_html</code> lets you build HTML as ordinary Erlang, with escaping built in and a check that the result is well formed.</p>
+      <div class="article-body"><p>Use <code>zev_html</code> when you want to build a page with Erlang functions. Here a team page turns each gardener’s name and role into a list item. The library checks the <a href="/zev-docs/docs/glossary/#html-tree">HTML tree</a> and escapes the text when you render it.</p>
 <h2 id="add">Add it</h2>
-<p>From your app's folder, run <code>zev add html --dry-run</code> to preview setup, then <code>zev add html</code> and <code>bin/zev build</code> to apply it. This adds the dependency and its application entry. For manual setup, add this entry to <code>deps</code> in <code>rebar.config</code>, at the same release tag as the rest of Ze'ev, and add <code>zev_html</code> to <code>applications</code> in your <code>.app.src</code> file:</p>
+<p>From your app’s folder, run <code>zev add html --dry-run</code> to preview setup, then <code>zev add html</code> and <code>bin/zev build</code> to apply it. This adds the dependency and its application entry.</p>
+<p>For manual setup, add the following entry to <code>deps</code> in <code>rebar.config</code> at the same release tag as the rest of Ze'ev. Add <code>zev_html</code> to <code>applications</code> in your <code>.app.src</code> file.</p>
 <div class="code-block"><div class="code-label">rebar.config · additional dependency entry</div><pre tabindex="0"><code>{zev_html, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_html&quot;}}&#10;</code></pre></div>
-<p>In any module that builds HTML, include the header. It provides one macro per element, such as <code>?P</code> and <code>?Ul</code>.</p>
 <h2 id="use">Use it</h2>
-<p>A page module can return finished HTML from <code>render/1</code>, and the layout wraps it as usual:</p>
-<div class="code-block"><div class="code-label">src/fieldnotes_team_page.erl</div><pre tabindex="0"><code>-module(fieldnotes_team_page).&#10;-behaviour(zev_page).&#10;-include_lib(&quot;zev_html/include/zev_html.hrl&quot;).&#10;-export([get/1, render/1]).&#10;&#10;get(_Ctx) -&gt;&#10;    {render, #{title =&gt; ~&quot;Meet the gardeners&quot;,&#10;        members =&gt; [#{name =&gt; ~&quot;Ada&quot;, role =&gt; ~&quot;Seed keeper&quot;},&#10;                    #{name =&gt; ~&quot;Sam&quot;, role =&gt; ~&quot;Plant care&quot;}]}}.&#10;&#10;render(#{data := #{title := Title, members := Members}}) -&gt;&#10;    Tree = ?Main(fun() -&gt;&#10;        ?H1(Title),&#10;        ?Ul(fun() -&gt;&#10;            [?Li([Name, ~&quot; — &quot;, Role]) || #{name := Name, role := Role} &lt;- Members]&#10;        end)&#10;    end),&#10;    zev_html:render(Tree).&#10;</code></pre></div>
-<p>Each macro takes an optional attribute map, then its content: a binary, a list of children, or a block. A block is <code>fun() -&gt; ... end</code> whose expressions become the element's children in order, which is what lets you write a comprehension or a <code>case</code> right where the children go. <code>zev_html:render/1</code> checks the tree and produces the HTML.</p>
-<p>Text is escaped on the way out, so a name containing <code>&lt;b&gt;</code> appears literally. When you have HTML that is already rendered and trusted, pass it through <code>zev_html:raw/1</code>. A layout's <code>content</code> slot arrives wrapped, so unwrap it first with <code>zev_view:content/1</code>. The <a href="/zev-docs/docs/live-member-editor/#application">member editor</a> shows a whole document written this way, from <code>?Document</code> down.</p>
+<p>Include the header in your page module to use element macros like <code>?H1</code> and <code>?Ul</code>. The page returns finished HTML from <code>render/1</code> and the layout wraps it as usual.</p>
+<div class="code-block"><div class="code-label">src/fieldnotes_team_page.erl</div><pre tabindex="0"><code>-module(fieldnotes_team_page).&#10;-behaviour(zev_page).&#10;-include_lib(&quot;zev_html/include/zev_html.hrl&quot;).&#10;-export([get/1, render/1]).&#10;&#10;get(_Ctx) -&gt;&#10;    {render, #{title =&gt; ~&quot;Meet the gardeners&quot;,&#10;        members =&gt; [#{name =&gt; ~&quot;Ada&quot;, role =&gt; ~&quot;Seed keeper&quot;},&#10;                    #{name =&gt; ~&quot;Sam&quot;, role =&gt; ~&quot;Plant care&quot;}]}}.&#10;&#10;render(#{data := #{title := Title, members := Members}}) -&gt;&#10;    Rows = [?Li([Name, ~&quot; — &quot;, Role]) || #{name := Name, role := Role} &lt;:- Members],&#10;    zev_html:render(?Main([?H1(Title), ?Ul(Rows)])).&#10;</code></pre></div>
+<p><code>Rows</code> is a list comprehension. It builds one <code>?Li</code> per member, in order. The <code>&lt;:-</code> in OTP 28 requires every member to match the pattern. A missing name or role raises an error.</p>
+<p>Pass a single child directly, as in <code>?H1(Title)</code>. To add attributes, put a map first, as in <code>?Ul(#{class =&gt; ~&quot;team&quot;}, Rows)</code>. Elements such as <code>?Input</code> take only an optional attribute map.</p>
+<p>For siblings, return a list like <code>[?H1(Title), ?Ul(Rows)]</code>. Nested lists keep their order. This works inside a helper or a <code>case</code> branch too. Without the brackets, <code>?H1(Title), ?Ul(Rows)</code> in a function body discards the heading because Erlang returns only the last expression.</p>
+<p>To show a message for an empty team, replace <code>?Ul(Rows)</code> with <code>case Rows of [] -&gt; ?P(~&quot;No gardeners yet.&quot;); _ -&gt; ?Ul(Rows) end</code>. Return <code>[]</code> from the empty branch to show nothing.</p>
+<p><code>zev_html:render/1</code> escapes ordinary text and attributes. A name containing <code>&lt;b&gt;</code> appears literally. Use <code>zev_html:raw/1</code> only for trusted, already rendered HTML. Unwrap a layout’s <code>content</code> slot first with <code>zev_view:content/1</code>. The <a href="/zev-docs/docs/live-member-editor/#application">member editor</a> shows a complete document.</p>
 <h2 id="limits">Limits</h2>
-<p>Children must be binaries, trees, lists of those, or blocks. A plain string such as <code>&quot;Hello&quot;</code>, a number or a map is rejected; use <code>~&quot;Hello&quot;</code> or convert explicitly. A mistake raises <code>{invalid_html, Reason, Path}</code> with the position in the tree, and a malformed block is a compiler error at its source line. Escaping protects text and attributes; it does not make a URL, a script or raw HTML safe. SVG, MathML and a few parser-sensitive elements are not modelled, and the library does not enforce every HTML nesting rule.</p>
-<details class="explainer"><summary>How blocks collect children</summary><p>Inside a block, each expression's value becomes a child, in source order. An assignment adds nothing by itself; using the variable later does. A <code>case</code>, <code>if</code> or <code>begin</code> in child position contributes the children of the branch that runs. A comprehension contributes one result per iteration. A <code>try ... of</code> contributes the branch that completes; <code>after</code> runs for cleanup and adds nothing. Ordinary function calls keep their usual meaning, so a helper returns a tree or a list of trees. Only a literal, single-clause <code>fun() -> ... end</code> is a block; a stored fun is not valid content. <code>?Fragment</code> groups children without an element.</p></details>
+<p>Use UTF-8 binaries such as <code>~&quot;Hello&quot;</code> for text. Convert character lists with <code>zev_html:text/1</code> and integers with <code>integer_to_binary/1</code>.</p>
+<p>In the source checkout, the header enables a <a href="/zev-docs/docs/glossary/#parse-transform">parse transform</a> to check your code during compilation. It warns about discarded elements and rejects some literal mistakes, such as <code>?P(&quot;Hello&quot;)</code>, a function as a child, or an element where the attribute map belongs. To replace a <code>fun() -&gt; ... end</code> that builds children, move local calculations before the element and pass the children as a list.</p>
+<p>Constructors check computed values at runtime. They reject a stored function without calling it. Rendering checks the complete tree. The error <code>{invalid_html, Reason, Path}</code> identifies the problem and its location.</p>
+<p>Some HTML nesting rules go unchecked. SVG and MathML are unsupported. Validate URLs separately and keep untrusted data out of scripts and raw HTML.</p>
 <h2 id="next">Go further</h2>
 <ul>
 <li><a href="/zev-docs/docs/fieldnotes-live/">Fieldnotes: a live greeting</a> uses these macros to render an interactive region.</li>
 <li><a href="/zev-docs/docs/libraries/#html">Libraries</a> has the Erlang shell examples for the constructors, classes and attributes, and how to use <code>zev_html</code> without the rest of Ze'ev.</li>
-<li><a href="/zev-docs/docs/live-pages/">Live pages</a> use the same macros for regions that update in place.</li>
+<li><a href="/zev-docs/docs/live-components/">Live components</a> use the same macros for regions that update in place.</li>
 <li>In an Erlang shell, <code>h(zev_html).</code> lists the constructors and every error reason.</li>
 </ul>
 </div>

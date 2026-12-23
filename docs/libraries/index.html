@@ -61,7 +61,7 @@
     <a href="/zev-docs/docs/layouts/"
       data-search="layouts Layouts Wrap every page in the same document head, navigation and footer. Add it Use it Limits Go further">Layouts</a>
     <a href="/zev-docs/docs/html/"
-      data-search="html HTML in Erlang Build pages as checked Erlang data when structure depends on your values. Add it Use it Limits Go further">HTML in Erlang</a>
+      data-search="html HTML in Erlang Build HTML with ordinary Erlang lists and catch mistakes with the parse transform. Add it Use it Limits Go further">HTML in Erlang</a>
     <a href="/zev-docs/docs/markdown/"
       data-search="markdown Markdown Write articles and help pages as text files rendered inside your layout. Add it Use it Limits Go further">Markdown</a>
     <a href="/zev-docs/docs/content-collections/"
@@ -77,15 +77,15 @@
     <a href="/zev-docs/docs/models/"
       data-search="models Models Put your rules about records in one ordinary Erlang module that pages, tests and the shell share. Add it Use it Limits Go further">Models</a>
     <a href="/zev-docs/docs/forms/"
-      data-search="forms Forms Accept what a visitor sends, convert it safely, and show the form again when something is wrong. Add it Use it Limits Go further">Forms</a>
-    <a href="/zev-docs/docs/live-pages/"
-      data-search="live-pages Live pages Keep a server-rendered region connected to an Erlang process, respond to browser events, and update it from Erlang messages. Add it Use it Limits Go further">Live pages</a>
+      data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
+    <a href="/zev-docs/docs/live-components/"
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
       data-search="sessions Sessions Remember a browser between requests, on the server, with protection for every write. Add it Use it Limits Go further">Sessions</a>
     <a href="/zev-docs/docs/auth/"
-      data-search="auth Sign in Turn a verified account into a session, keep private routes private, and let visitors sign out. Add it Use it Limits Go further">Sign in</a>
+      data-search="auth Sign in Start a session, protect private routes, sign out or try experimental passkeys. Add it Use it Limits Go further">Sign in</a>
   </details>
   <details class="nav-group" name="docs-desktop-navigation">
     <summary>Tutorials</summary>
@@ -106,7 +106,7 @@
     <a href="/zev-docs/docs/fieldnotes-release/"
       data-search="fieldnotes-release 8. Package Fieldnotes Package the completed app with explicit configuration and a separate persistent database. Build the release Choose storage and origin Set up and start Identify, stop and restart">8. Package Fieldnotes</a>
     <a href="/zev-docs/docs/live-member-editor/"
-      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each page Try two independent browsers Understand interruption and ownership">Live member editor</a>
+      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each editor Try two independent browsers Understand interruption and ownership">Live member editor</a>
     <a href="/zev-docs/docs/private-todos/"
       data-search="private-todos Private todos with sign-in Create local accounts, sign in with real passwords, and keep each user&#39;s todos private across restarts and packaged releases. Before you start Generate the resource Install storage and password verification Add login and logout Enforce ownership Add a second resource Create Alice and Bob before serving Test and try both accounts Try a fresh packaged release Keep local accounts signed in">Private todos with sign-in</a>
   </details>
@@ -223,7 +223,7 @@
     <a href="/zev-docs/docs/records/">Records</a>
     <a href="/zev-docs/docs/models/">Models</a>
     <a href="/zev-docs/docs/forms/">Forms</a>
-    <a href="/zev-docs/docs/live-pages/">Live pages</a>
+    <a href="/zev-docs/docs/live-components/">Live components</a>
     <a href="/zev-docs/docs/middleware/">Middleware</a>
     <a href="/zev-docs/docs/sessions/">Sessions</a>
     <a href="/zev-docs/docs/auth/">Sign in</a>
@@ -310,11 +310,11 @@
 <tr><td><code>zev_cli</code></td><td>Project scaffolding and rebar3 command shortcuts.</td><td><a href="/zev-docs/docs/cli/">Guide</a></td></tr>
 <tr><td><code>zev_router</code></td><td>Independent HTTP method/path matching.</td><td><a href="/zev-docs/docs/routing/">Guide</a></td></tr>
 <tr><td><code>zev_http</code></td><td>Request/response helpers and functional middleware; <code>zev_form</code> casts declared form fields and prepares redisplay.</td><td><a href="/zev-docs/docs/routing/">Guide</a></td></tr>
-<tr><td><code>zev_web</code></td><td>Web composition and the Cowboy server adapter.</td><td><a href="/zev-docs/docs/how-it-works/">Guide</a></td></tr>
+<tr><td><code>zev_web</code></td><td>Web composition, ordinary form feedback with <code>zev_enhance</code>, and the Cowboy adapter.</td><td><a href="/zev-docs/docs/how-it-works/">Guide</a></td></tr>
 <tr><td><code>zev_view</code></td><td><a href="/zev-docs/docs/glossary/#page-module">Page callbacks</a>, <a href="/zev-docs/docs/glossary/#engine">renderer</a> adapters, and <a href="/zev-docs/docs/glossary/#layout">layouts</a>.</td><td><a href="/zev-docs/docs/views/">Guide</a></td></tr>
-<tr><td><code>zev_live</code></td><td>Optional server-owned interactive pages, draft recovery, and shared browser client.</td><td><a href="/zev-docs/docs/live-pages/">Guide</a></td></tr>
+<tr><td><code>zev_live</code></td><td>Live components with independent processes, draft recovery and one browser stream.</td><td><a href="/zev-docs/docs/live-components/">Guide</a></td></tr>
 <tr><td><code>zev_ui</code></td><td>Optional native controls, workspaces and contextual tasks for Ze'ev pages; maintained and released in its own repository.</td><td><a href="https://github.com/hegyessy/zev_ui">Repository</a></td></tr>
-<tr><td><code>zev_html</code></td><td>Optional Erlang HTML blocks, immutable trees, and checked serialization.</td><td><a href="/zev-docs/docs/html/">Guide</a></td></tr>
+<tr><td><code>zev_html</code></td><td>Build HTML trees from Erlang values, check them and render escaped HTML.</td><td><a href="/zev-docs/docs/html/">Guide</a></td></tr>
 <tr><td><code>zev_mustache</code></td><td>Mustache renderer adapter for zev_view.</td><td><a href="/zev-docs/docs/templates/">Guide</a></td></tr>
 <tr><td><code>zev_markdown</code></td><td>Static Markdown <a href="/zev-docs/docs/glossary/#template">templates</a> and metadata.</td><td><a href="/zev-docs/docs/markdown/">Guide</a></td></tr>
 <tr><td><code>zev_frontmatter</code></td><td>YAML front matter, independent of rendering and routing.</td><td><a href="/zev-docs/docs/markdown/">Guide</a></td></tr>
@@ -367,7 +367,7 @@
 <p><code>zev_html</code> requires OTP 28+ and only <code>kernel</code> and <code>stdlib</code> at runtime. Install the <a href="/zev-docs/docs/html/#add">library dependency</a> in your own project and add <code>zev_html</code> to its runtime applications. No HTTP server or template engine is required.</p>
 <p>From that project's folder, run <code>rebar3 shell</code> and paste:</p>
 <div class="code-block"><div class="code-label">Erlang shell · constructors</div><pre tabindex="0"><code>Tree = zev_html:element(section, #{class =&gt; ~&quot;notes&quot;}, [&#10;    zev_html:element(h1, ~&quot;Zoë &amp; 東京&quot;),&#10;    zev_html:element(p, zev_html:text(&quot;A Unicode character list&quot;)),&#10;    zev_html:void(br)&#10;]).&#10;Normalized = zev_html:normalize(Tree).&#10;iolist_to_binary(zev_html:render(Normalized)).&#10;%% &lt;&lt;&quot;&lt;section class=\&quot;notes\&quot;&gt;&lt;h1&gt;Zoë &amp;amp; 東京&lt;/h1&gt;&lt;p&gt;A Unicode character list&lt;/p&gt;&lt;br&gt;&lt;/section&gt;&quot;/utf8&gt;&gt;&#10;</code></pre></div>
-<p>The final result is escaped UTF-8 HTML. Exit with <code>q().</code>. Constructors need no header or parse transform. To use the block macros, include <code>zev_html/include/zev_html.hrl</code>; see the <a href="/zev-docs/docs/html/#limits">block rules</a>.</p>
+<p>The final result is escaped UTF-8 HTML. Exit with <code>q().</code>. Constructors work without a header or parse transform. In a module, include <code>zev_html/include/zev_html.hrl</code> to use <a href="/zev-docs/docs/html/#use">element macros</a>. They accept the same values. The source checkout also includes <a href="/zev-docs/docs/html/#limits">compiler checks</a>.</p>
 <table>
 <thead>
 <tr>

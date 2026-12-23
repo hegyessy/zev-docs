@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Accept what a visitor sends, convert it safely, and show the form again when something is wrong.">
+  <meta name="description" content="Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed.">
   <title>Forms · Ze'ev documentation</title>
   <link rel="stylesheet" href="/zev-docs/static/built/tailwind.css">
   <script src="/zev-docs/static/docs.js" defer></script>
@@ -61,7 +61,7 @@
     <a href="/zev-docs/docs/layouts/"
       data-search="layouts Layouts Wrap every page in the same document head, navigation and footer. Add it Use it Limits Go further">Layouts</a>
     <a href="/zev-docs/docs/html/"
-      data-search="html HTML in Erlang Build pages as checked Erlang data when structure depends on your values. Add it Use it Limits Go further">HTML in Erlang</a>
+      data-search="html HTML in Erlang Build HTML with ordinary Erlang lists and catch mistakes with the parse transform. Add it Use it Limits Go further">HTML in Erlang</a>
     <a href="/zev-docs/docs/markdown/"
       data-search="markdown Markdown Write articles and help pages as text files rendered inside your layout. Add it Use it Limits Go further">Markdown</a>
     <a href="/zev-docs/docs/content-collections/"
@@ -77,15 +77,15 @@
     <a href="/zev-docs/docs/models/"
       data-search="models Models Put your rules about records in one ordinary Erlang module that pages, tests and the shell share. Add it Use it Limits Go further">Models</a>
     <a href="/zev-docs/docs/forms/" aria-current="page"
-      data-search="forms Forms Accept what a visitor sends, convert it safely, and show the form again when something is wrong. Add it Use it Limits Go further">Forms</a>
-    <a href="/zev-docs/docs/live-pages/"
-      data-search="live-pages Live pages Keep a server-rendered region connected to an Erlang process, respond to browser events, and update it from Erlang messages. Add it Use it Limits Go further">Live pages</a>
+      data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
+    <a href="/zev-docs/docs/live-components/"
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
       data-search="sessions Sessions Remember a browser between requests, on the server, with protection for every write. Add it Use it Limits Go further">Sessions</a>
     <a href="/zev-docs/docs/auth/"
-      data-search="auth Sign in Turn a verified account into a session, keep private routes private, and let visitors sign out. Add it Use it Limits Go further">Sign in</a>
+      data-search="auth Sign in Start a session, protect private routes, sign out or try experimental passkeys. Add it Use it Limits Go further">Sign in</a>
   </details>
   <details class="nav-group" name="docs-desktop-navigation">
     <summary>Tutorials</summary>
@@ -106,7 +106,7 @@
     <a href="/zev-docs/docs/fieldnotes-release/"
       data-search="fieldnotes-release 8. Package Fieldnotes Package the completed app with explicit configuration and a separate persistent database. Build the release Choose storage and origin Set up and start Identify, stop and restart">8. Package Fieldnotes</a>
     <a href="/zev-docs/docs/live-member-editor/"
-      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each page Try two independent browsers Understand interruption and ownership">Live member editor</a>
+      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each editor Try two independent browsers Understand interruption and ownership">Live member editor</a>
     <a href="/zev-docs/docs/private-todos/"
       data-search="private-todos Private todos with sign-in Create local accounts, sign in with real passwords, and keep each user&#39;s todos private across restarts and packaged releases. Before you start Generate the resource Install storage and password verification Add login and logout Enforce ownership Add a second resource Create Alice and Bob before serving Test and try both accounts Try a fresh packaged release Keep local accounts signed in">Private todos with sign-in</a>
   </details>
@@ -223,7 +223,7 @@
     <a href="/zev-docs/docs/records/">Records</a>
     <a href="/zev-docs/docs/models/">Models</a>
     <a href="/zev-docs/docs/forms/" aria-current="page">Forms</a>
-    <a href="/zev-docs/docs/live-pages/">Live pages</a>
+    <a href="/zev-docs/docs/live-components/">Live components</a>
     <a href="/zev-docs/docs/middleware/">Middleware</a>
     <a href="/zev-docs/docs/sessions/">Sessions</a>
     <a href="/zev-docs/docs/auth/">Sign in</a>
@@ -322,8 +322,20 @@ token, revision, and submit button. See the <a href="/zev-docs/docs/cli/#generat
 for the generated files and available options.</p>
 <p>Keep the hidden <code>csrf</code> field: <code>zev:browser()</code> compares it with the session's token before calling <code>post/1</code>. See <a href="/zev-docs/docs/sessions/">Sessions</a> for how the browser keeps that session between requests.</p>
 <p>A missing declared field becomes empty text, <code>null</code> for a nullable type, or an <code>invalid_type</code> error for an integer or boolean. For a checkbox, explicitly supply <code>~&quot;false&quot;</code> when that declared checkbox is absent, or use a select control that submits <code>~&quot;true&quot;</code> or <code>~&quot;false&quot;</code>. Do not add a hidden input with the same name: repeated fields are rejected.</p>
+<h3 id="feedback">Check or save in place</h3>
+<p>In the source checkout, <code>zev_web</code> includes an optional script for ordinary forms. Add <code>static =&gt; #{include =&gt; [fun zev_enhance:assets/0]}</code> to the app settings. Preserve other static options. No live process is needed.</p>
+<div class="code-block"><div class="code-label">priv/views/preferences.mustache · form with feedback</div><pre tabindex="0"><code>&lt;form id=&quot;preferences&quot; action=&quot;/preferences&quot; method=&quot;post&quot;&#10;      data-zev-check=&quot;/preferences/check&quot;&gt;&#10;  &lt;input type=&quot;hidden&quot; name=&quot;csrf&quot; value=&quot;{{state.csrf}}&quot;&gt;&#10;  &lt;label for=&quot;name&quot;&gt;Name&lt;/label&gt;&#10;  &lt;input id=&quot;name&quot; name=&quot;name&quot; value=&quot;{{data.values.name}}&quot;&#10;         aria-describedby=&quot;name-error&quot;&gt;&#10;  &lt;output id=&quot;name-error&quot; for=&quot;name&quot;&gt;{{#data.field_errors.name}}Enter a name of 1–80 characters.{{/data.field_errors.name}}&lt;/output&gt;&#10;  &lt;button&gt;Save name&lt;/button&gt;&#10;  &lt;output id=&quot;notice&quot;&gt;{{data.notice}}&lt;/output&gt;&#10;&lt;/form&gt;&#10;&lt;script src=&quot;{{#asset}}zev-forms.js{{/asset}}&quot; defer&gt;&lt;/script&gt;&#10;</code></pre></div>
+<p>Add a separate POST at <code>/preferences/check</code> behind the same browser and access checks. Validate without saving. Return the form as HTML. Pause after typing and the script copies just the matching output text. Save still submits normally and must validate again.</p>
+<p>For repeated edits, add <code>data-zev-submit=&quot;inline&quot;</code> to the form. After the write call <code>zev_enhance:saved(Ctx, Location, Render)</code>. Without the script this redirects. For an inline save the zero-argument function returns the form HTML for the exact saved values. Return the same form with 422 for errors or 409 for a conflict.</p>
+<p>For <a href="/zev-docs/docs/records/">revision-checked edits</a>, mark the hidden revision input with <code>data-zev-revision</code>. Only a confirmed save updates it. A preview, a notification from a <a href="/zev-docs/docs/live-components/#components">live component</a> or a lost reply leaves the draft and its original revision together.</p>
+<h3 id="choices">Offer a value to a field</h3>
+<p>In the source checkout, the same <code>zev-forms.js</code> script can fill a field even when the form submits normally. Give the field an ID. Put that ID in <code>data-zev-choices-for</code> on the container around its suggestions.</p>
+<div class="code-block"><div class="code-label">priv/views/book.mustache · author field and suggestion</div><pre tabindex="0"><code>&lt;label for=&quot;author&quot;&gt;Author&lt;/label&gt;&#10;&lt;select id=&quot;author&quot; name=&quot;author_id&quot;&gt;&#10;  &lt;option value=&quot;&quot;&gt;No author&lt;/option&gt;&#10;  &lt;option value=&quot;2&quot;&gt;Mira Chen · Historian&lt;/option&gt;&#10;&lt;/select&gt;&#10;&#10;&lt;div data-zev-choices-for=&quot;author&quot;&gt;&#10;  &lt;button type=&quot;button&quot; data-zev-choice=&quot;3&quot;&gt;Mira Chen · Poet&lt;/button&gt;&#10;&lt;/div&gt;&#10;</code></pre></div>
+<p>Choose the poet. The script adds the missing option, selects it and focuses the field. Save sends <code>author_id=3</code>. With a text input, the button value fills the field directly. A changed value triggers the usual <code>input</code> event. Always validate the choice on Save.</p>
+<p>The page can also <a href="/zev-docs/docs/live-components/#components">place a live component</a> inside the container. Keep the field and container on the ordinary page. Render each result with <code>?Button(zev_enhance:choice(~&quot;person&quot;, Id), Label)</code>. Only activating a button edits the draft. Refreshed results leave it alone.</p>
+<p>Keep the native form usable if the script is unavailable. Once the script finds the field and attaches a listener, it marks the container with <code>data-zev-choices-ready</code> so your stylesheet can reveal the buttons.</p>
 <h2 id="limits">Limits</h2>
-<p>The URL-encoded form parser accepts up to 64 KiB and 128 fields. It rejects malformed or repeated fields; unsupported content types receive 415. This flow does not handle file uploads; see <a href="/zev-docs/docs/live-pages/">live pages</a>.</p>
+<p>The URL-encoded form parser accepts up to 64 KiB and 128 fields. It rejects malformed or repeated fields; unsupported content types receive 415. This flow does not handle file uploads; see <a href="/zev-docs/docs/live-components/">live components</a>.</p>
 <p>Casting saves nothing and grants no permission. Validate your application rules and check access before writing. Never persist a form with non-empty <code>errors</code>.</p>
 <p>For an advanced partial edit, <code>zev_form:cast(Fields, Input, #{partial =&gt; true})</code> skips missing fields. Use this only when omission means “keep the stored value”; an unchecked checkbox is also omitted by browsers. Overlay converted attributes on the stored record and validate the resulting values before saving. For redisplay, combine stored form values with the submitted values so untouched fields remain visible; <code>h(zev_form, data, 2).</code> describes the merge.</p>
 <p>Two tabs changing the same session can produce a 409 conflict. Show the current state and let the visitor decide what to submit again; do not replay the write automatically.</p>
@@ -338,7 +350,7 @@ for the generated files and available options.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
         <a href="/zev-docs/docs/models/"><span>← Previous</span>Models</a>
-        <a class="next" href="/zev-docs/docs/live-pages/"><span>Next →</span>Live pages</a>
+        <a class="next" href="/zev-docs/docs/live-components/"><span>Next →</span>Live components</a>
       </nav>
       <footer>
         <a href="/zev-docs/docs/development/#troubleshooting">Troubleshooting</a>

@@ -61,7 +61,7 @@
     <a href="/zev-docs/docs/layouts/"
       data-search="layouts Layouts Wrap every page in the same document head, navigation and footer. Add it Use it Limits Go further">Layouts</a>
     <a href="/zev-docs/docs/html/"
-      data-search="html HTML in Erlang Build pages as checked Erlang data when structure depends on your values. Add it Use it Limits Go further">HTML in Erlang</a>
+      data-search="html HTML in Erlang Build HTML with ordinary Erlang lists and catch mistakes with the parse transform. Add it Use it Limits Go further">HTML in Erlang</a>
     <a href="/zev-docs/docs/markdown/"
       data-search="markdown Markdown Write articles and help pages as text files rendered inside your layout. Add it Use it Limits Go further">Markdown</a>
     <a href="/zev-docs/docs/content-collections/"
@@ -77,15 +77,15 @@
     <a href="/zev-docs/docs/models/"
       data-search="models Models Put your rules about records in one ordinary Erlang module that pages, tests and the shell share. Add it Use it Limits Go further">Models</a>
     <a href="/zev-docs/docs/forms/"
-      data-search="forms Forms Accept what a visitor sends, convert it safely, and show the form again when something is wrong. Add it Use it Limits Go further">Forms</a>
-    <a href="/zev-docs/docs/live-pages/"
-      data-search="live-pages Live pages Keep a server-rendered region connected to an Erlang process, respond to browser events, and update it from Erlang messages. Add it Use it Limits Go further">Live pages</a>
+      data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
+    <a href="/zev-docs/docs/live-components/"
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
       data-search="sessions Sessions Remember a browser between requests, on the server, with protection for every write. Add it Use it Limits Go further">Sessions</a>
     <a href="/zev-docs/docs/auth/"
-      data-search="auth Sign in Turn a verified account into a session, keep private routes private, and let visitors sign out. Add it Use it Limits Go further">Sign in</a>
+      data-search="auth Sign in Start a session, protect private routes, sign out or try experimental passkeys. Add it Use it Limits Go further">Sign in</a>
   </details>
   <details class="nav-group" name="docs-desktop-navigation">
     <summary>Tutorials</summary>
@@ -106,7 +106,7 @@
     <a href="/zev-docs/docs/fieldnotes-release/"
       data-search="fieldnotes-release 8. Package Fieldnotes Package the completed app with explicit configuration and a separate persistent database. Build the release Choose storage and origin Set up and start Identify, stop and restart">8. Package Fieldnotes</a>
     <a href="/zev-docs/docs/live-member-editor/"
-      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each page Try two independent browsers Understand interruption and ownership">Live member editor</a>
+      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each editor Try two independent browsers Understand interruption and ownership">Live member editor</a>
     <a href="/zev-docs/docs/private-todos/"
       data-search="private-todos Private todos with sign-in Create local accounts, sign in with real passwords, and keep each user&#39;s todos private across restarts and packaged releases. Before you start Generate the resource Install storage and password verification Add login and logout Enforce ownership Add a second resource Create Alice and Bob before serving Test and try both accounts Try a fresh packaged release Keep local accounts signed in">Private todos with sign-in</a>
   </details>
@@ -223,7 +223,7 @@
     <a href="/zev-docs/docs/records/">Records</a>
     <a href="/zev-docs/docs/models/">Models</a>
     <a href="/zev-docs/docs/forms/">Forms</a>
-    <a href="/zev-docs/docs/live-pages/">Live pages</a>
+    <a href="/zev-docs/docs/live-components/">Live components</a>
     <a href="/zev-docs/docs/middleware/">Middleware</a>
     <a href="/zev-docs/docs/sessions/">Sessions</a>
     <a href="/zev-docs/docs/auth/">Sign in</a>
@@ -313,7 +313,7 @@
 <p>Inside <code>{{#data.team.members}}</code>, <code>{{name}}</code> and <code>{{role}}</code> refer to each member in turn. An empty list produces no list items. Use <code>{{^data.team.members}}No members yet.{{/data.team.members}}</code> to show a message when the list is empty.</p>
 <p><code>data</code> holds what the page returned. <code>state</code> holds what <a href="/zev-docs/docs/middleware/">middleware</a> prepared for this request, and <code>params</code> holds captured path values. The <code>asset</code> helper, used as <code>{{#asset}}site.css{{/asset}}</code>, returns a file's public URL; <code>assets</code> holds its settings. Use <code>{{&gt; components/member_card}}</code> to include another template, as shown in <a href="/zev-docs/docs/components/">Components</a>.</p>
 <h2 id="limits">Limits</h2>
-<p>Ordinary values are escaped even with triple braces. Already-rendered content, such as a layout's <code>content</code> slot or a <a href="/zev-docs/docs/components/#use">fragment</a>, passes through unchanged. Templates cannot call Erlang functions; compute values in the page module.</p>
+<p>Ordinary values are escaped even with triple braces. Already-rendered content, such as a layout's <code>content</code> slot or a <a href="/zev-docs/docs/components/#use">fragment</a>, passes through unchanged. On a route with <a href="/zev-docs/docs/live-components/#components">live components</a>, place <code>{{{live}}}</code> for a single component or <code>{{{live.date}}}</code> for one named <code>date</code>. The route chooses the modules. Templates cannot call arbitrary Erlang functions.</p>
 <p>When a field is missing from the current item, Mustache looks in the enclosing sections. Supply the fields each item needs to avoid displaying an outer value by accident. A missing included template fails at load time. Choose template names in your code rather than accepting them from a request.</p>
 <h2 id="next">Go further</h2>
 <ul>

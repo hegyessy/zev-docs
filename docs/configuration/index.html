@@ -61,7 +61,7 @@
     <a href="/zev-docs/docs/layouts/"
       data-search="layouts Layouts Wrap every page in the same document head, navigation and footer. Add it Use it Limits Go further">Layouts</a>
     <a href="/zev-docs/docs/html/"
-      data-search="html HTML in Erlang Build pages as checked Erlang data when structure depends on your values. Add it Use it Limits Go further">HTML in Erlang</a>
+      data-search="html HTML in Erlang Build HTML with ordinary Erlang lists and catch mistakes with the parse transform. Add it Use it Limits Go further">HTML in Erlang</a>
     <a href="/zev-docs/docs/markdown/"
       data-search="markdown Markdown Write articles and help pages as text files rendered inside your layout. Add it Use it Limits Go further">Markdown</a>
     <a href="/zev-docs/docs/content-collections/"
@@ -77,15 +77,15 @@
     <a href="/zev-docs/docs/models/"
       data-search="models Models Put your rules about records in one ordinary Erlang module that pages, tests and the shell share. Add it Use it Limits Go further">Models</a>
     <a href="/zev-docs/docs/forms/"
-      data-search="forms Forms Accept what a visitor sends, convert it safely, and show the form again when something is wrong. Add it Use it Limits Go further">Forms</a>
-    <a href="/zev-docs/docs/live-pages/"
-      data-search="live-pages Live pages Keep a server-rendered region connected to an Erlang process, respond to browser events, and update it from Erlang messages. Add it Use it Limits Go further">Live pages</a>
+      data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
+    <a href="/zev-docs/docs/live-components/"
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
       data-search="sessions Sessions Remember a browser between requests, on the server, with protection for every write. Add it Use it Limits Go further">Sessions</a>
     <a href="/zev-docs/docs/auth/"
-      data-search="auth Sign in Turn a verified account into a session, keep private routes private, and let visitors sign out. Add it Use it Limits Go further">Sign in</a>
+      data-search="auth Sign in Start a session, protect private routes, sign out or try experimental passkeys. Add it Use it Limits Go further">Sign in</a>
   </details>
   <details class="nav-group" name="docs-desktop-navigation">
     <summary>Tutorials</summary>
@@ -106,7 +106,7 @@
     <a href="/zev-docs/docs/fieldnotes-release/"
       data-search="fieldnotes-release 8. Package Fieldnotes Package the completed app with explicit configuration and a separate persistent database. Build the release Choose storage and origin Set up and start Identify, stop and restart">8. Package Fieldnotes</a>
     <a href="/zev-docs/docs/live-member-editor/"
-      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each page Try two independent browsers Understand interruption and ownership">Live member editor</a>
+      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each editor Try two independent browsers Understand interruption and ownership">Live member editor</a>
     <a href="/zev-docs/docs/private-todos/"
       data-search="private-todos Private todos with sign-in Create local accounts, sign in with real passwords, and keep each user&#39;s todos private across restarts and packaged releases. Before you start Generate the resource Install storage and password verification Add login and logout Enforce ownership Add a second resource Create Alice and Bob before serving Test and try both accounts Try a fresh packaged release Keep local accounts signed in">Private todos with sign-in</a>
   </details>
@@ -223,7 +223,7 @@
     <a href="/zev-docs/docs/records/">Records</a>
     <a href="/zev-docs/docs/models/">Models</a>
     <a href="/zev-docs/docs/forms/">Forms</a>
-    <a href="/zev-docs/docs/live-pages/">Live pages</a>
+    <a href="/zev-docs/docs/live-components/">Live components</a>
     <a href="/zev-docs/docs/middleware/">Middleware</a>
     <a href="/zev-docs/docs/sessions/">Sessions</a>
     <a href="/zev-docs/docs/auth/">Sign in</a>
@@ -431,8 +431,8 @@ false = maps:get(layout, Views),
 </code></pre>
 <p>All matches succeed. The replacement removes <code>fixed</code>'s old options; the other alias, layout, and asset prefix remain. Exit with <code>q().</code>.</p>
 </details>
-<p><strong>Error format:</strong> <code>{invalid_option, Scope, Key, Reason}</code>. Unknown keys use <code>Key = options</code> and normally <code>Reason = {unknown_keys, Keys}</code>, sorted by key. Supabase setup and live pages use the fixed reason <code>unknown_keys</code>, so arbitrary map keys cannot expose credentials. Supplied values are omitted. Ze'ev keeps these structured terms for application code. Commands also display a plain-language startup diagnostic. Code that catches a complete exception can call <code>zev_errors:format({Class, Reason, Stack})</code> to produce the same text.</p>
-<p>Supabase client, web integration and authority setup use the scopes <code>supabase</code>, <code>supabase_web</code> and <code>supabase_sessions</code>. For example, a non-HTTPS client origin raises <code>{invalid_option, supabase, url, expected_https_origin}</code>; a nonpositive request timeout identifies <code>timeout</code> with <code>expected_positive_integer</code>. Live-page <code>layout</code> and <code>authorize</code> callbacks use the <code>live</code> scope and require functions of arity two and one respectively.</p>
+<p><strong>Error format:</strong> <code>{invalid_option, Scope, Key, Reason}</code>. Unknown keys use <code>Key = options</code> and normally <code>Reason = {unknown_keys, Keys}</code>, sorted by key. Supabase setup and live components use the fixed reason <code>unknown_keys</code>, so arbitrary map keys cannot expose credentials. Supplied values are omitted. Ze'ev keeps these structured terms for application code. Commands also display a plain-language startup diagnostic. Code that catches a complete exception can call <code>zev_errors:format({Class, Reason, Stack})</code> to produce the same text.</p>
+<p>Supabase client, web integration and authority setup use the scopes <code>supabase</code>, <code>supabase_web</code> and <code>supabase_sessions</code>. For example, a non-HTTPS client origin raises <code>{invalid_option, supabase, url, expected_https_origin}</code>; a nonpositive request timeout identifies <code>timeout</code> with <code>expected_positive_integer</code>. A live component accepts <code>module</code> and an optional <code>authorize</code> function of one argument. An unsupported key raises <code>{invalid_option, live, components, unknown_keys}</code>.</p>
 <p>For an existing <a href="/zev-docs/docs/glossary/#supervisor">supervision tree</a>, use <code>zev:child_spec(Module, Options)</code> and declare <code>zev</code> as an application dependency. The owning tree stops the site; <code>zev:stop/1</code> stops only directly started sites. See <a href="/zev-docs/docs/how-it-works/#processes">application ownership</a>.</p>
 <h2 id="environment">Environment variables</h2>
 <p>PORT is read implicitly for the listener. <code>APP_ORIGIN</code> is also read when you explicitly select <code>sessions.origin =&gt; development</code>, as described above. Other settings require explicit reads at startup. Install <code>zev_env</code> in both <code>rebar.config</code> and your app's <code>.app.src</code>; see <a href="/zev-docs/docs/libraries/#install">library installation</a>.</p>

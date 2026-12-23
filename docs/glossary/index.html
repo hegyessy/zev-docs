@@ -61,7 +61,7 @@
     <a href="/zev-docs/docs/layouts/"
       data-search="layouts Layouts Wrap every page in the same document head, navigation and footer. Add it Use it Limits Go further">Layouts</a>
     <a href="/zev-docs/docs/html/"
-      data-search="html HTML in Erlang Build pages as checked Erlang data when structure depends on your values. Add it Use it Limits Go further">HTML in Erlang</a>
+      data-search="html HTML in Erlang Build HTML with ordinary Erlang lists and catch mistakes with the parse transform. Add it Use it Limits Go further">HTML in Erlang</a>
     <a href="/zev-docs/docs/markdown/"
       data-search="markdown Markdown Write articles and help pages as text files rendered inside your layout. Add it Use it Limits Go further">Markdown</a>
     <a href="/zev-docs/docs/content-collections/"
@@ -77,15 +77,15 @@
     <a href="/zev-docs/docs/models/"
       data-search="models Models Put your rules about records in one ordinary Erlang module that pages, tests and the shell share. Add it Use it Limits Go further">Models</a>
     <a href="/zev-docs/docs/forms/"
-      data-search="forms Forms Accept what a visitor sends, convert it safely, and show the form again when something is wrong. Add it Use it Limits Go further">Forms</a>
-    <a href="/zev-docs/docs/live-pages/"
-      data-search="live-pages Live pages Keep a server-rendered region connected to an Erlang process, respond to browser events, and update it from Erlang messages. Add it Use it Limits Go further">Live pages</a>
+      data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
+    <a href="/zev-docs/docs/live-components/"
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
       data-search="sessions Sessions Remember a browser between requests, on the server, with protection for every write. Add it Use it Limits Go further">Sessions</a>
     <a href="/zev-docs/docs/auth/"
-      data-search="auth Sign in Turn a verified account into a session, keep private routes private, and let visitors sign out. Add it Use it Limits Go further">Sign in</a>
+      data-search="auth Sign in Start a session, protect private routes, sign out or try experimental passkeys. Add it Use it Limits Go further">Sign in</a>
   </details>
   <details class="nav-group" name="docs-desktop-navigation">
     <summary>Tutorials</summary>
@@ -106,7 +106,7 @@
     <a href="/zev-docs/docs/fieldnotes-release/"
       data-search="fieldnotes-release 8. Package Fieldnotes Package the completed app with explicit configuration and a separate persistent database. Build the release Choose storage and origin Set up and start Identify, stop and restart">8. Package Fieldnotes</a>
     <a href="/zev-docs/docs/live-member-editor/"
-      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each page Try two independent browsers Understand interruption and ownership">Live member editor</a>
+      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each editor Try two independent browsers Understand interruption and ownership">Live member editor</a>
     <a href="/zev-docs/docs/private-todos/"
       data-search="private-todos Private todos with sign-in Create local accounts, sign in with real passwords, and keep each user&#39;s todos private across restarts and packaged releases. Before you start Generate the resource Install storage and password verification Add login and logout Enforce ownership Add a second resource Create Alice and Bob before serving Test and try both accounts Try a fresh packaged release Keep local accounts signed in">Private todos with sign-in</a>
   </details>
@@ -223,7 +223,7 @@
     <a href="/zev-docs/docs/records/">Records</a>
     <a href="/zev-docs/docs/models/">Models</a>
     <a href="/zev-docs/docs/forms/">Forms</a>
-    <a href="/zev-docs/docs/live-pages/">Live pages</a>
+    <a href="/zev-docs/docs/live-components/">Live components</a>
     <a href="/zev-docs/docs/middleware/">Middleware</a>
     <a href="/zev-docs/docs/sessions/">Sessions</a>
     <a href="/zev-docs/docs/auth/">Sign in</a>
@@ -318,13 +318,14 @@
 <dt id="https">HTTPS</dt><dd>HTTP with encryption, so others on the network cannot read or change requests. See <a href="/zev-docs/docs/https-deployment/">HTTPS</a>.</dd>
 <dt id="tls">TLS</dt><dd>Encryption and certificate checks for a network connection, including HTTPS and PostgreSQL.</dd>
 <dt id="ca">Certificate authority (CA)</dt><dd>A trusted issuer whose certificates let your app verify the server it connects to.</dd>
+<dt id="live-component">Live component</dt><dd>A part of an ordinary page that an Erlang process updates independently while the browser stays connected. See <a href="/zev-docs/docs/live-components/#components">Live components</a>.</dd>
 <dt id="sse">Server-sent events (SSE)</dt><dd>A connection the server keeps open to push updates to a page. Development reload uses it.</dd>
 </dl>
 <h2 id="erlang">Erlang</h2>
 <dl>
 <dt id="module">Module</dt><dd>One <code>.erl</code> file of Erlang code. Its name matches the file name.</dd>
-<dt id="macro">Macro</dt><dd>A named piece of source code expanded before compilation. For example, the HTML library's <code>?P(Text)</code> expands to calls that construct a paragraph.</dd>
-<dt id="parse-transform">Parse transform</dt><dd>A compiler extension that rewrites parsed Erlang code before compilation. The HTML library uses one to collect child expressions inside its explicit element and fragment blocks.</dd>
+<dt id="macro">Macro</dt><dd>A named piece of source code expanded before compilation. For example, the HTML macro <code>?P(Text)</code> expands to a call to <code>zev_html:element/2</code> that builds a paragraph.</dd>
+<dt id="parse-transform">Parse transform</dt><dd>A compiler extension that can inspect or change parsed Erlang code. In the source checkout, the <a href="/zev-docs/docs/html/#limits">HTML library</a> uses one to report mistakes, such as a discarded heading, without changing the expressions.</dd>
 <dt id="iodata">iodata</dt><dd>A binary or a nested list of bytes and binaries. Erlang can send these pieces together without first copying them into one large binary.</dd>
 <dt id="atom">Atom</dt><dd>A constant name such as <code>ok</code> or <code>get</code>.</dd>
 <dt id="binary">Binary</dt><dd>Text or bytes, written <code>&lt;&lt;"Ada"&gt;&gt;</code>. Ze'ev uses binaries for request and response text.</dd>
