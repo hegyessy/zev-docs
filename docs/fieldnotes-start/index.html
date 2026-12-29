@@ -37,6 +37,8 @@
       data-search="installation Installation Install the zev command, Erlang, and rebar3 with Homebrew, then check that it works. Install with Homebrew">Installation</a>
     <a href="/zev-docs/docs/getting-started/"
       data-search="getting-started Your first app Create an app, serve a page that greets someone by name, and see how the same tools build a static site or a JSON API. 1. Create your app 2. Enter its folder 3. Start the app 4. Add a page 5. Make the page yours 6. Test and open your page 7. Stop the server 8. Find your way around the project Another app: a static site Another app: a JSON API">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/"
+      data-search="small-sites A small site Build a résumé and invitation with one Erlang module, a shared layout and a custom 404. Start small Add your pages Connect the addresses Add a page with one line">A small site</a>
     <a href="/zev-docs/docs/development/"
       data-search="development Development Run your app while you work, see changes as you save, test it, and recover from errors. The zev command Work with an assistant Save a file and see your changes What happens when you edit a file? If your change does not appear Testing &amp; troubleshooting Show useful error pages">Development</a>
     <a href="/zev-docs/docs/local-examples/"
@@ -98,7 +100,7 @@
     <a href="/zev-docs/docs/fieldnotes-forms/"
       data-search="fieldnotes-forms 4. An ordinary form Save a display name, explain invalid input, and retain what the visitor typed. Add the page and its routes Validate and redisplay input Check an invalid form">4. An ordinary form</a>
     <a href="/zev-docs/docs/fieldnotes-records/"
-      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records">5. Saved members and books</a>
+      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records Explore saved records in the Erlang shell">5. Saved members and books</a>
     <a href="/zev-docs/docs/fieldnotes-sessions/"
       data-search="fieldnotes-sessions 6. Remember a visitor Use the same browser session from a form and a JSON API, with protected writes and logout. Add a small JSON API Use it from the browser Know what is remembered Check browser separation">6. Remember a visitor</a>
     <a href="/zev-docs/docs/fieldnotes-assets/"
@@ -119,7 +121,7 @@
     <a href="/zev-docs/docs/https-deployment/"
       data-search="https-deployment HTTPS Put the forms app behind a public HTTPS entrance, keep its listener private, and verify the browser behavior. 1. Keep the app&#39;s listener private 2. Configure the public entrance 3. Try a real browser visit 4. Keep browser API origins explicit What has been checked">HTTPS</a>
     <a href="/zev-docs/docs/database-operations/"
-      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely">Database operations</a>
+      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely Move data across models once">Database operations</a>
     <a href="/zev-docs/docs/static-export/"
       data-search="static-export Static sites &amp; GitHub Pages Export public application pages and content collections for static hosting. Export an application Include a content collection Use the independent library Publish and check the files Current boundaries">Static sites &amp; GitHub Pages</a>
   </details>
@@ -189,6 +191,10 @@
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/"
       data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/"
+      data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/"
+      data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -201,6 +207,7 @@
     <a href="/zev-docs/">Overview</a>
     <a href="/zev-docs/docs/installation/">Installation</a>
     <a href="/zev-docs/docs/getting-started/">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/">A small site</a>
     <a href="/zev-docs/docs/development/">Development</a>
     <a href="/zev-docs/docs/local-examples/">Try the guides locally</a>
   </details>
@@ -286,6 +293,8 @@
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -305,14 +314,14 @@
       <div class="article-body"><p>Build <strong>Fieldnotes</strong>, a small site for neighborhood gardeners. Across eight chapters you will add a directory, a live greeting, forms, saved members and books, browser preferences, styles, and a runnable release. Keep the same <code>fieldnotes/</code> folder throughout.</p>
 <h2 id="source">Install the matching CLI</h2>
 <p>Use the current Ze'ev release throughout this tutorial. For a shorter introduction, use the <a href="/zev-docs/docs/getting-started/">first-app quickstart</a>.</p>
-<p>Follow <a href="/zev-docs/docs/installation/">Installation</a> to install the matching Ze'ev CLI, Erlang/OTP 28 or newer, rebar3 and Git, and configure private-repository access. In your terminal, <code>zev --version</code> must report the current release, <code>erl -noshell -eval 'io:format(&quot;~s~n&quot;, [erlang:system_info(otp_release)]), halt().'</code> must print <code>28</code> or newer, and <code>rebar3 version</code> must succeed. These chapters are verified on OTP 28.</p>
-<p>From your projects folder, with no <code>fieldnotes/</code> folder already present:</p>
+<p>Follow <a href="/zev-docs/docs/installation/">Installation</a> to set up Ze'ev, Git and private repository access. From your projects folder, check that <code>zev --version</code> shows the current release and <code>zev doctor</code> finds Erlang/OTP 28 or newer, rebar3 and repository access. These chapters are verified on OTP 28.</p>
+<p>If you built the quickstart, choose a different parent folder. Both examples create a directory named <code>fieldnotes/</code>. Start in a fresh terminal so earlier <code>APP_ORIGIN</code> or <code>ZEV_DATABASE</code> settings don't redirect browser checks or database commands.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · your projects folder</div><pre tabindex="0"><code>zev new fieldnotes&#10;cd fieldnotes&#10;</code></pre></div>
-<p>This creates <code>fieldnotes/</code> and enters the app. Keep its generated <code>rebar.config</code>: it selects the framework dependencies matching your CLI release. Later optional setup preserves those selections.</p>
+<p>This creates <code>fieldnotes/</code> and enters the app. Keep the generated <code>rebar.config</code>. It selects the framework libraries and project CLI that match your installed release. Later setup commands preserve those versions.</p>
 <h2 id="page">Create a greeting page</h2>
-<p>Run the remaining commands from <code>fieldnotes/</code>:</p>
+<p>Run the remaining commands from <code>fieldnotes/</code>. Use <code>bin/zev</code> to run the project's CLI directly.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · fieldnotes/</div><pre tabindex="0"><code>bin/zev generate page hello --path /hello/:name&#10;</code></pre></div>
-<p>The first local command downloads and builds the pinned CLI. Generation adds a page module, template, test and <code>/hello/:name</code> route. Replace those three files with the following code:</p>
+<p>The first local command downloads and builds the pinned CLI. Generation adds a page module, template, test and <code>/hello/:name</code> route. Replace the three files shown below. Keep the new route in <code>src/fieldnotes.erl</code>.</p>
 <div class="code-block"><div class="code-label">src/fieldnotes_hello_page.erl</div><pre tabindex="0"><code>-module(fieldnotes_hello_page).&#10;-behaviour(zev_page).&#10;-export([get/1, render/1]).&#10;&#10;get(#{params := #{&lt;&lt;&quot;name&quot;&gt;&gt; := Name}}) -&gt;&#10;    {render, #{title =&gt; &lt;&lt;&quot;Hello&quot;&gt;&gt;, name =&gt; Name}}.&#10;&#10;render(Ctx) -&gt;&#10;    zev_view:template(Ctx, &lt;&lt;&quot;hello&quot;&gt;&gt;).&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">priv/views/hello.mustache</div><pre tabindex="0"><code>&lt;h1&gt;Hello, {{data.name}}.&lt;/h1&gt;&#10;&lt;p&gt;You just built a page with plain Erlang.&lt;/p&gt;&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">test/fieldnotes_hello_page_tests.erl</div><pre tabindex="0"><code>-module(fieldnotes_hello_page_tests).&#10;-include_lib(&quot;eunit/include/eunit.hrl&quot;).&#10;&#10;page_test() -&gt;&#10;    App = zev:compile(fieldnotes, #{port =&gt; 0, sessions =&gt; false}),&#10;    Response = zev_web:handle(App, zev_web:request(get, &lt;&lt;&quot;/hello/Ada&quot;&gt;&gt;)),&#10;    ?assertMatch(#{status := 200}, Response),&#10;    Body = iolist_to_binary(maps:get(body, Response)),&#10;    ?assertNotEqual(nomatch, binary:match(Body, &lt;&lt;&quot;Hello, Ada.&quot;&gt;&gt;)).&#10;</code></pre></div>
@@ -323,7 +332,7 @@
 <p>Change the greeting in <code>priv/views/hello.mustache</code> and save. The browser refreshes. Restore the displayed template before continuing so later checkpoints match.</p>
 <p>The server terminal now has an Erlang prompt such as <code>1&gt;</code>. Type <code>q().</code> and press Enter to stop it and return to your normal terminal. Stop this way before each later chapter's generation or database commands.</p>
 <div class="code-block"><div class="code-label">The fieldnotes/ project</div><pre tabindex="0"><code>fieldnotes/&#10;  src/                 Erlang code: routes, page handlers, and app logic&#10;  priv/&#10;    views/             HTML templates&#10;      layouts/         Shared page HTML, such as the header and footer&#10;    static/            CSS, browser JavaScript, images, and fonts&#10;  test/                Automated checks for your app&#10;  .agents/skills/      Optional Codex project guidance&#10;  .claude/skills/      Optional Claude Code project guidance&#10;  bin/zev              This project&#39;s copy of the Ze&#39;ev command&#10;  bin/zev.escript      Erlang entry point used by bin/zev&#10;  rebar.config         Library versions and build settings&#10;  rebar.lock           Exact downloaded versions; keep this in Git&#10;  .zev                 Project name used by Ze&#39;ev&#10;  _build/              Downloaded libraries and built files; leave these alone&#10;</code></pre></div>
-<p>Keep source files and <code>rebar.lock</code> in Git. The lockfile records exactly what was downloaded; <code>_build/</code> contains replaceable build output.</p>
+<p>Keep source files and <code>rebar.lock</code> in Git. The lockfile records the exact dependency versions. The <code>_build/</code> folder contains replaceable build output.</p>
 <p>Continue with <a href="/zev-docs/docs/fieldnotes-pages/">Pages and shared HTML</a>. For the ideas behind this chapter, see <a href="/zev-docs/docs/routing/">Routing</a> and <a href="/zev-docs/docs/views/">Views</a>.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">

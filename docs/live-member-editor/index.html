@@ -37,6 +37,8 @@
       data-search="installation Installation Install the zev command, Erlang, and rebar3 with Homebrew, then check that it works. Install with Homebrew">Installation</a>
     <a href="/zev-docs/docs/getting-started/"
       data-search="getting-started Your first app Create an app, serve a page that greets someone by name, and see how the same tools build a static site or a JSON API. 1. Create your app 2. Enter its folder 3. Start the app 4. Add a page 5. Make the page yours 6. Test and open your page 7. Stop the server 8. Find your way around the project Another app: a static site Another app: a JSON API">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/"
+      data-search="small-sites A small site Build a résumé and invitation with one Erlang module, a shared layout and a custom 404. Start small Add your pages Connect the addresses Add a page with one line">A small site</a>
     <a href="/zev-docs/docs/development/"
       data-search="development Development Run your app while you work, see changes as you save, test it, and recover from errors. The zev command Work with an assistant Save a file and see your changes What happens when you edit a file? If your change does not appear Testing &amp; troubleshooting Show useful error pages">Development</a>
     <a href="/zev-docs/docs/local-examples/"
@@ -98,7 +100,7 @@
     <a href="/zev-docs/docs/fieldnotes-forms/"
       data-search="fieldnotes-forms 4. An ordinary form Save a display name, explain invalid input, and retain what the visitor typed. Add the page and its routes Validate and redisplay input Check an invalid form">4. An ordinary form</a>
     <a href="/zev-docs/docs/fieldnotes-records/"
-      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records">5. Saved members and books</a>
+      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records Explore saved records in the Erlang shell">5. Saved members and books</a>
     <a href="/zev-docs/docs/fieldnotes-sessions/"
       data-search="fieldnotes-sessions 6. Remember a visitor Use the same browser session from a form and a JSON API, with protected writes and logout. Add a small JSON API Use it from the browser Know what is remembered Check browser separation">6. Remember a visitor</a>
     <a href="/zev-docs/docs/fieldnotes-assets/"
@@ -119,7 +121,7 @@
     <a href="/zev-docs/docs/https-deployment/"
       data-search="https-deployment HTTPS Put the forms app behind a public HTTPS entrance, keep its listener private, and verify the browser behavior. 1. Keep the app&#39;s listener private 2. Configure the public entrance 3. Try a real browser visit 4. Keep browser API origins explicit What has been checked">HTTPS</a>
     <a href="/zev-docs/docs/database-operations/"
-      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely">Database operations</a>
+      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely Move data across models once">Database operations</a>
     <a href="/zev-docs/docs/static-export/"
       data-search="static-export Static sites &amp; GitHub Pages Export public application pages and content collections for static hosting. Export an application Include a content collection Use the independent library Publish and check the files Current boundaries">Static sites &amp; GitHub Pages</a>
   </details>
@@ -189,6 +191,10 @@
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/"
       data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/"
+      data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/"
+      data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -201,6 +207,7 @@
     <a href="/zev-docs/">Overview</a>
     <a href="/zev-docs/docs/installation/">Installation</a>
     <a href="/zev-docs/docs/getting-started/">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/">A small site</a>
     <a href="/zev-docs/docs/development/">Development</a>
     <a href="/zev-docs/docs/local-examples/">Try the guides locally</a>
   </details>
@@ -286,6 +293,8 @@
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -302,33 +311,31 @@
         <h1>Live member editor</h1>
         
       </header>
-      <div class="article-body"><p>Build a member editor and a separately maintained saved summary, where two
-browsers see the same saved name and team while keeping their own unfinished
-drafts. <a href="/zev-docs/docs/live-components/">Live components</a> introduces the library. This
-tutorial builds a complete application and explores recovery,
-ownership, and resource limits.</p>
-<p>This optional library requires OTP 28 or newer.
-Start with <a href="/zev-docs/docs/getting-started/">Your first app</a> if you have not run a generated
-app before; <a href="/zev-docs/docs/html/">HTML views</a> explains the HTML helpers.
+      <div class="article-body"><p>Build a member editor with two <a href="/zev-docs/docs/live-components/">live components</a>.
+One holds the draft in each browser. The other shows the latest saved name
+and team to everyone. You’ll try a competing save and revoke access while
+both browsers are connected.</p>
+<p>Use OTP 28 or newer. Start with <a href="/zev-docs/docs/getting-started/">Your first app</a> if
+you have yet to run a generated app. <a href="/zev-docs/docs/html/">HTML views</a> explains the HTML helpers.
 <a href="https://github.com/hegyessy/zev_ui">Zev UI</a>, a separately maintained component library, builds on
 this scenario with brandable controls and integrated form helpers.</p>
-<p>Keep every Ze'ev
-dependency on the same release tag, including <code>zev</code>, <code>zev_cli</code>, and <code>zev_dev</code>.</p>
 <h2 id="create">Create the application</h2>
-<p>In a terminal, create an ordinary application:</p>
+<p>In your projects folder, create a fresh application.</p>
 <div class="code-block terminal"><div class="code-label">Terminal</div><pre tabindex="0"><code>zev new live_members&#10;cd live_members&#10;</code></pre></div>
 <p>The remaining paths are relative to <code>live_members/</code>. In <code>rebar.config</code>, add these
 entries to the existing <code>deps</code> list. Use the same release tag for every Ze'ev
 dependency, including <code>zev</code>, <code>zev_cli</code>, and <code>zev_dev</code>. Keep
 <code>{minimum_otp_vsn, &quot;28&quot;}</code>.</p>
-<div class="code-block"><div class="code-label">rebar.config · additional dependencies</div><pre tabindex="0"><code>{zev_live, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_live&quot;}},&#10;{zev_html, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_html&quot;}}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · additional dependencies</div><pre tabindex="0"><code>{zev_live, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_live&quot;}},&#10;{zev_html, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_html&quot;}}&#10;</code></pre></div>
 <p><code>zev_live</code> brings its web, session, and CSRF dependencies. <code>zev_html</code> is separate.
 A component can return any HTML iodata, the Erlang representation of nested
 binaries and byte lists. This example uses <code>zev_html</code> to escape member values safely.
 Replace <code>src/live_members.app.src</code> so the optional applications start too:</p>
 <div class="code-block"><div class="code-label">src/live_members.app.src</div><pre tabindex="0"><code>{application, live_members, [&#10;    {description, &quot;Live member editor&quot;},&#10;    {vsn, &quot;0.1.0&quot;},&#10;    {modules, []},&#10;    {registered, []},&#10;    {applications, [kernel, stdlib, zev, zev_live, zev_html]},&#10;    {mod, {zev_application, live_members}}&#10;]}.&#10;</code></pre></div>
 <h2 id="application">Add routes and demo profiles</h2>
-<p>Replace <code>src/live_members.erl</code>:</p>
+<p>Replace <code>src/live_members.erl</code> with the module below. It serves a profile
+chooser at <code>/</code>, so remove the generated <code>test/live_members_home_page_tests.erl</code>
+that still expects the starter welcome heading.</p>
 <div class="code-block"><div class="code-label">src/live_members.erl</div><pre tabindex="0"><code>-module(live_members).&#10;-behaviour(zev_app).&#10;-include_lib(&quot;zev_html/include/zev_html.hrl&quot;).&#10;-export([config/0, children/0, routes/0, home/1, signin/1, logout/1,&#10;         security/2]).&#10;&#10;config() -&gt;&#10;    Port = list_to_integer(os:getenv(&quot;PORT&quot;, &quot;4000&quot;)),&#10;    Origin = &lt;&lt;&quot;http://127.0.0.1:&quot;, (integer_to_binary(Port))/binary&gt;&gt;,&#10;    #{ip =&gt; {127, 0, 0, 1}, port =&gt; Port, views =&gt; false,&#10;      static =&gt; #{include =&gt; [fun zev_live:assets/0]},&#10;      middleware =&gt; [fun security/2],&#10;      sessions =&gt; #{store =&gt; memory, origin =&gt; Origin,&#10;          development_http =&gt; true}}.&#10;&#10;children() -&gt;&#10;    [#{id =&gt; live_members_store, start =&gt; {live_members_store, start_link, []}}].&#10;&#10;routes() -&gt;&#10;    Browser = [zev:browser()],&#10;    Protected = fun(Module) -&gt; #{module =&gt; Module, authorize =&gt; fun authorized/1} end,&#10;    Components = #{~&quot;editor&quot; =&gt; Protected(live_members_editor),&#10;                   ~&quot;summary&quot; =&gt; Protected(live_members_summary)},&#10;    [{get, ~&quot;/&quot;, Browser, fun home/1},&#10;     {post, ~&quot;/signin&quot;, Browser, fun signin/1},&#10;     {post, ~&quot;/logout&quot;, Browser, fun logout/1}] ++&#10;    zev_live:components(Components, [&#10;        {get, ~&quot;/member&quot;, [zev:browser(), fun require_member/2], fun member/1}&#10;    ]).&#10;&#10;require_member(Ctx, Next) -&gt;&#10;    case authorized(Ctx) of&#10;        true -&gt; Next(Ctx);&#10;        false -&gt; zev_http:text(403, ~&quot;Access denied.&quot;)&#10;    end.&#10;&#10;member(Ctx) -&gt;&#10;    Body = [zev_live:component(Ctx, ~&quot;editor&quot;), zev_live:component(Ctx, ~&quot;summary&quot;)],&#10;    zev_http:html(live_members_layout:render(Body, Ctx)).&#10;&#10;home(#{state := #{csrf := Csrf}} = Ctx) -&gt;&#10;    Body = ?Main([&#10;        ?H1(~&quot;Live member editor&quot;),&#10;        ?P(~&quot;Choose a demo profile. This is not a password sign-in.&quot;),&#10;        ?Form(#{method =&gt; ~&quot;post&quot;, action =&gt; ~&quot;/signin&quot;}, [&#10;            ?Input(#{type =&gt; ~&quot;hidden&quot;, name =&gt; ~&quot;csrf&quot;, value =&gt; Csrf}),&#10;            ?Button(#{name =&gt; ~&quot;profile&quot;, value =&gt; ~&quot;alice&quot;}, ~&quot;Continue as Alice&quot;),&#10;            ?Button(#{name =&gt; ~&quot;profile&quot;, value =&gt; ~&quot;bob&quot;}, ~&quot;Continue as Bob&quot;)&#10;        ]),&#10;        ?A(#{href =&gt; ~&quot;/member&quot;}, ~&quot;Return to the editor&quot;)&#10;    ]),&#10;    zev_http:html(live_members_layout:render(zev_html:render(Body), Ctx)).&#10;&#10;signin(#{state := #{form := Fields}}) -&gt;&#10;    case maps:get(~&quot;profile&quot;, Fields, ~&quot;&quot;) of&#10;        Actor when Actor =:= ~&quot;alice&quot;; Actor =:= ~&quot;bob&quot; -&gt;&#10;            zev_session:renew(#{actor =&gt; Actor}, zev_http:redirect(~&quot;/member&quot;));&#10;        _ -&gt; zev_http:text(400, ~&quot;Choose Alice or Bob.&quot;)&#10;    end.&#10;&#10;logout(_) -&gt; zev_session:clear(zev_http:redirect(~&quot;/&quot;)).&#10;&#10;authorized(Ctx) -&gt;&#10;    live_members_store:allowed(zev_session:get(actor, Ctx, undefined)).&#10;&#10;security(Ctx, Next) -&gt;&#10;    zev_http:header(~&quot;content-security-policy&quot;,&#10;        ~&quot;default-src &#39;self&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; connect-src &#39;self&#39;; object-src &#39;none&#39;; base-uri &#39;none&#39;; frame-ancestors &#39;none&#39;; form-action &#39;self&#39;&quot;,&#10;        Next(Ctx)).&#10;</code></pre></div>
 <p>The ordinary GET for <code>/member</code> renders an editor and a saved summary.
 <code>zev_live:components/2</code> adds the matching POST for the stream and events.
@@ -338,16 +345,16 @@ The second protects the whole route, including its ordinary HTML.</p>
 <p><code>static.include</code> supplies the installed library's public browser
 bundle to the normal asset pipeline. It includes Ze'ev's DOM updater and needs
 no copied JavaScript, CDN, or extra route declaration. The default URL is
-<code>/static/zev-live.js</code>; the layout resolves its logical name with
+<code>/static/zev-live.js</code>. The layout resolves its logical name with
 <code>zev_assets:url/2</code>, so a changed static prefix is respected.</p>
 <p>The bundle shares ordinary assets' byte budget, ETags, HEAD handling, configured
 gzip, and resource reload. Its generated route appears in <code>bin/zev routes</code>.
-Only the bundle returned by <code>zev_live:assets/0</code> is public; the library's other
-files are not exposed. A conflicting logical name or route prevents startup.
-<code>static =&gt; false</code> disables included assets too; keep the explicit <code>client/0</code>
-route when serving assets outside the bundle's static pipeline.</p>
-<p>Alice and Bob are explicit <strong>local demonstration profiles</strong>. Anyone who can open
-this application can choose either one. This is not real authentication. In an
+Only the bundle returned by <code>zev_live:assets/0</code> is public. A conflicting logical
+name or route prevents startup. If you disable static assets with <code>static =&gt; false</code>,
+serve the script through a GET route using <code>zev_live:client/0</code> and use that
+route's address directly in your layout.</p>
+<p>Alice and Bob are <strong>local demonstration profiles</strong>. Anyone who can open
+this application can choose either one without a password. In an
 application with accounts, set <code>actor</code> only after verifying credentials, as in
 <a href="/zev-docs/docs/auth/">Sign in</a>, and use your record permission rules.</p>
 <p>Each private component also declares <code>authorize</code>. It checks current
@@ -366,7 +373,7 @@ event sequence and access check. Only the editor handles browser events.
 Only the saved summary subscribes to changes.</p>
 <h2 id="store">Own the shared saved record</h2>
 <p>Create <code>src/live_members_store.erl</code>:</p>
-<div class="code-block"><div class="code-label">src/live_members_store.erl</div><pre tabindex="0"><code>-module(live_members_store).&#10;-behaviour(gen_server).&#10;-export([start_link/0, read/0, allowed/1, subscribe/0, validate/1, save/2,&#10;         revoke/1, reset/0, stats/0]).&#10;-export([init/1, handle_call/3, handle_cast/2, handle_info/2]).&#10;&#10;start_link() -&gt; gen_server:start_link({local, ?MODULE}, ?MODULE, [], []).&#10;read() -&gt; gen_server:call(?MODULE, read).&#10;allowed(Actor) -&gt; gen_server:call(?MODULE, {allowed, Actor}).&#10;subscribe() -&gt; gen_server:call(?MODULE, subscribe).&#10;save(Actor, Fields) -&gt; gen_server:call(?MODULE, {save, Actor, Fields}).&#10;revoke(Actor) -&gt; gen_server:call(?MODULE, {revoke, Actor}).&#10;reset() -&gt; gen_server:call(?MODULE, reset).&#10;stats() -&gt; gen_server:call(?MODULE, stats).&#10;&#10;init([]) -&gt; {ok, initial()}.&#10;initial() -&gt;&#10;    #{saved =&gt; #{~&quot;name&quot; =&gt; ~&quot;Morgan&quot;, ~&quot;team&quot; =&gt; ~&quot;Garden&quot;},&#10;      allowed =&gt; [~&quot;alice&quot;, ~&quot;bob&quot;], subscribers =&gt; #{}, saves =&gt; 0}.&#10;&#10;handle_call(read, _, #{saved := Saved} = S) -&gt; {reply, Saved, S};&#10;handle_call({allowed, Actor}, _, #{allowed := Allowed} = S) -&gt;&#10;    {reply, lists:member(Actor, Allowed), S};&#10;handle_call(subscribe, {Pid, _}, #{subscribers := Subs} = S) -&gt;&#10;    %% Only the connected summary subscribes. Remove it when the process exits.&#10;    case maps:is_key(Pid, Subs) of&#10;        true -&gt; {reply, ok, S};&#10;        false -&gt;&#10;            Ref = monitor(process, Pid),&#10;            {reply, ok, S#{subscribers := Subs#{Pid =&gt; Ref}}}&#10;    end;&#10;handle_call({save, Actor, Fields}, _, #{allowed := Allowed} = S) -&gt;&#10;    %% Permission and validation happen in the same serialized operation as save.&#10;    case lists:member(Actor, Allowed) of&#10;        false -&gt; {reply, {error, forbidden}, S};&#10;        true -&gt;&#10;            case validate(Fields) of&#10;                {ok, Saved} -&gt;&#10;                    notify(member_saved, S),&#10;                    {reply, {ok, Saved}, S#{saved := Saved, saves := maps:get(saves, S) + 1}};&#10;                {error, Errors} -&gt; {reply, {error, Errors}, S}&#10;            end&#10;    end;&#10;handle_call({revoke, Actor}, _, #{allowed := Allowed} = S) -&gt;&#10;    notify({access_changed, Actor}, S),&#10;    {reply, ok, S#{allowed := lists:delete(Actor, Allowed)}};&#10;handle_call(reset, _, S) -&gt;&#10;    Fresh = (initial())#{subscribers := maps:get(subscribers, S)},&#10;    notify(member_saved, Fresh),&#10;    {reply, ok, Fresh};&#10;handle_call(stats, _, #{subscribers := Subs} = S) -&gt;&#10;    {reply, #{subscribers =&gt; maps:keys(Subs), saves =&gt; maps:get(saves, S)}, S}.&#10;&#10;handle_cast(_, S) -&gt; {noreply, S}.&#10;handle_info({&#39;DOWN&#39;, Ref, process, Pid, _}, #{subscribers := Subs} = S) -&gt;&#10;    case maps:find(Pid, Subs) of&#10;        {ok, Ref} -&gt; {noreply, S#{subscribers := maps:remove(Pid, Subs)}};&#10;        _ -&gt; {noreply, S}&#10;    end;&#10;handle_info(_, S) -&gt; {noreply, S}.&#10;&#10;notify(Message, #{subscribers := Subs}) -&gt;&#10;    maps:foreach(fun(Pid, _) -&gt; Pid ! Message end, Subs).&#10;&#10;validate(Fields) -&gt;&#10;    Draft = maps:with([~&quot;name&quot;, ~&quot;team&quot;], Fields),&#10;    Errors = maps:from_list([{Key, Message} || {Key, Message} &lt;-&#10;        [{~&quot;name&quot;, ~&quot;Enter a name of 1–80 characters.&quot;},&#10;         {~&quot;team&quot;, ~&quot;Enter a team of 1–80 characters.&quot;}],&#10;        not valid(maps:get(Key, Draft, ~&quot;&quot;))]),&#10;    case map_size(Errors) of&#10;        0 -&gt; {ok, maps:map(fun(_, Value) -&gt; string:trim(Value) end, Draft)};&#10;        _ -&gt; {error, Errors}&#10;    end.&#10;&#10;valid(Value) when is_binary(Value), byte_size(Value) =&lt; 320 -&gt;&#10;    try string:length(string:trim(Value)) of&#10;        N -&gt; N &gt;= 1 andalso N =&lt; 80&#10;    catch _:_ -&gt; false end;&#10;valid(_) -&gt; false.&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">src/live_members_store.erl</div><pre tabindex="0"><code>-module(live_members_store).&#10;-behaviour(gen_server).&#10;-export([start_link/0, read/0, allowed/1, subscribe/0, validate/1, save/2,&#10;         revoke/1, reset/0, stats/0]).&#10;-export([init/1, handle_call/3, handle_cast/2, handle_info/2]).&#10;&#10;start_link() -&gt; gen_server:start_link({local, ?MODULE}, ?MODULE, [], []).&#10;read() -&gt; gen_server:call(?MODULE, read).&#10;allowed(Actor) -&gt; gen_server:call(?MODULE, {allowed, Actor}).&#10;subscribe() -&gt; gen_server:call(?MODULE, subscribe).&#10;save(Actor, Fields) -&gt; gen_server:call(?MODULE, {save, Actor, Fields}).&#10;revoke(Actor) -&gt; gen_server:call(?MODULE, {revoke, Actor}).&#10;reset() -&gt; gen_server:call(?MODULE, reset).&#10;stats() -&gt; gen_server:call(?MODULE, stats).&#10;&#10;init([]) -&gt; {ok, initial()}.&#10;initial() -&gt;&#10;    #{saved =&gt; #{~&quot;name&quot; =&gt; ~&quot;Morgan&quot;, ~&quot;team&quot; =&gt; ~&quot;Garden&quot;},&#10;      allowed =&gt; [~&quot;alice&quot;, ~&quot;bob&quot;], subscribers =&gt; #{}, saves =&gt; 0}.&#10;&#10;handle_call(read, _, #{saved := Saved} = S) -&gt; {reply, Saved, S};&#10;handle_call({allowed, Actor}, _, #{allowed := Allowed} = S) -&gt;&#10;    {reply, lists:member(Actor, Allowed), S};&#10;handle_call(subscribe, {Pid, _}, #{subscribers := Subs} = S) -&gt;&#10;    %% Only the connected summary subscribes. Remove it when the process exits.&#10;    case maps:is_key(Pid, Subs) of&#10;        true -&gt; {reply, ok, S};&#10;        false -&gt;&#10;            Ref = monitor(process, Pid),&#10;            {reply, ok, S#{subscribers := Subs#{Pid =&gt; Ref}}}&#10;    end;&#10;handle_call({save, Actor, Fields}, _, #{allowed := Allowed} = S) -&gt;&#10;    %% Permission and validation happen in the same serialized operation as save.&#10;    case lists:member(Actor, Allowed) of&#10;        false -&gt; {reply, {error, forbidden}, S};&#10;        true -&gt;&#10;            case validate(Fields) of&#10;                {ok, Saved} -&gt;&#10;                    notify(member_saved, S),&#10;                    {reply, {ok, Saved}, S#{saved := Saved, saves := maps:get(saves, S) + 1}};&#10;                {error, Errors} -&gt; {reply, {error, Errors}, S}&#10;            end&#10;    end;&#10;handle_call({revoke, Actor}, _, #{allowed := Allowed} = S) -&gt;&#10;    notify({access_changed, Actor}, S),&#10;    {reply, ok, S#{allowed := lists:delete(Actor, Allowed)}};&#10;handle_call(reset, _, S) -&gt;&#10;    Fresh = (initial())#{subscribers := maps:get(subscribers, S)},&#10;    notify(member_saved, Fresh),&#10;    {reply, ok, Fresh};&#10;handle_call(stats, _, #{subscribers := Subs} = S) -&gt;&#10;    {reply, #{subscribers =&gt; maps:keys(Subs), saves =&gt; maps:get(saves, S)}, S}.&#10;&#10;handle_cast(_, S) -&gt; {noreply, S}.&#10;handle_info({&#39;DOWN&#39;, Ref, process, Pid, _}, #{subscribers := Subs} = S) -&gt;&#10;    case maps:find(Pid, Subs) of&#10;        {ok, Ref} -&gt; {noreply, S#{subscribers := maps:remove(Pid, Subs)}};&#10;        _ -&gt; {noreply, S}&#10;    end;&#10;handle_info(_, S) -&gt; {noreply, S}.&#10;&#10;notify(Message, #{subscribers := Subs}) -&gt;&#10;    maps:foreach(fun(Pid, _) -&gt; Pid ! Message end, Subs).&#10;&#10;validate(Fields) -&gt;&#10;    Draft = maps:with([~&quot;name&quot;, ~&quot;team&quot;], Fields),&#10;    Errors = maps:from_list([{Key, Message} || {Key, Message} &lt;:-&#10;        [{~&quot;name&quot;, ~&quot;Enter a name of 1–80 characters.&quot;},&#10;         {~&quot;team&quot;, ~&quot;Enter a team of 1–80 characters.&quot;}],&#10;        not valid(maps:get(Key, Draft, ~&quot;&quot;))]),&#10;    case map_size(Errors) of&#10;        0 -&gt; {ok, maps:map(fun(_, Value) -&gt; string:trim(Value) end, Draft)};&#10;        _ -&gt; {error, Errors}&#10;    end.&#10;&#10;valid(Value) when is_binary(Value), byte_size(Value) =&lt; 320 -&gt;&#10;    try string:length(string:trim(Value)) of&#10;        N -&gt; N &gt;= 1 andalso N =&lt; 80&#10;    catch _:_ -&gt; false end;&#10;valid(_) -&gt; false.&#10;</code></pre></div>
 <p>A <code>gen_server</code> is an Erlang process that handles calls one at a time. This one
 owns the saved member, validates each save, checks the actor's permission, and
 notifies subscribed summaries. It serializes calls from different browsers. <strong>The
@@ -415,21 +422,22 @@ tabs share cookies; separate browser contexts give each profile its own session.
 Both editors initially show <strong>Morgan / Garden</strong>.</p>
 <ol>
 <li>Clear Alice's name. A field error appears without a full page reload. Enter
-<strong>Alice's draft</strong> and leave it unsaved.</li>
+<strong>Alice's draft</strong>, select some text in the field and leave it unsaved.</li>
 <li>In Bob's editor, enter <strong>Bob's saved name / Orchard</strong> and save. Both summaries
-update. Alice's input still contains <strong>Alice's draft</strong>.</li>
-<li>Save Alice's form. Both summaries now show Alice's submitted values: her later
-successful commit wins. There is no automatic merge with Bob's draft.</li>
-<li>Keep a control focused and select some text while saving from the other
-browser. The focused input and selection remain in place.</li>
-<li>Leave the editor using its link. Both processes end and the store removes
-the summary subscription. Returning mounts fresh components.</li>
+update. Alice's input still contains <strong>Alice's draft</strong> with the same selection.</li>
+<li>Save Alice's form. Both summaries now show <strong>Alice's draft / Garden</strong>.
+Her save replaces Bob's name and team together.</li>
+<li>In Alice's browser, choose <strong>Leave the editor</strong>. Both of her component
+processes end and the store removes her summary subscription. Choose
+<strong>Return to the editor</strong> to mount fresh components.</li>
 </ol>
-<p>To explore permission loss from the server shell, run
+<p>In the server's Erlang shell, run <code>live_members_store:stats().</code> once both
+editors are connected. Expect two subscriber process IDs and <code>saves =&gt; 2</code>
+after those two saves. To explore permission loss, run
 <code>live_members_store:revoke(~&quot;alice&quot;).</code> Alice's protected live content is cleared
 when access is checked again. Bob retains access. Use
 <code>live_members_store:reset().</code> to restore the demonstration's initial data and
-permissions, then reload Alice's page.</p>
+permissions, then reload Alice's page. Stop the server with <code>q().</code>.</p>
 <h2 id="recovery">Understand interruption and ownership</h2>
 <p>A component crash remounts only that component. If the replacement fails
 to mount or crashes within five seconds of the first failure, that component
@@ -472,8 +480,8 @@ For choosing where application data belongs, see <a href="/zev-docs/docs/state/"
 <td>Load initial state. <code>Ctx.live.region</code> holds the component ID. Subscribe only when <code>Ctx.live.connected</code> is true.</td>
 </tr>
 <tr>
-<td><code>handle_event(Name, Fields, State) -&gt; {ok, State}</code></td>
-<td>Optional. Match permitted binary event names and validate the untrusted field map.</td>
+<td><code>handle_event(Name, Fields, State) -&gt; {ok, NextState}</code></td>
+<td>Optional. Match permitted binary event names and validate the untrusted field map. See <a href="/zev-docs/docs/live-components/#use">Live components</a> for other submission outcomes.</td>
 </tr>
 <tr>
 <td><code>handle_info(Message, State) -&gt; {ok, State}</code></td>
@@ -704,12 +712,9 @@ replaces it.
 Script elements remain inert and are replaced even when their IDs match; JSON
 data blocks remain readable. Rendered HTML is trusted application output, so use
 an escaping renderer for untrusted values.</p>
-<p>Changes to this boundary require Chromium/WebKit preservation, recovery, form,
-and strict-CSP checks. Keep the compressed client below the 16 KiB review budget;
-adding a dependency or exceeding that budget needs a size and maintenance
-justification. The transport uses the existing HTTP, session, and CSRF machinery.
-Local checks do not establish durability, production
-capacity, or a hosting-service guarantee.</p>
+<p>When you change the editor, repeat the <a href="/zev-docs/docs/live-member-editor/#try">two-browser check</a>
+with the same script and server version. Before deploying, check that your host
+allows the stream to stay open and delivers updates while the connection is active.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
         <a href="/zev-docs/docs/fieldnotes-release/"><span>← Previous</span>8. Package Fieldnotes</a>

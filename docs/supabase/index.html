@@ -37,6 +37,8 @@
       data-search="installation Installation Install the zev command, Erlang, and rebar3 with Homebrew, then check that it works. Install with Homebrew">Installation</a>
     <a href="/zev-docs/docs/getting-started/"
       data-search="getting-started Your first app Create an app, serve a page that greets someone by name, and see how the same tools build a static site or a JSON API. 1. Create your app 2. Enter its folder 3. Start the app 4. Add a page 5. Make the page yours 6. Test and open your page 7. Stop the server 8. Find your way around the project Another app: a static site Another app: a JSON API">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/"
+      data-search="small-sites A small site Build a résumé and invitation with one Erlang module, a shared layout and a custom 404. Start small Add your pages Connect the addresses Add a page with one line">A small site</a>
     <a href="/zev-docs/docs/development/"
       data-search="development Development Run your app while you work, see changes as you save, test it, and recover from errors. The zev command Work with an assistant Save a file and see your changes What happens when you edit a file? If your change does not appear Testing &amp; troubleshooting Show useful error pages">Development</a>
     <a href="/zev-docs/docs/local-examples/"
@@ -98,7 +100,7 @@
     <a href="/zev-docs/docs/fieldnotes-forms/"
       data-search="fieldnotes-forms 4. An ordinary form Save a display name, explain invalid input, and retain what the visitor typed. Add the page and its routes Validate and redisplay input Check an invalid form">4. An ordinary form</a>
     <a href="/zev-docs/docs/fieldnotes-records/"
-      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records">5. Saved members and books</a>
+      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records Explore saved records in the Erlang shell">5. Saved members and books</a>
     <a href="/zev-docs/docs/fieldnotes-sessions/"
       data-search="fieldnotes-sessions 6. Remember a visitor Use the same browser session from a form and a JSON API, with protected writes and logout. Add a small JSON API Use it from the browser Know what is remembered Check browser separation">6. Remember a visitor</a>
     <a href="/zev-docs/docs/fieldnotes-assets/"
@@ -119,7 +121,7 @@
     <a href="/zev-docs/docs/https-deployment/"
       data-search="https-deployment HTTPS Put the forms app behind a public HTTPS entrance, keep its listener private, and verify the browser behavior. 1. Keep the app&#39;s listener private 2. Configure the public entrance 3. Try a real browser visit 4. Keep browser API origins explicit What has been checked">HTTPS</a>
     <a href="/zev-docs/docs/database-operations/"
-      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely">Database operations</a>
+      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely Move data across models once">Database operations</a>
     <a href="/zev-docs/docs/static-export/"
       data-search="static-export Static sites &amp; GitHub Pages Export public application pages and content collections for static hosting. Export an application Include a content collection Use the independent library Publish and check the files Current boundaries">Static sites &amp; GitHub Pages</a>
   </details>
@@ -189,6 +191,10 @@
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/"
       data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/"
+      data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/"
+      data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -201,6 +207,7 @@
     <a href="/zev-docs/">Overview</a>
     <a href="/zev-docs/docs/installation/">Installation</a>
     <a href="/zev-docs/docs/getting-started/">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/">A small site</a>
     <a href="/zev-docs/docs/development/">Development</a>
     <a href="/zev-docs/docs/local-examples/">Try the guides locally</a>
   </details>
@@ -286,6 +293,8 @@
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -302,12 +311,12 @@
         <h1>Private todos with Supabase</h1>
         
       </header>
-      <div class="article-body"><p>Create <code>tasknotes</code>: an app where people register, sign in, recover forgotten passwords and keep private todos. Ze’ev generates the working application; you supply your Supabase project settings. Optional durable sessions keep users signed in across app restarts.</p>
+      <div class="article-body"><p>Build <code>tasknotes</code>, an app where people register, sign in, recover forgotten passwords and keep private todos. Ze’ev generates the application. You supply a Supabase project for accounts and records. Optional durable sessions keep users signed in across app restarts.</p>
 <h2 id="before">Before you start</h2>
-<p>Ze'ev <code>v0.8.0</code> includes these account features. Follow <a href="/zev-docs/docs/installation/">Install Ze'ev</a>, then continue with this guide.</p>
-<p>You need the <a href="/zev-docs/docs/installation/">Ze’ev CLI</a>, Erlang/OTP 28+, rebar3, and a fresh Supabase project with its Data API enabled. Have the project URL and publishable API key ready. For an existing Ze’ev application, use <a href="/zev-docs/docs/supabase-existing/">the integration reference</a>.</p>
+<p>Ze'ev <code>v0.10.0</code> includes these account features. Follow <a href="/zev-docs/docs/installation/">Install Ze'ev</a>, then continue with this guide.</p>
+<p>You need the <a href="/zev-docs/docs/installation/">Ze’ev CLI</a>, Erlang/OTP 28+, rebar3, and a fresh Supabase project with its Data API enabled. For Supabase Auth, have the project URL and publishable API key ready. If your app will verify local usernames and passwords, choose <a href="#local">local accounts</a> before generating the app. For an existing Ze’ev application, use <a href="/zev-docs/docs/supabase-existing/">the integration reference</a>.</p>
 <h2 id="quick-start">1. Create your app</h2>
-<p id="generate">Run these commands from your projects folder. The first previews the files; the second creates the complete application:</p>
+<p id="generate">Run these commands from your projects folder. The first previews the files and the second creates the app. The last two open its folder and copy the example configuration.</p>
 <p>To style the app with Tailwind, add <code>--tailwind</code> to both creation commands below: <code>zev new tasknotes --supabase --tailwind</code>. This also works with <code>--local-auth</code>. Edit <code>assets/tailwind.css</code> and use utility classes in your templates; builds, tests and releases compile the stylesheet automatically. Follow the <a href="/zev-docs/docs/tailwind/">Tailwind guide</a> for styling and compiler setup.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · your projects folder, then tasknotes/</div><pre tabindex="0"><code>zev new tasknotes --supabase --dry-run
 zev new tasknotes --supabase
@@ -317,24 +326,26 @@ cp .env.example .env
 <p>Expect a new <code>tasknotes/</code> folder with account pages, private todo forms, database setup and tests. Dependencies and release settings are already configured. All commands below run from <code>tasknotes/</code>.</p>
 <h2 id="connect">2. Add your project settings</h2>
 <p>Open the <code>.env</code> file you just copied. Fill in <code>SUPABASE_URL</code> and <code>SUPABASE_PUBLISHABLE_KEY</code> using your project’s Connect dialog or API-key settings. The URL looks like <code>https://YOUR_PROJECT.supabase.co</code>; the publishable key starts with <code>sb_publishable_</code>. Keep the other generated defaults for local development.</p>
-<p>Your <code>.env</code> is ignored by Git. Keep real values there or in the host environment; leave placeholders in <code>.env.example</code>. Restart the app after changing its settings.</p>
+<p>Git ignores <code>.env</code>. Keep real values there or in the host environment, which takes precedence. Leave placeholders in <code>.env.example</code>. Restart the app after changing its settings.</p>
 <h2 id="project">3. Prepare Supabase</h2>
-<p>Print the database and account setup plan:</p>
+<p>Print the database and account setup plan for your hosted Supabase project.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · tasknotes/</div><pre tabindex="0"><code>bin/zev supabase setup
 </code></pre></div>
-<p>Expect the project ID, SQL file and required Auth settings. This command changes nothing. To apply the database setup, install the <a href="https://supabase.com/docs/guides/local-development/cli/getting-started">Supabase CLI</a> and run:</p>
+<p>Expect the project ID, SQL file and required Auth settings. The command builds the app and checks local configuration without contacting Supabase. Check the project ID carefully. Generated apps in the same project share the <code>zev_tasknotes_todos</code> table even if the apps have different names.</p>
+<p>Install the <a href="https://supabase.com/docs/guides/local-development/cli/getting-started">Supabase CLI</a> for this step. Replace <code>YOUR_PROJECT_REF</code> with the project ID from the plan. It must match <code>SUPABASE_URL</code>.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · tasknotes/</div><pre tabindex="0"><code>supabase login
 bin/zev supabase setup --apply --project-ref YOUR_PROJECT_REF
 </code></pre></div>
-<p>Replace <code>YOUR_PROJECT_REF</code> with the project ID printed in the plan. Its value must match your project URL. The Supabase CLI login grants management access for this setup; your application continues to use its publishable key. Expect successful database setup. Repeating it preserves matching tables and records; incompatible existing settings stop with an error.</p>
+<p>Expect <code>Database setup completed</code>. Running setup again preserves matching tables and records. Incompatible settings stop setup with an error. Keep the CLI’s management credentials out of <code>.env</code>. The app uses its publishable key.</p>
 <details class="explainer"><summary>Use the dashboard instead</summary><p>Open the generated <code>priv/migrations/001_private_todos.sql</code>, copy its complete contents into your project’s SQL Editor and run it. Use this path for custom domains or self-hosted Supabase. The app never applies SQL during normal startup.</p></details>
 <p>In Supabase Authentication, enable email/password sign-up and email confirmation. Set Site URL to <code>http://127.0.0.1:8080</code> and allow the exact redirect <code>http://127.0.0.1:8080/auth/callback</code>. Keep the default email templates. The setup plan prints these settings for you.</p>
 <p>Supabase’s default email service limits recipients and message volume. Use an approved organization address for your first test, and configure <a href="https://supabase.com/docs/guides/auth/auth-smtp">custom SMTP</a> before inviting other people. These project settings remain explicit operator steps.</p>
 <h2 id="try">4. Run and try your app</h2>
 <div class="code-block terminal"><div class="code-label">Terminal · tasknotes/</div><pre tabindex="0"><code>bin/zev test
 bin/zev server --port 8080 --no-reload</code></pre></div>
-<p>Expect passing tests and a running server. Open <code>http://127.0.0.1:8080/register</code>, register with an email you control, and open the confirmation email in the same browser. You arrive at <code>/todos</code>. Create and edit a todo. In another browser profile, register another account: it cannot see the first account’s records.</p>
-<p>Sign out and check that private pages return you to login. Stop the server with <code>q().</code>. Your todos remain in Supabase. By default, restarting the app requires users to sign in again; enable the durable option below to retain sign-ins.</p>
+<p>The tests run without contacting Supabase. After they pass, open <code>http://127.0.0.1:8080/register</code> on the running server. Register with an email you control and a password of at least 15 characters and at most 72 UTF-8 bytes. Open the confirmation link in the same browser profile. You should arrive at <code>/todos</code>.</p>
+<p>Create and edit a todo. Copy its detail URL. Register another account in a separate browser profile. Its list should be empty, and opening the copied URL should return 404.</p>
+<p>Sign out and check that private pages return you to login. Stop the server with <code>q().</code> and repeat the server command above. Sign in again and check that your todos are still there. By default, restarting the app signs everyone out.</p>
 <h2 id="accounts">Recover a forgotten password</h2>
 <p>From the login page, choose password recovery. Submit your email, open the newest recovery link in the same browser, and choose a new password. Recovery permits only the password change. After it succeeds, sign in again; the app retires its other sign-ins for that account.</p>
 <p>Passwords need at least 15 characters and at most 72 UTF-8 bytes; accented characters and emoji can use several bytes each. Supabase may enforce additional rules. The registration and recovery acknowledgements do not reveal whether an email already has an account.</p>
@@ -349,13 +360,16 @@ SUPABASE_TOKEN_KEY_FILE=secrets/supabase-token.key
 <div class="code-block terminal"><div class="code-label">Terminal · tasknotes/ with the application stopped</div><pre tabindex="0"><code>bin/zev supabase setup --sessions
 bin/zev supabase setup --sessions --apply --offline
 </code></pre></div>
-<p>The first command prints the local plan. The second installs the browser-session tables and, for Supabase Auth, the encrypted token table. It creates the configured key file with private permissions if absent and never replaces an existing key. <code>--offline</code> confirms that you stopped the application. Setup does not sign anyone in or call Supabase. Start the server, sign in, then stop and restart it: the same browser can reopen <code>/todos</code>. Sign out and restart again: that cookie must remain signed out.</p>
+<p>The first command prints the local plan. The second installs the browser-session table. For Supabase Auth it also installs the encrypted token table and creates the private key file if missing. It preserves an existing key. In local mode it prepares the SQLite account schema and preserves existing accounts. <code>--offline</code> confirms that you stopped the application. Setup does not sign anyone in or call Supabase.</p>
+<p>Start the server, sign in, then stop and restart it. The same browser should reopen <code>/todos</code> without a new login. Sign out and restart again. That browser should stay signed out.</p>
 <details class="explainer"><summary>Storage, expiry and recovery</summary>
-<p>Preserve the data directory, encryption key and Erlang node identity across restarts. Default sign-ins expire after 30 minutes idle or eight hours total; downtime counts. An interrupted token refresh may require sign-in again: Ze’ev deliberately does not rely on the provider’s limited refresh-token reuse exceptions when it cannot prove the replacement was saved. Storage failures return an unavailable response rather than silently falling back to memory. A failed local logout commit reports an error so the user can retry.</p>
+<p>Preserve the data directory, encryption key and Erlang node identity across restarts. Default sign-ins expire after 30 minutes idle or eight hours total, including downtime. An interrupted token refresh may require a new sign-in. Storage failures return 503. If sign-out fails, try signing out again when storage recovers.</p>
 <p>The key encrypts provider access and refresh tokens at rest; browser sessions hold only opaque handles. Keep it separate from database backups. Wrong keys, corrupted records, a changed provider origin or a clock behind persisted time prevent the authority from starting. Pending confirmation and recovery flows remain temporary.</p>
 </details>
 <details class="explainer"><summary>Install durable storage in a packaged release</summary>
-<p>For a fresh packaged release, set the same variables through the host environment, use a new persistent directory for its named node, provision the existing private key file at the configured absolute path (or supply a fresh 32-byte random key through the host secret mechanism), and open <code>bin/tasknotes console_clean</code> before starting HTTP. Execute:</p>
+<p>For a fresh <a href="#release">packaged release</a>, set <code>SESSION_STORE=mnesia</code> in the host environment. Set <code>SESSION_DATA_DIR</code> to a new absolute persistent directory outside the release. The release uses a named Erlang node. Leave the development node’s storage in place.</p>
+<p>For Supabase Auth, provide exactly one key source. Set <code>SUPABASE_TOKEN_KEY</code> to the standard Base64 encoding of 32 random bytes, or set <code>SUPABASE_TOKEN_KEY_FILE</code> to the absolute path of a private file containing that encoded value. The release console requires an existing key. Local accounts need neither setting.</p>
+<p>From the release directory, run <code>bin/tasknotes console_clean</code> before starting HTTP. At its Erlang prompt, load the packaged code and install the tables.</p>
 <div class="code-block"><div class="code-label">Clean release console · install fresh durable storage</div><pre tabindex="0"><code>ok = code:add_paths(filelib:wildcard(&quot;lib/*/ebin&quot;)),
 {ok, _} = application:ensure_all_started(crypto),
 ok = tasknotes_config:install_sessions().
@@ -363,18 +377,23 @@ ok = tasknotes_config:install_sessions().
 <p>Exit with <code>q().</code>, then start the release normally. Do not rerun account creation or change node identity on later restarts. For an existing deployment, plan its storage migration separately.</p>
 </details>
 <details class="explainer"><summary>Invalidate sessions after a backup restore or key change</summary>
-<p>Restoring a backup can revive previously revoked sessions. Invalidate all sessions when restoring or rotating keys: stop the app, use new trusted table atoms for <code>session_table</code> and <code>authority</code> in the configuration, provide a new key, explicitly install the new tables, then restart and require everyone to sign in. Preserve local account tables when doing this. The session store supports one node; it does not coordinate replicas or transparently rotate encryption keys.</p>
+<p>Restoring a backup can revive previously revoked sessions. To invalidate durable sessions, stop the app and point <code>SESSION_DATA_DIR</code> at a fresh persistent directory. For Supabase Auth, provide a fresh key separately from the restored backup. For local accounts, keep <code>LOCAL_ACCOUNT_DIR</code> unchanged. Repeat the offline installation for your environment and restart. Everyone must sign in again. The session store supports one node.</p>
 </details>
 <h2 id="local">Use your own accounts instead</h2>
-<p>For a new app that keeps application-owned sign-in, add <code>--local-auth</code> to the creation command. Its generated configuration asks for a server-only Supabase secret key and a local credential directory. Follow <code>docs/supabase.md</code> inside that app to create accounts with hidden password prompts.</p>
+<p>To keep sign-in in your app, add <code>--local-auth</code> to both <a href="#quick-start">creation commands</a>. Building SQLite for local accounts requires a C compiler. Keep <code>AUTH_MODE=local</code> and set <code>SUPABASE_URL</code>, <code>SUPABASE_SECRET_KEY</code> and <code>LOCAL_ACCOUNT_DIR</code> in <code>.env</code>. Follow <code>docs/supabase.md</code> inside that app to prepare the remote table and create local accounts with hidden password prompts. Sign in at <code>/login</code>. Skip Supabase Auth and email setup.</p>
 <p>This mode uses Supabase for records and keeps account verification in your application. The secret key bypasses database ownership policies; the generated repository checks ownership on every operation. Registration and recovery pages belong to Supabase Auth mode. Local account changes do not automatically revoke existing sessions; use deliberate session invalidation when needed.</p>
 <h2 id="release">Package and deploy</h2>
 <p>From <code>tasknotes/</code>, run <code>bin/zev release</code>. Copy the entire <code>_build/prod/rel/tasknotes/</code> directory to your host. The release needs no source checkout or rebar3. Follow <a href="/zev-docs/docs/https-deployment/">HTTPS deployment</a> and supply your configuration through the host environment; the development <code>.env</code> is not packaged.</p>
-<p>Set <code>APP_ORIGIN</code> to the public HTTPS origin and <code>DEVELOPMENT_HTTP=false</code>. In Supabase, update Site URL and allow that origin’s exact <code>/auth/callback</code> URL. For persistent sign-ins, install fresh release storage as described above and preserve it outside the release directory.</p>
+<p>Set <code>APP_ORIGIN</code> to the public HTTPS origin and <code>DEVELOPMENT_HTTP=false</code>. Supply <code>SUPABASE_URL</code> and the settings for your account mode.</p>
+<ul>
+<li>For Supabase Auth, set <code>AUTH_MODE=supabase</code> and <code>SUPABASE_PUBLISHABLE_KEY</code>. Update Site URL in Supabase and allow that origin’s exact <code>/auth/callback</code> URL.</li>
+<li>For local accounts, set <code>AUTH_MODE=local</code>, <code>SUPABASE_SECRET_KEY</code> and an absolute persistent <code>LOCAL_ACCOUNT_DIR</code>. Follow the <a href="/zev-docs/docs/supabase-existing/#release">release account setup</a> before first startup.</li>
+</ul>
+<p>For durable sign-ins, <a href="#durable">install the tables</a> before first startup. On upgrades, keep your existing storage paths, key and node name.</p>
 <p>Run <code>bin/tasknotes foreground</code> from the release directory; stop it with <code>bin/tasknotes stop</code> from another terminal. The generated <code>docs/supabase.md</code> includes complete instructions for both account modes, including local account creation under the release’s node identity.</p>
 <h2 id="private">Make it your own</h2>
 <p>Edit the generated account templates for your wording and appearance, and the todo pages and repository for your business rules. The framework handles authentication and refresh. For the integration points and complete code examples, read <a href="/zev-docs/docs/supabase-existing/">the integration reference</a>.</p>
-<p>The starter creates fresh apps. OAuth, MFA, account deletion and multi-node session storage remain outside this example.</p>
+<p>The starter lists up to 100 todos without search or pagination. OAuth, MFA, account deletion and multi-node session storage remain outside this example.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
         <a href="/zev-docs/docs/static-export/"><span>← Previous</span>Static sites &amp; GitHub Pages</a>

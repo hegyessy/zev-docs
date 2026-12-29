@@ -37,6 +37,8 @@
       data-search="installation Installation Install the zev command, Erlang, and rebar3 with Homebrew, then check that it works. Install with Homebrew">Installation</a>
     <a href="/zev-docs/docs/getting-started/"
       data-search="getting-started Your first app Create an app, serve a page that greets someone by name, and see how the same tools build a static site or a JSON API. 1. Create your app 2. Enter its folder 3. Start the app 4. Add a page 5. Make the page yours 6. Test and open your page 7. Stop the server 8. Find your way around the project Another app: a static site Another app: a JSON API">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/"
+      data-search="small-sites A small site Build a résumé and invitation with one Erlang module, a shared layout and a custom 404. Start small Add your pages Connect the addresses Add a page with one line">A small site</a>
     <a href="/zev-docs/docs/development/"
       data-search="development Development Run your app while you work, see changes as you save, test it, and recover from errors. The zev command Work with an assistant Save a file and see your changes What happens when you edit a file? If your change does not appear Testing &amp; troubleshooting Show useful error pages">Development</a>
     <a href="/zev-docs/docs/local-examples/"
@@ -98,7 +100,7 @@
     <a href="/zev-docs/docs/fieldnotes-forms/"
       data-search="fieldnotes-forms 4. An ordinary form Save a display name, explain invalid input, and retain what the visitor typed. Add the page and its routes Validate and redisplay input Check an invalid form">4. An ordinary form</a>
     <a href="/zev-docs/docs/fieldnotes-records/"
-      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records">5. Saved members and books</a>
+      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records Explore saved records in the Erlang shell">5. Saved members and books</a>
     <a href="/zev-docs/docs/fieldnotes-sessions/"
       data-search="fieldnotes-sessions 6. Remember a visitor Use the same browser session from a form and a JSON API, with protected writes and logout. Add a small JSON API Use it from the browser Know what is remembered Check browser separation">6. Remember a visitor</a>
     <a href="/zev-docs/docs/fieldnotes-assets/"
@@ -119,7 +121,7 @@
     <a href="/zev-docs/docs/https-deployment/"
       data-search="https-deployment HTTPS Put the forms app behind a public HTTPS entrance, keep its listener private, and verify the browser behavior. 1. Keep the app&#39;s listener private 2. Configure the public entrance 3. Try a real browser visit 4. Keep browser API origins explicit What has been checked">HTTPS</a>
     <a href="/zev-docs/docs/database-operations/"
-      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely">Database operations</a>
+      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely Move data across models once">Database operations</a>
     <a href="/zev-docs/docs/static-export/"
       data-search="static-export Static sites &amp; GitHub Pages Export public application pages and content collections for static hosting. Export an application Include a content collection Use the independent library Publish and check the files Current boundaries">Static sites &amp; GitHub Pages</a>
   </details>
@@ -189,6 +191,10 @@
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/"
       data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/"
+      data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/"
+      data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -201,6 +207,7 @@
     <a href="/zev-docs/">Overview</a>
     <a href="/zev-docs/docs/installation/">Installation</a>
     <a href="/zev-docs/docs/getting-started/">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/">A small site</a>
     <a href="/zev-docs/docs/development/">Development</a>
     <a href="/zev-docs/docs/local-examples/">Try the guides locally</a>
   </details>
@@ -286,6 +293,8 @@
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -304,33 +313,35 @@
       </header>
       <div class="article-body"><p>Signing in means your app checks who someone is, then remembers that in their session. Ze'ev provides the session, the browser protection and the record storage. Your app owns the accounts and the rules about who may see what.</p>
 <h2 id="add">Add it</h2>
-<p>Start from an app with <a href="/zev-docs/docs/sessions/">sessions</a>. Then write one middleware that lets a request through only when the session names an account, and otherwise sends the visitor to the login page:</p>
+<p>These excerpts come from <a href="/zev-docs/docs/private-todos/">Private todos</a>, an app with <a href="/zev-docs/docs/sessions/">sessions</a> and a database of local accounts. On private routes, run <code>zev:browser()</code> first, then <code>tasknotes_auth:require/2</code>. It redirects visitors to login if the session has no account.</p>
 <div class="code-block"><div class="code-label">src/tasknotes_auth.erl</div><pre tabindex="0"><code>-module(tasknotes_auth).&#10;-export([require/2, verify/2]).&#10;&#10;require(Ctx, Next) -&gt;&#10;    case zev_session:get(user_id, Ctx, undefined) of&#10;        undefined -&gt; zev_http:redirect(~&quot;/login&quot;);&#10;        UserId -&gt; Next(zev_http:assign(user_id, UserId, Ctx))&#10;    end.&#10;&#10;verify(Username, Password) -&gt;&#10;    %% Return the connection before doing the expensive password check.&#10;    Account = zev_pool:run(tasknotes_db, fun(Store) -&gt;&#10;        tasknotes_accounts:find(Store, Username)&#10;    end),&#10;    tasknotes_accounts:verify(Account, Password).&#10;</code></pre></div>
-<p><code>verify/2</code> belongs to your own accounts module. The tutorial linked below stores passwords hashed with PBKDF2 from the <code>crypto</code> application that ships with Erlang.</p>
+<p><code>tasknotes_auth:verify/2</code> borrows a connection to look up the account. It returns the connection before <code>tasknotes_accounts:verify/2</code> checks the password. The <a href="/zev-docs/docs/private-todos/#setup">account modules</a> use PBKDF2 from Erlang's <code>crypto</code> application to hash passwords.</p>
 <h2 id="use">Use it</h2>
-<p>A login page shows its form on GET and checks the submission on POST. Only a verified account reaches <code>zev_session:renew/2</code>, which replaces the session's data and gives the browser a new identifier and token:</p>
+<p>Protect both login routes with <code>zev:browser()</code>. GET shows the form and POST checks the submission. Only a verified account reaches <code>zev_session:renew/2</code>, which replaces the session's data and gives the browser a new identifier and token.</p>
 <div class="code-block"><div class="code-label">src/tasknotes_login_page.erl · post/1</div><pre tabindex="0"><code>post(#{state := #{form := Fields}}) -&gt;&#10;    Username = maps:get(&lt;&lt;&quot;username&quot;&gt;&gt;, Fields, &lt;&lt;&gt;&gt;),&#10;    Password = maps:get(&lt;&lt;&quot;password&quot;&gt;&gt;, Fields, &lt;&lt;&gt;&gt;),&#10;    case tasknotes_auth:verify(Username, Password) of&#10;        {ok, VerifiedUserId} -&gt;&#10;            zev_session:renew(#{user_id =&gt; VerifiedUserId},&#10;                zev_http:redirect(&lt;&lt;&quot;/todos&quot;&gt;&gt;));&#10;        error -&gt; {render, #{message =&gt; ~&quot;Incorrect login.&quot;}, #{status =&gt; 422}};&#10;        {error, unavailable} -&gt;&#10;            {render, #{message =&gt; ~&quot;Sign-in is temporarily unavailable. Try again later.&quot;},&#10;                #{status =&gt; 503}}&#10;    end.&#10;</code></pre></div>
-<p>A wrong username and a wrong password produce the same message. Logging out clears the session and redirects:</p>
+<p>A wrong username and a wrong password produce the same message. A protected POST to <code>/logout</code> clears the session and redirects.</p>
 <div class="code-block"><div class="code-label">src/tasknotes_logout.erl</div><pre tabindex="0"><code>-module(tasknotes_logout).&#10;-export([handle/1]).&#10;&#10;handle(_) -&gt;&#10;    zev_session:clear(zev_http:redirect(&lt;&lt;&quot;/login&quot;&gt;&gt;)).&#10;</code></pre></div>
-<p>Put the sign-in check in front of every private route with a <a href="/zev-docs/docs/middleware/#use">group</a>, and leave the home and login routes outside it. Inside a private page, the account is <code>user_id</code> in <code>state</code>. A record someone else owns should return 404, including for its update and delete addresses, and new records get their owner from the session rather than from the form.</p>
+<p>Put the sign-in check in front of every private route with a <a href="/zev-docs/docs/middleware/#use">group</a>, and leave the home and login routes outside it. Inside a private page, the account is <code>user_id</code> in <code>state</code>. Set the owner of a new record from the session. Return 404 for someone else's record, including on update and delete requests.</p>
 <h3 id="passkeys">Sign in with a passkey</h3>
-<p>A passkey replaces the password: the visitor's device holds a private key, proves it with a fingerprint, face or PIN, and your app stores only the public half. The experimental <code>zev_passkey</code> library adds this to an app with sessions. It keeps a one-time challenge in the session, serves the <code>&lt;pass-key&gt;</code> browser element, and checks the answer a form posts. Your app still owns accounts and stores each passkey.</p>
-<p><strong>Experimental:</strong> the checks in <code>zev_webauthn</code> are hand-written and awaiting review by someone with WebAuthn experience. Read that module before relying on it for anything valuable.</p>
-<p>Add <code>zev_passkey</code> to <code>rebar.config</code> beside your other Ze'ev packages and list it under <code>applications</code>. Browsers allow passkeys only over HTTPS or on <code>http://localhost</code>, never on an IP address, so start local work with <code>APP_ORIGIN=http://localhost:4000 zev server --port 4000</code> and open that address. Serve the element with your other static files, then load it in the layout:</p>
+<p>A passkey lets a visitor sign in with their device. The device verifies the person, for example with a fingerprint or PIN, and signs a challenge. Your app checks the signature with the saved public key. The experimental <code>zev_passkey</code> library adds this to an app with sessions. It keeps a one-time challenge in the session, serves the <code>&lt;pass-key&gt;</code> browser element, and checks the answer a form posts. Your app still owns accounts and stores each passkey.</p>
+<p><strong>Experimental.</strong> The hand-written checks in <code>zev_webauthn</code> are awaiting review by someone with WebAuthn experience. Read that module before relying on it for anything valuable.</p>
+<p><a href="/zev-docs/docs/libraries/#install">Install <code>zev_passkey</code></a> and use a hostname for the session origin. <code>zev_passkey:available(Ctx)</code> requires HTTPS or <code>http://localhost</code> and rejects IP addresses. With <code>origin =&gt; development</code>, run <code>APP_ORIGIN=http://localhost:4000 bin/zev server --port 4000</code> from your app folder. If you set a fixed origin, change it to <code>http://localhost:4000</code> too. Open that exact address.</p>
+<p>Serve the element with your other static files and load it in the layout.</p>
 <div class="code-block"><div class="code-label">Inside config/0</div><pre tabindex="0"><code>static =&gt; #{include =&gt; [fun zev_passkey:assets/0]}</code></pre></div>
 <div class="code-block"><div class="code-label">priv/views/layouts/site.mustache</div><pre tabindex="0"><code>&lt;script type="module" src="/static/pass-key.js"&gt;&lt;/script&gt;</code></pre></div>
-<p>A page starts a ceremony, wraps an ordinary form in the element, and keeps the ceremony with its response. The form needs a hidden <code>credential</code> field, which the element fills in before letting the form post:</p>
-<div class="code-block"><div class="code-label">A sign-up page</div><pre tabindex="0"><code>show(#{state := #{csrf := Csrf}} = Ctx) -&gt;
-    Ceremony = zev_passkey:start(new_account_id()),
-    Form = zev_passkey:create(Ceremony, Ctx, #{site =&gt; ~"Tasknotes", name =&gt; ~"New account"},
-        zev_html:element(form, #{method =&gt; ~"post", action =&gt; ~"/passkeys"}, [
-            zev_html:void(input, #{type =&gt; ~"hidden", name =&gt; ~"csrf", value =&gt; Csrf}),
-            zev_html:void(input, #{type =&gt; ~"hidden", name =&gt; ~"credential"}),
-            zev_html:void(input, #{name =&gt; ~"name", required =&gt; true}),
-            zev_html:element(output, #{'data-pass-key-status' =&gt; ~""}, ~"Passkeys need JavaScript."),
-            zev_html:element(button, #{}, ~"Create a passkey")])),
-    zev_passkey:keep(Ceremony, page(Ctx, Form)).</code></pre></div>
-<p>The route that receives the form checks the answer. A good one returns the passkey to store, with the account ID you gave <code>start/1</code>:</p>
+<p>A <strong>ceremony</strong> pairs one challenge with its answer. Wrap the sign-up form in the element and keep the ceremony with the response. The element fills in the hidden <code>credential</code> field before submitting. In this example <code>new_account_id/0</code> is your own function. Return a fresh binary of 1–64 bytes without personal information.</p>
+<div class="code-block"><div class="code-label">A sign-up page</div><pre tabindex="0"><code>-include_lib("zev_html/include/zev_html.hrl").
+<p>show(#{state := #{csrf := Csrf}} = Ctx) -&gt;
+Ceremony = zev_passkey:start(new_account_id()),
+Form = zev_passkey:create(Ceremony, Ctx, #{site =&gt; ~&quot;Tasknotes&quot;, name =&gt; ~&quot;New account&quot;},
+?Form(#{method =&gt; ~&quot;post&quot;, action =&gt; ~&quot;/passkeys&quot;}, [
+?Input(#{type =&gt; ~&quot;hidden&quot;, name =&gt; ~&quot;csrf&quot;, value =&gt; Csrf}),
+?Input(#{type =&gt; ~&quot;hidden&quot;, name =&gt; ~&quot;credential&quot;}),
+?Label([~&quot;Account name&quot;, ?Input(#{name =&gt; ~&quot;name&quot;, required =&gt; true})]),
+?P(#{'data-pass-key-status' =&gt; ~&quot;&quot;, role =&gt; ~&quot;status&quot;}, ~&quot;Passkeys need JavaScript.&quot;),
+?Button(~&quot;Create a passkey&quot;)])),
+zev_passkey:keep(Ceremony, zev:html(Ctx, Form)).</code></pre></div></p>
+<p>Put GET and POST behind <code>zev:browser()</code>. The POST handler checks the answer. On success, store the passkey with the account ID you gave <code>start/1</code>. The <code>accounts</code> functions here belong to your app.</p>
 <div class="code-block"><div class="code-label">Receiving a new passkey</div><pre tabindex="0"><code>create(#{state := #{form := #{~"credential" := Credential}}} = Ctx) -&gt;
     case zev_passkey:register(Credential, Ctx) of
         {ok, #{id := Id, public_key := Key, sign_count := Count}, UserId} -&gt;
@@ -339,7 +350,7 @@
         {error, _Reason} -&gt;
             zev_http:redirect(~"/welcome")
     end.</code></pre></div>
-<p>Signing in is the same shape with <code>zev_passkey:get/3</code> around the form. The posted answer names its passkey, so look that up first, check it, and store the new counter:</p>
+<p>To sign in, wrap the form in <code>zev_passkey:get/3</code>. Look up the passkey named in the posted answer, check it and store the new counter.</p>
 <div class="code-block"><div class="code-label">Signing in</div><pre tabindex="0"><code>sign_in(#{state := #{form := #{~"credential" := Credential}}} = Ctx) -&gt;
     maybe
         {ok, Id} ?= zev_passkey:credential_id(Credential),
@@ -350,13 +361,14 @@
     else
         _ -&gt; zev_http:redirect(~"/welcome")
     end.</code></pre></div>
-<p>A ceremony lasts ten minutes and should be answered once: renewing the session removes it, and showing a form again starts a new one. Refuse a new passkey whose <code>id</code> is already stored. In tests, <code>zev_webauthn_test</code> is a simulated device that creates and uses passkeys without a browser, and can lie on request so you can test each refusal.</p>
-<p>Passkeys need JavaScript, and there is no recovery built in: someone who loses every passkey loses the account unless your app offers another way back. Changing the site's host name orphans every passkey made under the old one. User verification is always required, and the make of device is not checked.</p>
+<p>A ceremony lasts ten minutes. Use each challenge once. Renewing the session removes it, and showing the form again starts a new one. Refuse a new passkey whose <code>id</code> is already stored. In tests, <code>zev_webauthn_test</code> simulates a device and can supply both valid and invalid answers.</p>
+<p>Passkeys need JavaScript. Offer a recovery process if someone who loses every passkey should be able to regain access. Changing the site's host name orphans every passkey made under the old one. User verification is always required, and the make of device is not checked.</p>
 <h2 id="limits">Limits</h2>
-<p>Ze'ev includes no identity provider, registration, account recovery or rate limiting; the tutorial creates accounts from an operator shell, and repeated login attempts are for your public entrance to limit. Memory sessions sign everyone out on restart; <a href="/zev-docs/docs/durable-sessions/">Durable sessions</a> keep them. A login rotates the cookie and token and a logout retires them, so pages and scripts fetch a fresh token afterwards. A session is not rechecked against the account on every request; disabling an account must also end its sessions. Revision checks on records prevent lost edits but grant no permission. Serve sign-in over <a href="/zev-docs/docs/https-deployment/">HTTPS</a> before anyone but you uses it.</p>
+<p>The local tutorial creates accounts from an operator shell. Your app owns registration and recovery. Before public use, serve sign-in over <a href="/zev-docs/docs/https-deployment/">HTTPS</a> and limit repeated login attempts.</p>
+<p>Memory sessions sign everyone out on restart. <a href="/zev-docs/docs/durable-sessions/">Durable sessions</a> preserve unexpired sign-ins. Fetch a fresh form token after login or logout. The sign-in check above reads the session without checking the account again. If you disable an account, also end its sessions.</p>
 <h2 id="next">Go further</h2>
 <ul>
-<li><a href="/zev-docs/docs/private-todos/">Private todos with sign-in</a> builds the whole app: accounts, passwords, ownership, tests and a packaged release.</li>
+<li><a href="/zev-docs/docs/private-todos/">Private todos with sign-in</a> walks through accounts, passwords, ownership checks, tests and a packaged release.</li>
 <li><a href="/zev-docs/docs/supabase/">Private todos with Supabase</a> uses hosted accounts instead.</li>
 <li><a href="/zev-docs/docs/postgresql-app/">Private todos in PostgreSQL</a> keeps the same sign-in with a SQL database.</li>
 <li><a href="/zev-docs/docs/sessions/">Sessions</a> explains cookies, expiry and what the browser can see.</li>

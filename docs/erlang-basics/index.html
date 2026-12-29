@@ -37,6 +37,8 @@
       data-search="installation Installation Install the zev command, Erlang, and rebar3 with Homebrew, then check that it works. Install with Homebrew">Installation</a>
     <a href="/zev-docs/docs/getting-started/"
       data-search="getting-started Your first app Create an app, serve a page that greets someone by name, and see how the same tools build a static site or a JSON API. 1. Create your app 2. Enter its folder 3. Start the app 4. Add a page 5. Make the page yours 6. Test and open your page 7. Stop the server 8. Find your way around the project Another app: a static site Another app: a JSON API">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/"
+      data-search="small-sites A small site Build a résumé and invitation with one Erlang module, a shared layout and a custom 404. Start small Add your pages Connect the addresses Add a page with one line">A small site</a>
     <a href="/zev-docs/docs/development/"
       data-search="development Development Run your app while you work, see changes as you save, test it, and recover from errors. The zev command Work with an assistant Save a file and see your changes What happens when you edit a file? If your change does not appear Testing &amp; troubleshooting Show useful error pages">Development</a>
     <a href="/zev-docs/docs/local-examples/"
@@ -98,7 +100,7 @@
     <a href="/zev-docs/docs/fieldnotes-forms/"
       data-search="fieldnotes-forms 4. An ordinary form Save a display name, explain invalid input, and retain what the visitor typed. Add the page and its routes Validate and redisplay input Check an invalid form">4. An ordinary form</a>
     <a href="/zev-docs/docs/fieldnotes-records/"
-      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records">5. Saved members and books</a>
+      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records Explore saved records in the Erlang shell">5. Saved members and books</a>
     <a href="/zev-docs/docs/fieldnotes-sessions/"
       data-search="fieldnotes-sessions 6. Remember a visitor Use the same browser session from a form and a JSON API, with protected writes and logout. Add a small JSON API Use it from the browser Know what is remembered Check browser separation">6. Remember a visitor</a>
     <a href="/zev-docs/docs/fieldnotes-assets/"
@@ -119,7 +121,7 @@
     <a href="/zev-docs/docs/https-deployment/"
       data-search="https-deployment HTTPS Put the forms app behind a public HTTPS entrance, keep its listener private, and verify the browser behavior. 1. Keep the app&#39;s listener private 2. Configure the public entrance 3. Try a real browser visit 4. Keep browser API origins explicit What has been checked">HTTPS</a>
     <a href="/zev-docs/docs/database-operations/"
-      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely">Database operations</a>
+      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely Move data across models once">Database operations</a>
     <a href="/zev-docs/docs/static-export/"
       data-search="static-export Static sites &amp; GitHub Pages Export public application pages and content collections for static hosting. Export an application Include a content collection Use the independent library Publish and check the files Current boundaries">Static sites &amp; GitHub Pages</a>
   </details>
@@ -189,6 +191,10 @@
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/"
       data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/"
+      data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/"
+      data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -201,6 +207,7 @@
     <a href="/zev-docs/">Overview</a>
     <a href="/zev-docs/docs/installation/">Installation</a>
     <a href="/zev-docs/docs/getting-started/">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/">A small site</a>
     <a href="/zev-docs/docs/development/">Development</a>
     <a href="/zev-docs/docs/local-examples/">Try the guides locally</a>
   </details>
@@ -286,6 +293,8 @@
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -302,41 +311,48 @@
         <h1>Just enough Erlang</h1>
         
       </header>
-      <div class="article-body"><p>Read a Ze'ev page and try the Erlang expressions it uses. Start with the greeting from <a href="/zev-docs/docs/getting-started/">Your first page</a>; return here when a symbol is unfamiliar.</p>
+      <div class="article-body"><p>Read a Ze'ev page and try the Erlang expressions it uses. Start with the greeting from <a href="/zev-docs/docs/getting-started/">Your first app</a>. Return here when a symbol is unfamiliar.</p>
 <h2 id="functions">Read a page</h2>
-<p>Open <code>src/fieldnotes_hello_page.erl</code> in <code>fieldnotes/</code>. This page displays the name captured from <code>/hello/Ada</code>:</p>
+<p>Open <code>src/fieldnotes_hello_page.erl</code> in <code>fieldnotes/</code>. This page displays the name captured from <code>/hello/Ada</code>.</p>
 <div class="code-block"><div class="code-label">src/fieldnotes_hello_page.erl</div><pre tabindex="0"><code>-module(fieldnotes_hello_page).&#10;-behaviour(zev_page).&#10;-export([get/1, render/1]).&#10;&#10;get(#{params := #{&lt;&lt;&quot;name&quot;&gt;&gt; := Name}}) -&gt;&#10;    {render, #{title =&gt; &lt;&lt;&quot;Hello&quot;&gt;&gt;, name =&gt; Name}}.&#10;&#10;render(Ctx) -&gt;&#10;    zev_view:template(Ctx, &lt;&lt;&quot;hello&quot;&gt;&gt;).&#10;</code></pre></div>
 <ol>
 <li><code>-module(...).</code> names the file's group of functions, its <strong>module</strong>. The name matches the filename.</li>
 <li><code>-behaviour(zev_page).</code> declares the functions Ze'ev expects, called <strong>callbacks</strong>.</li>
 <li><code>-export([get/1, render/1]).</code> makes those functions callable from other modules. <code>/1</code> means one input.</li>
-<li><code>get</code> reads the captured name from <code>params</code>, calling it <code>Name</code>. <code>{render, Data}</code> asks to render with the supplied values.</li>
+<li><code>get</code> matches the outer map key <code>params</code> and the inner binary key <code>&lt;&lt;"name"&gt;&gt;</code>. The variable <code>Name</code> gets the value <code>&lt;&lt;"Ada"&gt;&gt;</code>. <code>{render, Data}</code> asks to render with the supplied values.</li>
 <li><code>render</code> calls <code>zev_view:template</code>, selecting <code>priv/views/hello.mustache</code>.</li>
 </ol>
-<details class="explainer"><summary>Functions and punctuation</summary><p>A function takes inputs and returns a result. <code>-&gt;</code> begins its work; commas separate steps, and the last step supplies the result. Semicolons separate alternatives. A full stop ends a function definition or shell expression. The input count is called arity: <code>text/1</code> and <code>text/2</code> are different functions. Unexported functions are private.</p></details>
+<details class="explainer"><summary>Functions and punctuation</summary><p>A function takes inputs and returns a result. <code>-&gt;</code> begins its work. Commas separate steps, and the last step supplies the result. Semicolons separate alternatives. A full stop ends a function definition or shell expression. The input count is called arity. For example, <code>text/1</code> and <code>text/2</code> are different functions. Unexported functions are private.</p></details>
 <h2 id="vocabulary">Read the symbols</h2>
 <p>Use this table to identify values in examples. Ze'ev uses binary text for HTTP values and atoms for fixed code labels.</p>
 <div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>Name</code>, <code>Ctx</code></td><td>Variables start uppercase or with underscore. Ctx names the request context.</td></tr>
-<tr><td><code>ok</code>, <code>render</code></td><td>An <strong>atom</strong>: a fixed label.</td></tr>
-<tr><td><code>&lt;&lt;"Ada"&gt;&gt;</code></td><td>A <strong>binary</strong>: text or bytes.</td></tr>
-<tr><td><code>~"Ada"</code></td><td>A <a href="/zev-docs/docs/glossary/#sigil">sigil</a>: shorthand for UTF-8 binary text.</td></tr>
-<tr><td><code>{render, Data}</code></td><td>A <strong>tuple</strong>: a fixed group of values.</td></tr>
+<tr><td><code>ok</code>, <code>render</code></td><td>An <strong>atom</strong> is a fixed label.</td></tr>
+<tr><td><code>&lt;&lt;"Ada"&gt;&gt;</code></td><td>A <strong>binary</strong> holds bytes, including text.</td></tr>
+<tr><td><code>~"Ada"</code></td><td>This <a href="/zev-docs/docs/glossary/#sigil">sigil</a> is shorthand for UTF-8 binary text.</td></tr>
+<tr><td><code>{render, Data}</code></td><td>A <strong>tuple</strong> groups a fixed number of values.</td></tr>
 <tr><td><code>[First, Second]</code></td><td>A list.</td></tr>
-<tr><td><code>#{name =&gt; Name}</code></td><td>A <strong>map</strong>: named values, here storing Name under name.</td></tr>
+<tr><td><code>#{name =&gt; Name}</code></td><td>A <strong>map</strong> stores values by key. Here the key is <code>name</code> and its value is <code>Name</code>.</td></tr>
 <tr><td><code>#{name := Name}</code></td><td>A map pattern reading name into Name.</td></tr>
 <tr><td><code>%</code></td><td>A comment through the line's end.</td></tr>
 </tbody></table></div>
 <details class="explainer"><summary>Readable text literals</summary>
-<p>On Erlang/OTP 27+, <code>~"Café"</code> creates the same UTF-8 binary as <code>&lt;&lt;"Café"/utf8&gt;&gt;</code>. Ze'ev's checkout and generated apps require OTP 28+. <code>~B</code> keeps binary content verbatim, so <code>~B'&lt;p class="greeting"&gt;'</code> needs no escaped quotes; <code>~S</code> keeps verbatim text as a character list, useful for regular expressions. Choose a closing delimiter absent from the content.</p>
-<p>Triple-quoted <code>~"""</code> text is also verbatim and can span lines; closing-delimiter indentation is stripped, and the final content newline is omitted. Keep bit syntax for raw bytes and binary prefix patterns, and escape dynamic HTML values with <code>zev_view:escape/1</code>.</p>
+<p>On Erlang/OTP 28+, <code>~"Café"</code> creates the same UTF-8 binary as <code>&lt;&lt;"Café"/utf8&gt;&gt;</code>. <code>~B</code> keeps binary content verbatim, so <code>~B'&lt;p class="greeting"&gt;'</code> needs no escaped quotes. <code>~S</code> keeps verbatim text as a character list, useful for regular expressions. Choose a closing delimiter absent from the content.</p>
+<p>Triple-quoted <code>~"""</code> text is also verbatim and can span lines. Closing-delimiter indentation is stripped, and the final content newline is omitted. Keep bit syntax for raw bytes and binary prefix patterns, and escape dynamic HTML values with <code>zev_view:escape/1</code>.</p>
 </details>
-<details class="explainer"><summary>Text keys and function values</summary><p><code>name</code> and <code>&lt;&lt;"name"&gt;&gt;</code> are different keys. Follow the example's form. Plain <code>"Ada"</code> is a character list; keep HTTP text as binaries and never create atoms from arbitrary input.</p><p><code>fun fieldnotes_api:health/1</code> names a function without calling it. <code>fun(Ctx) -&gt; ... end</code> writes one inline. <code>_Ctx</code> marks an unused input; <code>_</code> ignores a value.</p></details>
+<details class="explainer"><summary>Text keys and function values</summary><p><code>name</code> and <code>&lt;&lt;"name"&gt;&gt;</code> are different keys. Follow the example's form. Plain <code>"Ada"</code> is a character list. Keep HTTP text as binaries and never create atoms from arbitrary input.</p><p><code>fun fieldnotes_hello_page:get/1</code> names a function without calling it. <code>fun(Ctx) -&gt; ... end</code> writes one inline. <code>_Ctx</code> marks an unused input. <code>_</code> ignores a value.</p></details>
 <h2 id="matching">Read and update values</h2>
-<p>At your running app's Erlang prompt, enter these expressions with full stops. Omit the numbered shell prompt:</p>
+<p>From <code>fieldnotes/</code>, run <code>zev server</code> if the app is stopped. At the numbered Erlang prompt, enter each expression through its full stop. You can skip lines beginning with <code>%</code>.</p>
 <div class="code-block"><div class="code-label">Erlang shell</div><pre tabindex="0"><code>User = #{name =&gt; &lt;&lt;&quot;Ada&quot;&gt;&gt;, team =&gt; &lt;&lt;&quot;Research&quot;&gt;&gt;}.&#10;#{name := Name} = User.&#10;Name.&#10;%% The shell prints &lt;&lt;&quot;Ada&quot;&gt;&gt;.&#10;&#10;Updated = User#{team =&gt; &lt;&lt;&quot;Engineering&quot;&gt;&gt;}.&#10;%% Updated is a new map. User still has the original team.&#10;</code></pre></div>
-<p>The first line creates <code>User</code>. The next reads its name into <code>Name</code>; <code>Name.</code> shows <code>&lt;&lt;&quot;Ada&quot;&gt;&gt;</code>. Compare <code>User.</code> and <code>Updated.</code>: their teams differ. Erlang values do not change in place; updates create new values.</p>
-<details class="explainer"><summary>Matching and alternatives</summary><p><code>=</code> matches: an unbound variable receives a value; a bound variable must equal it. Use fresh shell variable names for different values. Map patterns mention only needed keys. In updates, <code>=&gt;</code> adds or replaces; <code>:=</code> requires an existing key. <code>case Value of ... end</code> chooses the first matching alternative, such as success or error.</p></details>
+<p>The first line creates <code>User</code>. The next reads its name into <code>Name</code>. Typing <code>Name.</code> shows <code>&lt;&lt;&quot;Ada&quot;&gt;&gt;</code>. Compare <code>User.</code> and <code>Updated.</code> at the prompt. The original team is still <code>&lt;&lt;&quot;Research&quot;&gt;&gt;</code>. The update created a new map with the team <code>&lt;&lt;&quot;Engineering&quot;&gt;&gt;</code>.</p>
+<details class="explainer"><summary>Matching and alternatives</summary><p>With <code>=</code>, an unbound variable receives a value. A bound variable must equal it. If <code>Name</code> already has another value, type <code>f(Name).</code> in the shell to forget that binding and retry. Map patterns mention only needed keys. In updates, <code>=&gt;</code> adds or replaces a key. <code>:=</code> requires an existing key. <code>case Value of ... end</code> chooses the first matching alternative, such as success or error.</p></details>
+<h3 id="maybe">Stop at the first failed match</h3>
+<p>Use <code>maybe</code> when each step needs the previous one to succeed. Read <code>Pattern ?= Expression</code> as “check the result against this pattern and continue if it matches.” On a mismatch, Erlang skips the remaining steps and sends the result to <code>else</code>. Without <code>else</code>, the whole expression returns that result.</p>
+<p>Try this in the same shell, keeping <code>User</code> from the previous example. <code>maps:find/2</code> returns <code>{ok, Value}</code> for a key it finds and <code>error</code> for a missing key.</p>
+<div class="code-block"><div class="code-label">Erlang shell</div><pre tabindex="0"><code>Assignment = fun(Profile) -&gt;&#10;    maybe&#10;        {ok, Person} ?= maps:find(name, Profile),&#10;        {ok, Group} ?= maps:find(team, Profile),&#10;        {Person, Group}&#10;    else&#10;        error -&gt; incomplete&#10;    end&#10;end.&#10;{Assignment(User), Assignment(#{name =&gt; ~&quot;Sam&quot;}), Assignment(#{})}.&#10;</code></pre></div>
+<p>Expect <code>{{&lt;&lt;&quot;Ada&quot;&gt;&gt;, &lt;&lt;&quot;Research&quot;&gt;&gt;}, incomplete, incomplete}</code>. Ada has both fields. Sam has no team. The empty map has no name, so Erlang skips the team lookup. Both failures use the same <code>else</code> clause.</p>
+<p>To stop the server, enter <code>q().</code> at the Erlang prompt.</p>
+<p>See <a href="/zev-docs/docs/private-todos/#authorize">how the private todo page checks ownership</a> before allowing an edit.</p>
 <p>Continue with <a href="/zev-docs/docs/routing/">routing</a> or <a href="/zev-docs/docs/how-it-works/#processes">processes and supervision</a>.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">

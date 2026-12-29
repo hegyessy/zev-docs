@@ -37,6 +37,8 @@
       data-search="installation Installation Install the zev command, Erlang, and rebar3 with Homebrew, then check that it works. Install with Homebrew">Installation</a>
     <a href="/zev-docs/docs/getting-started/"
       data-search="getting-started Your first app Create an app, serve a page that greets someone by name, and see how the same tools build a static site or a JSON API. 1. Create your app 2. Enter its folder 3. Start the app 4. Add a page 5. Make the page yours 6. Test and open your page 7. Stop the server 8. Find your way around the project Another app: a static site Another app: a JSON API">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/"
+      data-search="small-sites A small site Build a résumé and invitation with one Erlang module, a shared layout and a custom 404. Start small Add your pages Connect the addresses Add a page with one line">A small site</a>
     <a href="/zev-docs/docs/development/"
       data-search="development Development Run your app while you work, see changes as you save, test it, and recover from errors. The zev command Work with an assistant Save a file and see your changes What happens when you edit a file? If your change does not appear Testing &amp; troubleshooting Show useful error pages">Development</a>
     <a href="/zev-docs/docs/local-examples/"
@@ -98,7 +100,7 @@
     <a href="/zev-docs/docs/fieldnotes-forms/"
       data-search="fieldnotes-forms 4. An ordinary form Save a display name, explain invalid input, and retain what the visitor typed. Add the page and its routes Validate and redisplay input Check an invalid form">4. An ordinary form</a>
     <a href="/zev-docs/docs/fieldnotes-records/"
-      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records">5. Saved members and books</a>
+      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records Explore saved records in the Erlang shell">5. Saved members and books</a>
     <a href="/zev-docs/docs/fieldnotes-sessions/"
       data-search="fieldnotes-sessions 6. Remember a visitor Use the same browser session from a form and a JSON API, with protected writes and logout. Add a small JSON API Use it from the browser Know what is remembered Check browser separation">6. Remember a visitor</a>
     <a href="/zev-docs/docs/fieldnotes-assets/"
@@ -119,7 +121,7 @@
     <a href="/zev-docs/docs/https-deployment/"
       data-search="https-deployment HTTPS Put the forms app behind a public HTTPS entrance, keep its listener private, and verify the browser behavior. 1. Keep the app&#39;s listener private 2. Configure the public entrance 3. Try a real browser visit 4. Keep browser API origins explicit What has been checked">HTTPS</a>
     <a href="/zev-docs/docs/database-operations/"
-      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely">Database operations</a>
+      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely Move data across models once">Database operations</a>
     <a href="/zev-docs/docs/static-export/"
       data-search="static-export Static sites &amp; GitHub Pages Export public application pages and content collections for static hosting. Export an application Include a content collection Use the independent library Publish and check the files Current boundaries">Static sites &amp; GitHub Pages</a>
   </details>
@@ -189,6 +191,10 @@
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/"
       data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/"
+      data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/"
+      data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -201,6 +207,7 @@
     <a href="/zev-docs/">Overview</a>
     <a href="/zev-docs/docs/installation/">Installation</a>
     <a href="/zev-docs/docs/getting-started/">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/">A small site</a>
     <a href="/zev-docs/docs/development/">Development</a>
     <a href="/zev-docs/docs/local-examples/">Try the guides locally</a>
   </details>
@@ -286,6 +293,8 @@
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -302,15 +311,15 @@
         <h1>Private todos in PostgreSQL</h1>
         
       </header>
-      <div class="article-body"><p>Build <code>tasknotes</code>: Alice and Bob sign in, create and edit their own todos, and find them again after the app restarts. PostgreSQL keeps accounts and records; Ze’ev remembers signed-in browsers and protects forms. The public home page stays available at <code>/</code>.</p>
+      <div class="article-body"><p>Build <code>tasknotes</code> with PostgreSQL. Alice and Bob sign in, create and edit their own todos, and find them again after restarting the app. The public home page stays available at <code>/</code>.</p>
 <h2 id="before">Before you start</h2>
 <p>Use OTP 28+, rebar3, and <code>psql</code>, PostgreSQL’s command-line client. Complete <a href="/zev-docs/docs/getting-started/">Your first app</a>. Keep every Ze’ev dependency on the same version, including the generated app’s existing dependencies.</p>
 <p>You need a UTF-8 PostgreSQL server with verified TLS (tested with PostgreSQL 17.9), its hostname, port and trusted CA certificate, and a database operator who can create two fresh databases and roles. A CA certificate lets your app verify the server it connects to. The example uses a development database and a separate test database. Application tests use temporary tables that disappear when their connection closes.</p>
-<p>The server owns authentication: operator-created lowercase usernames and passwords, no public registration or password recovery. It uses the same account verification and ownership rules as <a href="/zev-docs/docs/private-todos/">the local sign-in tutorial</a>. Browser sessions stay in memory, so restarting signs everyone out while their records remain saved.</p>
+<p>Your Erlang app handles sign-in. An operator creates accounts with lowercase usernames and prompts for each password. This example has no public registration or password recovery. It uses the same account verification and ownership rules as <a href="/zev-docs/docs/private-todos/">the local sign-in tutorial</a>. Browser sessions stay in memory, so restarting signs everyone out while their records remain saved.</p>
 <figure class="journey" aria-labelledby="sql-request-caption"><figcaption id="sql-request-caption">A private-record request</figcaption><ol><li>Browser sends its session cookie and a protected form.</li><li>Ze’ev checks the session and form token; your application gets the verified account ID.</li><li>Your page checks record ownership and uses the server’s PostgreSQL connection.</li><li>PostgreSQL saves the record; your app renders the response.</li></ol></figure>
 <p>No database password or API key goes to the browser. The application’s runtime database role can read all application records: your server code enforces Alice/Bob isolation. These connections do not carry Supabase JWT identity or provide per-user database policies.</p>
 <h2 id="generate">1. Generate the application</h2>
-<p>From your projects folder, run these commands with the current CLI on <code>PATH</code>. The preview prints the planned files; the final command writes them. All later paths are relative to <code>tasknotes/</code>.</p>
+<p>From a projects folder without an existing <code>tasknotes/</code> directory, run these commands with the current CLI on <code>PATH</code>. The preview prints the planned files and the final command writes them. All later paths are relative to <code>tasknotes/</code>.</p>
 <div class="code-block"><div class="code-label">Terminal · your projects folder, then tasknotes/</div><pre tabindex="0"><code>zev new tasknotes
 cd tasknotes
 bin/zev g resource todo title:text completed:boolean --path /todos \
@@ -324,19 +333,19 @@ bin/zev g resource todo title:text completed:boolean --path /todos \
 <p>Replace the entire <code>deps</code> term in <code>rebar.config</code> with the following, keeping matching Ze’ev versions as described above. Retain the other generated configuration. The default bundle does not include PostgreSQL persistence.</p>
 <div class="code-block"><div class="code-label">rebar.config · complete deps term</div><pre tabindex="0"><code>{deps, [
     {zev, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
-        {tag, &quot;v0.8.0&quot;}, &quot;apps/zev&quot;}},
+        {tag, &quot;v0.10.0&quot;}, &quot;apps/zev&quot;}},
     {zev_cli, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
-        {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_cli&quot;}},
+        {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_cli&quot;}},
     {zev_dev, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
-        {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_dev&quot;}},
+        {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_dev&quot;}},
     {zev_store, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
-        {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_store&quot;}},
+        {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_store&quot;}},
     {zev_postgres, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
-        {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_postgres&quot;}},
+        {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_postgres&quot;}},
     {zev_session, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
-        {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_session&quot;}},
+        {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_session&quot;}},
     {zev_csrf, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,
-        {tag, &quot;v0.8.0&quot;}, &quot;apps/zev_csrf&quot;}}
+        {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_csrf&quot;}}
 ]}.
 </code></pre></div>
 
@@ -365,7 +374,12 @@ GRANT USAGE ON SCHEMA private_tasknotes TO tasknotes_app;
 
 <p>The runtime role can access this schema. After the migration you’ll grant access to specific tables.</p>
 <h2 id="connect">3. Connect your application</h2>
-<p>Set these environment variables in the terminal where you build, test, and run the app: <code>ZEV_PG_HOST</code>, <code>ZEV_PG_PORT</code>, <code>ZEV_PG_DATABASE=tasknotes</code>, <code>ZEV_PG_USERNAME=tasknotes_app</code>, <code>ZEV_PG_PASSWORD</code>, <code>ZEV_PG_CA</code> (the absolute CA file path), and <code>ZEV_PG_TEST_DATABASE=tasknotes_test</code>. Use your operator’s exact DNS hostname; the certificate must match it. Supply the password through your environment’s secret mechanism, not a literal command saved in shell history. Never commit it or package it in configuration.</p>
+<p>Use one terminal for building, testing and running the app. Set these variables in its environment. You’ll open a second terminal for migrations in step 5.</p>
+<ul>
+<li>Set <code>ZEV_PG_HOST</code> to the hostname on the server certificate, <code>ZEV_PG_PORT</code> to its port and <code>ZEV_PG_CA</code> to the absolute path of the trusted CA file.</li>
+<li>Set <code>ZEV_PG_DATABASE=tasknotes</code> and <code>ZEV_PG_TEST_DATABASE=tasknotes_test</code>. The tests reject a test database with the runtime database’s name.</li>
+<li>Set <code>ZEV_PG_USERNAME=tasknotes_app</code> and supply <code>ZEV_PG_PASSWORD</code> through your host’s secret mechanism. Keep it out of shell history, source control and packaged configuration.</li>
+</ul>
 <p>Create the password, account and model modules below. Usernames are permanent account IDs. Password verification stores a salted PBKDF2-HMAC-SHA-256 result, never the original password. Pass the store to account functions explicitly to reuse them in pages, jobs and tests.</p>
 <details class="explainer"><summary>Create account verification and the model</summary>
 <div class="code-block"><div class="code-label">src/tasknotes_password.erl · complete file</div><pre tabindex="0"><code>-module(tasknotes_password).
@@ -830,8 +844,8 @@ render(#{data := #{view := View}} = Ctx) -&gt;
 <p>The <code>zev_model_form:bind/3</code> call accepts edits to title and completion only. A stale revision returns 409 with the draft intact. An inaccessible todo returns 404.</p>
 <p>The generated index offers title search and a Next link after 100 results. The next page keeps the search term and filters by the signed-in owner.</p>
 <h2 id="accounts">5. Create Alice and Bob</h2>
-<p>With the server stopped, run <code>bin/zev build</code> from <code>tasknotes/</code>. Use a separate operator shell with <code>ZEV_PG_USERNAME=tasknotes_migration</code> and its password supplied through the host environment. For each <code>ZEV_PG_DATABASE</code> value (<code>tasknotes</code>, then <code>tasknotes_test</code>) run <code>bin/zev db status --offline</code> to see the proposed changes and <code>bin/zev db setup --offline</code> to install both tables and the ownership index.</p>
-<p>Save the grants below as <code>priv/migrations/002_grants.sql</code>. Repeat the schema setup steps in <code>psql</code> for both databases, running <code>\i priv/migrations/002_grants.sql</code> as <code>tasknotes_migration</code>. The runtime role needs read access to the migration journal to check the model definitions.</p>
+<p>With the server stopped, run <code>bin/zev build</code> from <code>tasknotes/</code>. In a second terminal in <code>tasknotes/</code>, use the same host, port and CA settings, set <code>ZEV_PG_USERNAME=tasknotes_migration</code> and supply its password through the host environment. For each <code>ZEV_PG_DATABASE</code> value (<code>tasknotes</code>, then <code>tasknotes_test</code>) run <code>bin/zev db status --offline</code> to see the proposed changes and <code>bin/zev db setup --offline</code> to install both tables and the ownership index.</p>
+<p>Save the grants below as <code>priv/migrations/002_grants.sql</code>. In your operator’s <code>psql</code> session, run <code>\connect tasknotes</code>, <code>SET ROLE tasknotes_migration;</code>, <code>\i priv/migrations/002_grants.sql</code> and <code>RESET ROLE;</code> in order. Repeat for <code>tasknotes_test</code>. Skip the earlier schema creation script. The runtime role needs read access to the migration journal to check the model definitions.</p>
 <div class="code-block"><div class="code-label">priv/migrations/002_grants.sql</div><pre tabindex="0"><code>-- Run after the model migration as tasknotes_migration.
 GRANT SELECT ON private_tasknotes._zev_schema TO tasknotes_app;
 GRANT SELECT, INSERT ON private_tasknotes.accounts TO tasknotes_app;
@@ -1038,14 +1052,14 @@ logout_response_test() -&gt;
 </code></pre></div>
 </details>
 
-<p>Run <code>bin/zev test</code>; expect passing EUnit tests. Then run <code>bin/zev server --port 8080 --no-reload</code> and open <code>http://127.0.0.1:8080/login</code>. Sign in as Alice, create a todo, and use a separate browser profile to sign in as Bob. Bob’s list excludes Alice’s todo; its direct URL returns 404. Try an invalid form, edit and delete your own disposable todo, and sign out. Stop with <code>q().</code>, restart, and sign in again: your saved account and remaining todo still exist.</p>
+<p>Run <code>bin/zev test</code>; expect passing EUnit tests. Then run <code>bin/zev server --port 8080 --no-reload</code> and open <code>http://127.0.0.1:8080/login</code>. Sign in as Alice, create a todo, and use a separate browser profile to sign in as Bob. Bob’s list excludes Alice’s todo; its direct URL returns 404. In Alice’s browser, open the same edit form twice. Save a change in one tab and submit the other. Expect 409 and the second draft still visible. Return to the list, create and delete a disposable todo, and sign out. Stop with <code>q().</code>, restart, and sign in again: your saved account and remaining todo still exist.</p>
 <p>An unavailable database returns 503 for sign-in or private record operations; the public home stays available. Writes are never automatically replayed. If a save loses its response, inspect the latest record before deciding whether to retry; a connection error around commit can leave the write outcome uncertain.</p>
 <h2 id="migration">7. Add a database field</h2>
-<p>Add <code>archived =&gt; boolean,</code> inside the <code>fields</code> map in <code>src/tasknotes_todo.erl</code>. Stop the server and run <code>bin/zev build</code>. Repeat the status and setup commands in step 5 for both databases. Expect the plan to include <code>{add,todos,archived}</code>. Existing todos retain their IDs and revisions and start with <code>archived =&gt; null</code>. A second status check should report an up-to-date schema. Restore your runtime credentials before serving.</p>
+<p>Stop the server and back up the database with your PostgreSQL tools. Insert <code>archived =&gt; boolean,</code> before <code>title</code> inside the <code>fields</code> map in <code>src/tasknotes_todo.erl</code>. Run <code>bin/zev build</code>. In the migration terminal, repeat the status and setup commands from step 5 for both databases. Expect the plan to include <code>{add,todos,archived}</code>. Existing todos retain their IDs and revisions and start with <code>archived =&gt; null</code>. A second status check should report an up-to-date schema. Restore your runtime credentials before serving.</p>
 
 
 <h2 id="release">8. Package and move the app</h2>
-<p>From <code>tasknotes/</code>, run:</p>
+<p>In the runtime terminal, return to <code>tasknotes/</code> and run <code>bin/zev test</code>. After the tests pass, build the release on the same operating system and processor architecture as your target host. The second command opens the packaged console.</p>
 <div class="code-block"><div class="code-label">Terminal · tasknotes/</div><pre tabindex="0"><code>bin/zev release
 _build/prod/rel/tasknotes/bin/tasknotes console_clean
 </code></pre></div>
@@ -1061,7 +1075,7 @@ _build/prod/rel/tasknotes/bin/tasknotes console_clean
 
 <p>Exit with <code>q().</code>. Copy the entire <code>_build/prod/rel/tasknotes/</code> directory to the target working directory, set the runtime database environment and an accessible CA path there, and run <code>bin/tasknotes foreground</code> from that directory. No source checkout or rebar3 is needed for the packaged app. In a second terminal in the release directory, run <code>bin/tasknotes stop</code>, then restart with the foreground command: sign-in expires, but accounts and todos remain in PostgreSQL. Keep database storage independent of the application’s release directory.</p>
 <p>For public hosting, first follow <a href="/zev-docs/docs/https-deployment/">HTTPS deployment</a>, set <code>development_http =&gt; false</code> in <code>src/tasknotes.erl</code>, set <code>APP_ORIGIN</code> to your public HTTPS origin, and rebuild. Arrange provider/PostgreSQL backups and login rate limits at your public entrance. This check demonstrates a native macOS application release with a Linux PostgreSQL database; it does not establish Linux application or hosted-provider compatibility.</p>
-<p>For a Supabase project URL and API key instead of a SQL connection, continue with <a href="/zev-docs/docs/supabase/">Supabase saved data and login</a>. Database credentials differ from API keys, and a server-only PostgreSQL connection does not add Supabase Auth. See <a href="/zev-docs/docs/postgresql/">adapter behavior and limits</a> and <a href="/zev-docs/docs/releases/">release operations</a> for this PostgreSQL setup.</p>
+<p>For a Supabase project URL and API key instead of a SQL connection, continue with <a href="/zev-docs/docs/supabase/">Private todos with Supabase</a>. Database credentials differ from API keys, and a server-only PostgreSQL connection does not add Supabase Auth. See <a href="/zev-docs/docs/postgresql/">adapter behavior and limits</a> and <a href="/zev-docs/docs/releases/">release operations</a> for this PostgreSQL setup.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
         <a href="/zev-docs/docs/postgresql/"><span>← Previous</span>PostgreSQL</a>

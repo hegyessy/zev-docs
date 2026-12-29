@@ -37,6 +37,8 @@
       data-search="installation Installation Install the zev command, Erlang, and rebar3 with Homebrew, then check that it works. Install with Homebrew">Installation</a>
     <a href="/zev-docs/docs/getting-started/"
       data-search="getting-started Your first app Create an app, serve a page that greets someone by name, and see how the same tools build a static site or a JSON API. 1. Create your app 2. Enter its folder 3. Start the app 4. Add a page 5. Make the page yours 6. Test and open your page 7. Stop the server 8. Find your way around the project Another app: a static site Another app: a JSON API">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/"
+      data-search="small-sites A small site Build a résumé and invitation with one Erlang module, a shared layout and a custom 404. Start small Add your pages Connect the addresses Add a page with one line">A small site</a>
     <a href="/zev-docs/docs/development/"
       data-search="development Development Run your app while you work, see changes as you save, test it, and recover from errors. The zev command Work with an assistant Save a file and see your changes What happens when you edit a file? If your change does not appear Testing &amp; troubleshooting Show useful error pages">Development</a>
     <a href="/zev-docs/docs/local-examples/"
@@ -98,7 +100,7 @@
     <a href="/zev-docs/docs/fieldnotes-forms/"
       data-search="fieldnotes-forms 4. An ordinary form Save a display name, explain invalid input, and retain what the visitor typed. Add the page and its routes Validate and redisplay input Check an invalid form">4. An ordinary form</a>
     <a href="/zev-docs/docs/fieldnotes-records/"
-      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records">5. Saved members and books</a>
+      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records Explore saved records in the Erlang shell">5. Saved members and books</a>
     <a href="/zev-docs/docs/fieldnotes-sessions/"
       data-search="fieldnotes-sessions 6. Remember a visitor Use the same browser session from a form and a JSON API, with protected writes and logout. Add a small JSON API Use it from the browser Know what is remembered Check browser separation">6. Remember a visitor</a>
     <a href="/zev-docs/docs/fieldnotes-assets/"
@@ -119,7 +121,7 @@
     <a href="/zev-docs/docs/https-deployment/"
       data-search="https-deployment HTTPS Put the forms app behind a public HTTPS entrance, keep its listener private, and verify the browser behavior. 1. Keep the app&#39;s listener private 2. Configure the public entrance 3. Try a real browser visit 4. Keep browser API origins explicit What has been checked">HTTPS</a>
     <a href="/zev-docs/docs/database-operations/"
-      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely">Database operations</a>
+      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely Move data across models once">Database operations</a>
     <a href="/zev-docs/docs/static-export/"
       data-search="static-export Static sites &amp; GitHub Pages Export public application pages and content collections for static hosting. Export an application Include a content collection Use the independent library Publish and check the files Current boundaries">Static sites &amp; GitHub Pages</a>
   </details>
@@ -189,6 +191,10 @@
       data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/"
       data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/"
+      data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/"
+      data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -201,6 +207,7 @@
     <a href="/zev-docs/">Overview</a>
     <a href="/zev-docs/docs/installation/">Installation</a>
     <a href="/zev-docs/docs/getting-started/">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/">A small site</a>
     <a href="/zev-docs/docs/development/">Development</a>
     <a href="/zev-docs/docs/local-examples/">Try the guides locally</a>
   </details>
@@ -286,6 +293,8 @@
     <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
     <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
   </details>
 </nav>
 
@@ -304,23 +313,33 @@
       </header>
       <div class="article-body"><p>A saved member is an Erlang map. Match its fields directly and keep the original map for the next edit. The store adds an integer <code>id</code> and a revision under <code>'__meta__'</code>. The revision tells you whether someone else has saved a newer version.</p>
 <h2 id="add">Add it</h2>
-<p>Follow <a href="/zev-docs/docs/state/">Data stores</a> to build <code>your_app</code> with a member model. Start <code>bin/zev server</code> from <code>your_app/</code>. The number at the Erlang prompt changes after every expression.</p>
+<p>Follow <a href="/zev-docs/docs/state/">Data stores</a> to build <code>your_app</code> with a member model and prepare the database. From <code>your_app/</code>, start <code>bin/zev server</code> if it is stopped. Run the first three examples in order at the same Erlang prompt. End each expression with a period.</p>
 <h2 id="use">Use it</h2>
-<p>Borrow a connection to create a member. Keep the returned row after the connection goes back to the pool.</p>
+<p><code>Run</code> borrows a connection for each call. Keep the returned row after the connection goes back to the pool. Try renaming Ada twice from the same original row.</p>
 <div class="code-block"><div class="code-label">Erlang prompt · your_app</div><pre tabindex="0"><code>Run = fun(Fun) -&gt; zev_pool:run(your_app_db, Fun) end.&#10;{ok, Ada} = Run(fun(S) -&gt;&#10;    zev_store:create(S, your_app_member, #{name =&gt; ~&quot;Ada&quot;})&#10;end).&#10;Rename = fun(Name) -&gt;&#10;    Run(fun(S) -&gt; zev_store:update(S, Ada, #{name =&gt; Name}) end)&#10;end.&#10;{ok, Saved} = Rename(~&quot;Ada Lovelace&quot;).&#10;{error, conflict} = Rename(~&quot;Older draft&quot;).&#10;</code></pre></div>
 <p>The first update returns the renamed member. The second returns <code>{error, conflict}</code> because it uses the older revision. Fetch the latest row and let the person review their draft before saving again.</p>
 <p>Read just the matching members in name order. A page includes the rows and either <code>done</code> or a continuation for the next call.</p>
 <div class="code-block"><div class="code-label">Erlang prompt · your_app</div><pre tabindex="0"><code>{ok, #{rows := Members, next := Next}} = Run(fun(S) -&gt;&#10;    zev_store:page(S, your_app_member, #{&#10;        search =&gt; #{fields =&gt; [name], text =&gt; ~&quot;Ada&quot;},&#10;        order_by =&gt; [{name, asc}], limit =&gt; 20})&#10;end).&#10;[Name || #{name := Name} &lt;- Members].&#10;</code></pre></div>
-<p>Search matches a literal, case-sensitive substring in any listed text field. A blank search matches everything. The ID breaks ties. Keep continuations within trusted Erlang code. Generated pages pass only the last numeric ID in the URL and rebuild the query for each request.</p>
+<p>On a fresh database the list contains one name, <code>Ada Lovelace</code>. Search matches a literal, case-sensitive substring in any listed text field. A blank search matches everything. The ID breaks ties. Keep continuations within trusted Erlang code. Generated pages pass only the last numeric ID in the URL and rebuild the query for each request.</p>
 <h3 id="summary">Which names appear most often?</h3>
 <p>Two members can share a name. Before contacting them, find the ten most common names and the first member ID for each. Use <code>group_by</code> to get one row per name. The keys you choose in <code>select</code> become fields in each result.</p>
 <div class="code-block"><div class="code-label">Erlang prompt · your_app</div><pre tabindex="0"><code>ByName = fun(S) -&gt;&#10;    zev_store:summarize(S, your_app_member, #{&#10;        group_by =&gt; name,&#10;        select =&gt; #{members =&gt; count, first_id =&gt; {min, id}},&#10;        order_by =&gt; [{members, desc}], limit =&gt; 10})&#10;end.&#10;{{ok, Names}, Trace} = Run(fun(S) -&gt; zev_inspect:trace(S, ByName) end).&#10;maps:with([queries, repeated], Trace).&#10;</code></pre></div>
 <p>On a fresh database, <code>Names</code> contains one map with Ada Lovelace's name, <code>members =&gt; 1</code> and <code>first_id =&gt; 1</code>. The last expression shows <code>#{queries =&gt; 1, repeated =&gt; []}</code>. The database did the counting in one request.</p>
 <p>You can trace a whole page's data function the same way. Check <code>repeated</code> for a lookup that runs once per member. If the model declares a relationship, try loading it with <code>include</code> and compare the counts. Tracing runs the function once, including any writes.</p>
+<h3 id="scope">Keep each person's records private</h3>
+<p>For a multi-user app, use <code>zev_store</code> and the SQLite or PostgreSQL adapter from the same release. In this separate ledger example, each <code>category</code> has an <code>owner_id</code>. Each <code>entry</code> references a category by <code>category_id</code> and declares <code>relationships =&gt; #{category =&gt; {belongs_to, category_id}}</code>. Here are one person's categories and entries.</p>
+<div class="code-block"><div class="code-label">src/ledger.erl · explicit filters</div><pre tabindex="0"><code>categories(Db, UserId) -&gt;&#10;    zev_store:all(Db, category, #{where =&gt; #{owner_id =&gt; UserId}}).&#10;&#10;entries(Db, UserId) -&gt;&#10;    Owner = #{owner_id =&gt; UserId},&#10;    zev_store:all(Db, entry, #{where =&gt; [{category, any, Owner}]}).&#10;</code></pre></div>
+<p>A filter selects rows for one query. It leaves the children loaded by <code>include</code> unrestricted. To apply the rule throughout the handler, pass a <a href="/zev-docs/docs/glossary/#scoped-store">scoped store</a>. Run <code>zev:browser()</code> and your <a href="/zev-docs/docs/private-todos/#authenticate">sign-in check</a> before this middleware borrows a connection.</p>
+<div class="code-block"><div class="code-label">src/ledger_db.erl · assign/2</div><pre tabindex="0"><code>assign(#{state := #{user_id := UserId}} = Ctx, Next) -&gt;&#10;    case zev_pool:run(ledger_db, fun(Db) -&gt;&#10;        Store = zev_store:scope(Db, #{&#10;            category =&gt; #{owner_id =&gt; UserId},&#10;            entry =&gt; {through, category}&#10;        }),&#10;        Next(Ctx#{store =&gt; Store})&#10;    end) of&#10;        {error, _} -&gt; zev_http:text(503, ~&quot;Storage unavailable.&quot;);&#10;        Response -&gt; Response&#10;    end.&#10;</code></pre></div>
+<p>The same reads become <code>zev_store:all(Store, category)</code> and <code>zev_store:all(Store, entry)</code>. Extra filters narrow the results. Pages, reports, related records, transactions and snapshots keep the restrictions. Looking up someone else's record returns <code>not_found</code>.</p>
+<p><code>zev_store:create(Store, category, #{name =&gt; ~&quot;Food&quot;})</code> supplies the owner automatically. A conflicting owner returns <code>{error, forbidden}</code>. Supply <code>category_id</code> when creating an entry. The <code>through</code> rule checks that the owner can access that category. Moving an entry checks both its current and proposed categories. Other foreign keys need their own access checks.</p>
+<p>Suppose Alice opens an entry and loses access to its category before she saves. Updating or deleting the old row through her scoped store returns <code>{error, conflict}</code>. The same result can mean a stale revision or an inaccessible destination. Fetch the row again through Alice's scope before offering another edit. See <a href="/zev-docs/docs/models/#record-form">one form for new and saved categories</a>.</p>
 <h2 id="limits">Limits</h2>
-<p>Omitting a field on update preserves it. Use <code>null</code> to clear an optional field. For a form, retrieve the saved row using the route ID and check its revision against the submitted revision before binding editable fields. Never accept a saved row from a browser.</p>
+<p>Declare every model the handler needs. The scope applies only through that handle and blocks native SQL and administration. Keep the unrestricted store private. Enforce rules shared with other writers in the database. A unique field stays unique across all owners.</p>
+<p>Omitting a field on update preserves it. Use <code>null</code> to clear an optional field. Always fetch the original row on the server and check the submitted revision.</p>
 <p>If several operations must succeed together, use <code>zev_store:transaction/2</code> and pass its handle to each call. Return <code>ok</code> or <code>{ok, Value}</code> to commit. Other results roll back the transaction. If the connection fails during commit, check the saved state before retrying. The write may have succeeded.</p>
 <h2 id="next">Go further</h2>
+<p><a href="/zev-docs/docs/fieldnotes-records/#shell">Follow a browser edit in the Erlang shell</a> using the running Fieldnotes app.</p>
 <p>See <a href="/zev-docs/docs/models/">models and validation</a>, <a href="/zev-docs/docs/fieldnotes-records/">generated forms</a> and <a href="/zev-docs/docs/state/">connection supervision</a>.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
