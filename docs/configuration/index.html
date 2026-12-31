@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/" aria-current="page"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/" aria-current="page">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -352,7 +361,7 @@
 <tr><td><code>same_site</code></td><td><code>lax</code></td><td>Cookie policy: <code>lax</code>, <code>strict</code>, or <code>none</code>; <code>none</code> requires HTTPS.</td></tr>
 <tr><td><code>origins</code></td><td><code>[]</code></td><td>Additional exact origins allowed by <a href="/zev-docs/docs/glossary/#csrf">CSRF protection</a>.</td></tr>
 </tbody></table></div>
-<p><strong>Local setup:</strong> set <code>sessions =&gt; #{store =&gt; memory, origin =&gt; development}</code> in your application module's <code>config/0</code>. Keep the CLI and framework packages on the same release tag. From that app folder, run <code>bin/zev server --port 4000</code> and open the printed address. Forms use that listener's exact origin without another setting.</p>
+<p><strong>Local setup:</strong> set <code>sessions =&gt; #{store =&gt; memory, origin =&gt; development}</code> in your application module's <code>config/0</code>. Keep the CLI and framework packages on the same version. From that app folder, run <code>bin/zev server --port 4000</code> and open the printed address. Forms use that listener's exact origin without another setting.</p>
 <p>With <code>origin =&gt; development</code>, an explicit <code>APP_ORIGIN</code> wins. HTTPS uses secure cookies; HTTP must be loopback. An explicitly supplied <code>development_http</code> is still honored. Without <code>APP_ORIGIN</code>, only <code>zev server</code> or <code>zev console</code> enables inference, and the listener must bind to <code>127.0.0.1</code> or <code>::1</code>. The origin follows the actual bound port, including <code>--no-shell --port 0</code>; no request header chooses it. Use the printed numeric host, or supply an exact origin to use <code>localhost</code>.</p>
 <p>A packaged release rejects unresolved <code>development</code>. Supply its public HTTPS <code>APP_ORIGIN</code>, or replace the declaration with your explicit origin configuration. A binary <code>origin</code> ignores <code>APP_ORIGIN</code> and keeps the existing cookie rules. Setup preserves existing session maps. <code>zev:config/1</code> and <code>zev routes</code> can inspect an unresolved declaration; socket-free <code>zev:compile/2</code> needs a concrete session override. <code>zev_test:with_app/3</code> supplies an isolated test origin for unresolved development sessions.</p>
 <p>When adopting this mode in an existing app, update public-page tests that call <code>zev:compile/2</code> to pass <code>sessions =&gt; false</code>. For routes using browser sessions, use <code>zev_test:with_app/3</code> or supply a concrete origin and an isolated test store. Setup commands preserve your existing tests.</p>
@@ -383,7 +392,7 @@
 <p>Files load at startup; missing folders are empty. Hidden entries and symlinks are skipped, except the top-level <code>.well-known/</code> directory in asset folders. Static-route collisions prevent startup. <code>priv/static/site.css</code> appears at <code>/static/site.css</code>; the <code>asset</code> template helper checks file names before returning their URLs. Existing <code>assets.prefix</code> links remain supported. Root files such as <code>priv/public/robots.txt</code> appear at <code>/robots.txt</code>, independent of that prefix. Both directories and retained gzip variants share <code>static.max_bytes</code>. Disabling static serving disables both locations; an explicit manifest can still supply externally hosted URLs. Keep secrets outside public files. See <a href="/zev-docs/docs/static-assets/#limits">asset caching</a>.</p>
 <p>For an individual <a href="/zev-docs/docs/markdown/#add">Markdown template</a>, register the renderer and its options under <code>views.engines</code>. A collection has its own renderer. Changing the options for a template does not change how articles in a collection render.</p>
 <h3 id="collections">Content collections</h3>
-<p><code>content =&gt; #{Alias =&gt; Options}</code> adds a public Markdown collection. Install the optional packages using <a href="/zev-docs/docs/cli/#add-content">add content</a>; keep the CLI and framework packages on the same release tag. <code>directory</code> is required and must be an application-relative directory below <code>priv/</code>; <code>path</code> is required and has one final parameter, for example <code>~"/journal/:entry"</code>. Optional <code>index</code> is a page module at the preceding path. Aliases must differ from the default view engine, <code>mustache</code> and registered custom engines; views must be enabled.</p>
+<p><code>content =&gt; #{Alias =&gt; Options}</code> adds a public Markdown collection. Install the optional packages using <a href="/zev-docs/docs/cli/#add-content">add content</a>; keep the CLI and framework packages on the same version. <code>directory</code> is required and must be an application-relative directory below <code>priv/</code>; <code>path</code> is required and has one final parameter, for example <code>~"/journal/:entry"</code>. Optional <code>index</code> is a page module at the preceding path. Aliases must differ from the default view engine, <code>mustache</code> and registered custom engines; views must be enabled.</p>
 <p>Optional <code>layout</code> selects the default article layout; <code>layouts</code> maps binary front-matter names to trusted template names, layout modules or <code>false</code>. <code>max_asset_bytes</code> defaults to 16777216 and must be positive. Unknown keys fail. A later <code>content</code> map replaces the entire earlier map. Content stays relative in <code>zev:config/2</code> and resolves from the application's location at preparation. Development watches the collection directory; failed reloads preserve the prior snapshot. See <a href="/zev-docs/docs/content-collections/">Content collections</a> for the generated journey and <code>h(zev, config, 2).</code> for the full contract.</p>
 <h2 id="override">Overrides and merging</h2>
 <p>Keep all Ze'ev dependencies on the same version. See <a href="/zev-docs/docs/layouts/#add">Shared layouts</a>.</p>
@@ -460,7 +469,7 @@ false = maps:get(layout, Views),
 <p>Ze'ev serves plain HTTP/1.1. See <a href="/zev-docs/docs/https-deployment/">HTTPS deployment</a> for public hosting.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
-        <a href="/zev-docs/docs/libraries/"><span>← Previous</span>Libraries</a>
+        <a href="/zev-docs/docs/channels/"><span>← Previous</span>Channels and WebSocket</a>
         <a class="next" href="/zev-docs/docs/glossary/"><span>Next →</span>Glossary</a>
       </nav>
       <footer>

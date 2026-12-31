@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -313,30 +322,31 @@
       </header>
       <div class="article-body"><p>Build a Linux image of your generated app, open it on your laptop, and stop it cleanly. The image contains an OTP release, so its host needs a container runtime rather than Erlang or Ze’ev.</p>
 <p>The standard starter includes a <code>Dockerfile</code>, <code>.dockerignore</code>, and explicit <code>BIND_IP</code> setting. The <a href="/zev-docs/docs/small-sites/">minimal starter</a> skips these.</p>
-<h2 id="prepare">1. Prepare the app and build access</h2>
+<h2 id="prepare">1. Prepare the app</h2>
 <p>Start with <code>fieldnotes</code> from <a href="/zev-docs/docs/getting-started/">Your first app</a>, generated with the current CLI. With OTP 28, rebar3, and Git available, run <code>zev new fieldnotes</code> from your projects directory. Then enter <code>fieldnotes/</code>. Run the commands below from <code>fieldnotes/</code>. Run <code>bin/zev test</code> to resolve dependencies and create <code>rebar.lock</code>; expect a successful test run. Commit the lockfile alongside your source. Read <a href="/zev-docs/docs/releases/">Package a release</a> for the release’s lifecycle and stable node identity.</p>
 <p>If you have replaced the generated <code>config/0</code> callback while following another guide, preserve its bind-address setting: read <code>{ok, Ip} = inet:parse_address(os:getenv(&quot;BIND_IP&quot;, &quot;127.0.0.1&quot;))</code> and include <code>ip =&gt; Ip</code> in the returned map alongside your other settings. The container image sets <code>BIND_IP=0.0.0.0</code> so published ports can reach the app.</p>
 <p>Install a Docker-compatible runtime with BuildKit support. The generated Dockerfile uses an OTP 28 builder and a matching Debian runtime, builds with <code>bin/zev release</code>, and copies only the packaged release to the final image. The app runs as user <code>app</code>, UID and GID 1000. The build stage contains the compiler and Git; the runtime stage contains the release and its operating-system libraries.</p>
-<p>While dependencies are private, load your authorized GitHub SSH key into the host’s SSH agent. Ensure <code>~/.ssh/known_hosts</code> already contains a verified GitHub host key. Check GitHub’s published fingerprints when establishing that trust. The build forwards the agent socket and mounts the trusted-host file for the dependency-fetching step; it does not copy your private key into an image.</p>
-<p>The <code>.dockerignore</code> excludes build outputs, Git history, local environment settings, secret folders, common key files, and local data. Review the build context when adding your own credential files: an ignore list cannot recognize every secret name. Never pass a private key or token as a Docker build argument or bake it into the Dockerfile. The optional <code>gitconfig</code> build secret supports ordinary Git configuration when your dependency source requires it.</p>
+<p>The build downloads Ze’ev’s packages from its registry.</p>
+<details class="explainer"><summary>If your app has its own private Git dependencies</summary><p>In the Dockerfile, change <code>RUN bin/zev release</code> to <code>RUN --mount=type=ssh --mount=type=secret,id=known_hosts,target=/root/.ssh/known_hosts bin/zev release</code>. Load your SSH key into the host’s SSH agent and check that <code>~/.ssh/known_hosts</code> holds a verified key for your Git host. Then add <code>--ssh default --secret id=known_hosts,src="$HOME/.ssh/known_hosts"</code> to the build command below. The build uses both only while fetching dependencies and does not copy your private key into an image.</p></details>
+<p>The <code>.dockerignore</code> excludes build outputs, Git history, local environment settings, secret folders, common key files, and local data. Review the build context when adding your own credential files: an ignore list cannot recognize every secret name. Never pass a private key or token as a Docker build argument or bake it into the Dockerfile.</p>
 <h2 id="build">2. Build for Linux</h2>
-<div class="code-block terminal"><div class="code-label">Terminal · fieldnotes folder · Docker</div><pre tabindex="0"><code>docker build --ssh default \&#10;  --secret id=known_hosts,src=&quot;$HOME/.ssh/known_hosts&quot; \&#10;  --tag fieldnotes:local .&#10;</code></pre></div>
-<p>Expect a successful release build and an image tagged <code>fieldnotes:local</code>. The first build downloads base images and dependencies. Failed SSH authentication means the forwarded agent lacks access; a host-key error means the trusted-host file needs attention. Fix these rather than disabling host-key checking.</p>
+<div class="code-block terminal"><div class="code-label">Terminal · fieldnotes folder · Docker</div><pre tabindex="0"><code>docker build --tag fieldnotes:local .&#10;</code></pre></div>
+<p>Expect a successful release build and an image tagged <code>fieldnotes:local</code>. The first build downloads base images and dependencies.</p>
 <p>The release command runs the app’s configured asset build. Tailwind apps use their pinned Linux tool. If your own build hook requires Deno or another tool, install it in the Dockerfile’s build stage before the release step; the runtime image needs only the resulting assets.</p>
 <p>The build targets the runtime’s default Linux architecture. Build on the target architecture, or select its platform explicitly using your runtime’s platform option. A macOS release cannot be copied into a Linux image. An ARM64 build does not establish AMD64 support; run the finished image on each target you intend to use.</p>
 <p>On Apple Silicon, an AMD64 image runs through instruction translation. OTP can fail during startup in that environment before your app loads. Use native AMD64 Linux hardware to verify an AMD64 deployment with ordinary VM settings. The <a href="https://github.com/hegyessy/zev/blob/main/docs/contributing/linux-verification.md#experimental-amd64-translation">contributor verification guide</a> describes a source-only diagnostic experiment; its results do not establish native AMD64 coverage.</p>
-<details class="explainer"><summary>Apple containers on macOS</summary><p>Apple’s <code>container</code> tool builds standard container images (the OCI image format) on Apple Silicon. With its system and builder running, use these commands from the same app folder:</p><div class="code-block terminal"><pre tabindex="0"><code>container build --ssh default \&#10;  --secret id=known_hosts,src=&quot;$HOME/.ssh/known_hosts&quot; \&#10;  --tag fieldnotes:local .&#10;</code></pre></div><div class="code-block terminal"><pre tabindex="0"><code>container run --detach --name fieldnotes \&#10;  --publish 127.0.0.1:4000:8080 \&#10;  --env PORT=8080 \&#10;  fieldnotes:local&#10;</code></pre></div><p>Use <code>container logs fieldnotes</code>, <code>container exec fieldnotes /app/bin/fieldnotes rpc erlang node</code>, and <code>container stop fieldnotes</code> for inspection and shutdown. Runtime versions and architecture-specific verification are recorded in the contributor evidence, rather than inferred from OCI compatibility.</p></details>
+<details class="explainer"><summary>Apple containers on macOS</summary><p>Apple’s <code>container</code> tool builds standard container images (the OCI image format) on Apple Silicon. With its system and builder running, use these commands from the same app folder:</p><div class="code-block terminal"><pre tabindex="0"><code>container build --tag fieldnotes:local .&#10;</code></pre></div><div class="code-block terminal"><pre tabindex="0"><code>container run --detach --name fieldnotes \&#10;  --publish 127.0.0.1:4000:8080 \&#10;  --env PORT=8080 \&#10;  fieldnotes:local&#10;</code></pre></div><p>Use <code>container logs fieldnotes</code>, <code>container exec fieldnotes /app/bin/fieldnotes rpc erlang node</code>, and <code>container stop fieldnotes</code> for inspection and shutdown. Runtime versions and architecture-specific verification are recorded in the contributor evidence, rather than inferred from OCI compatibility.</p></details>
 <h2 id="run">3. Run and check the app</h2>
 <div class="code-block terminal"><div class="code-label">Terminal · Docker</div><pre tabindex="0"><code>docker run --detach --name fieldnotes \&#10;  --publish 127.0.0.1:4000:8080 \&#10;  --env PORT=8080 \&#10;  fieldnotes:local&#10;</code></pre></div>
 <p>Open <strong>http://127.0.0.1:4000/</strong>; expect the welcome page. <code>PORT</code> chooses the app’s listener port. The generated app explicitly reads <code>BIND_IP</code>; its normal default is <code>127.0.0.1</code>, while the Dockerfile sets <code>0.0.0.0</code> so traffic can enter the container. This is application configuration, not a new framework-wide environment setting. The published host port above remains restricted to your laptop’s loopback interface.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · Docker</div><pre tabindex="0"><code>docker logs fieldnotes&#10;curl --fail http://127.0.0.1:4000/&#10;docker exec fieldnotes /app/bin/fieldnotes rpc erlang node&#10;docker exec fieldnotes /app/bin/fieldnotes rpc os getpid&#10;docker stop --timeout 30 fieldnotes&#10;</code></pre></div>
 <p>Expect startup and request logs on standard output, an HTTP 200 response, the node <code>fieldnotes@localhost</code>, and its operating-system process ID. <code>docker stop</code> sends SIGTERM and allows 30 seconds for shutdown before forcing termination. Check your runtime’s logs and exit status when diagnosing a failure. Remove the stopped container with <code>docker rm fieldnotes</code> before reusing its name.</p>
-<p>Keep the generated localhost node name and cookie settings stable. Erlang release control belongs inside the same container; do not publish its distribution ports. For explicit release shutdown after checking its identity, run <code>docker exec fieldnotes /app/bin/fieldnotes stop</code>. Container hostnames may change without changing this local node identity.</p>
+<p>Keep the generated localhost node name stable. Each container creates its own random <a href="/zev-docs/docs/releases/#stable-local-identity">cookie</a> in <code>/home/app</code>, so that folder must stay writable. Erlang release control belongs inside the same container; do not publish its distribution ports. For explicit release shutdown after checking its identity, run <code>docker exec fieldnotes /app/bin/fieldnotes stop</code>. Container hostnames may change without changing this local node identity.</p>
 <h2 id="data">4. Keep configuration, secrets, and data outside the image</h2>
 <p>A generated resource uses SQLite. Mount a persistent directory at <code>/app/data</code>, writable by UID/GID 1000. Give <a href="/zev-docs/docs/database-operations/">offline database commands</a> and the running release the same filename.</p>
 <div class="code-block"><div class="code-label">Container environment</div><pre tabindex="0"><code>ZEV_DATABASE=/app/data/application.sqlite3&#10;</code></pre></div>
 <p>Keep backups outside the image. Stop the serving container before applying schema changes. See <a href="/zev-docs/docs/releases/#database">release database setup</a>.</p>
-<p>Mount runtime secret files read-only and read them through ordinary application code, or the optional <a href="/zev-docs/docs/configuration/#environment">zev_env secret-file helper</a>. The variable passed to <code>zev_env:secret_file/1</code> holds the mounted file’s path; your application decides how the returned secret is used. Grant UID 1000 permission to read the file. Keep secret bytes out of logs, image layers, and source control. Build SSH secrets and runtime secrets have separate lifetimes.</p>
+<p>Mount runtime secret files read-only and read them through ordinary application code, or the optional <a href="/zev-docs/docs/configuration/#environment">zev_env secret-file helper</a>. The variable passed to <code>zev_env:secret_file/1</code> holds the mounted file’s path; your application decides how the returned secret is used. Grant UID 1000 permission to read the file. Keep secret bytes out of logs, image layers, and source control.</p>
 <h2 id="hosting">5. Prepare the host</h2>
 <p>Choose how your host restarts the container, collects standard-output logs, stores backups, and supplies configuration and secrets. Put the app behind <a href="/zev-docs/docs/https-deployment/">HTTPS</a> and configure the browser’s public origin explicitly. A proxy on the host can use the loopback port above. A proxy in another container needs a private network connection to the app’s listener; its own loopback address points to itself.</p>
 <p>Rebuild after code or dependency changes, check the new image locally, and replace the serving container while retaining its persistent storage and configuration. This recipe packages and runs an app; it does not provision a host or publish an image.</p>

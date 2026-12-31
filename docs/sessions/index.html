@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/" aria-current="page"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -327,7 +336,7 @@
 <p>Expect <code>{name: 'Ada'}</code>, and the same name in the form on the next page load.</p>
 <h3 id="cross-origin">A frontend on another origin</h3>
 <p>For a frontend on another origin, add <code>zev_cors</code> to dependencies and runtime applications. Allow the frontend's exact origin in both <a href="/zev-docs/docs/glossary/#cors">CORS</a> and CSRF settings. Use absolute API URLs such as <code>https://api.example.com/api/session</code> in both <code>fetch</code> calls and keep <code>credentials: 'include'</code>.</p>
-<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_cors, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_cors&quot;}}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_cors, &quot;~&gt; 0.11.1&quot;}&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">src/fieldnotes.erl · config/0 for a hosted API</div><pre tabindex="0"><code>config() -&gt;&#10;    #{ip =&gt; {127, 0, 0, 1}, port =&gt; 4000,&#10;      views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;},&#10;      cors =&gt; #{origins =&gt; [&lt;&lt;&quot;https://frontend.example&quot;&gt;&gt;],&#10;          methods =&gt; [&lt;&lt;&quot;GET&quot;&gt;&gt;, &lt;&lt;&quot;POST&quot;&gt;&gt;],&#10;          headers =&gt; [&lt;&lt;&quot;content-type&quot;&gt;&gt;, &lt;&lt;&quot;x-csrf-token&quot;&gt;&gt;],&#10;          credentials =&gt; true},&#10;      sessions =&gt; #{store =&gt; memory,&#10;          origin =&gt; &lt;&lt;&quot;https://api.example.com&quot;&gt;&gt;,&#10;          origins =&gt; [&lt;&lt;&quot;https://frontend.example&quot;&gt;&gt;], same_site =&gt; none}}.&#10;</code></pre></div>
 <p>Cookies shared across sites need <code>same_site =&gt; none</code> and HTTPS, and browser privacy settings can still refuse them.</p>
 <h2 id="limits">Limits</h2>

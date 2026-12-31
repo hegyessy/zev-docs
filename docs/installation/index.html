@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -313,16 +322,15 @@
       </header>
       <div class="article-body"><p>Install the <code>zev</code> command and the tools it needs to create and run your first app.</p>
 <h2 id="tools">Install with Homebrew</h2>
-<p>On macOS, install <a href="https://brew.sh/">Homebrew</a> first. Check that <code>git --version</code> prints a version. Your GitHub account needs access to the private repositories <code>hegyessy/zev</code> and <code>hegyessy/homebrew-tap</code>. Set up <a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh">an SSH key for GitHub</a> so GitHub can recognize your computer.</p>
+<p>On macOS, install <a href="https://brew.sh/">Homebrew</a> first. Check that <code>git --version</code> prints a version.</p>
 <p>Run these commands outside any existing Ze'ev app. The first command adds Ze'ev's installation source to Homebrew once.</p>
-<div class="code-block terminal"><div class="code-label">Terminal</div><pre tabindex="0"><code>brew tap hegyessy/tap git@github.com:hegyessy/homebrew-tap.git
+<div class="code-block terminal"><div class="code-label">Terminal</div><pre tabindex="0"><code>brew tap hegyessy/tap
 brew install hegyessy/tap/zev
 zev --version</code></pre></div>
 <p>Homebrew installs Ze'ev, Erlang, and rebar3. The last command prints the installed version that <code>zev new</code> uses. Inside an app, <code>zev --version</code> shows the project's version first.</p>
 <p>These guides describe the current release of Ze'ev. Use Erlang/OTP 28 or newer for every standalone package, generated app, and framework checkout. Earlier behavior is recorded in <a href="/zev-docs/docs/release-history/">release history</a>.</p>
 <details class="explainer"><summary>What do these tools do?</summary><p><code>zev</code> creates and runs projects. Erlang runs your code. rebar3 downloads libraries, builds your app, and runs tests.</p></details>
-<details class="explainer" id="download"><summary>If GitHub refuses the download</summary><p>For <code>Permission denied (publickey)</code>, check your SSH key using the setup link above. For <code>Repository not found</code>, check that your account has access to both repositories.</p></details>
-<p>Run <code>zev doctor</code> to check the command-line tool (CLI), Erlang, rebar3 and repository access. If a check fails, see <a href="/zev-docs/docs/cli/#doctor">what doctor checks</a>. Inside an app, it also checks the project's tools. A new app may report a missing local CLI until you run your first project command.</p>
+<p>Run <code>zev doctor</code> to check the command-line tool (CLI), Erlang and rebar3. If a check fails, see <a href="/zev-docs/docs/cli/#doctor">what doctor checks</a>. Inside an app, it also checks the project's tools. A new app may report a missing local CLI until you run your first project command.</p>
 <p>To update the installed command, run <code>brew update</code> and then <code>brew upgrade hegyessy/tap/zev</code>. <a href="/zev-docs/docs/versioning/#development">Upgrade an existing app</a> separately.</p>
 <p>Next, <a href="/zev-docs/docs/getting-started/">create your first app</a>.</p>
 </div>

@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/" aria-current="page"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -315,7 +324,7 @@
 <h2 id="add">Add it</h2>
 <p>In a fresh <a href="/zev-docs/docs/getting-started/">generated app</a> named <code>fieldnotes</code>, stop the server and run <code>bin/zev add sessions --dry-run</code>, then <code>bin/zev add sessions</code>. This declares the session and CSRF dependencies and adds both to <code>applications</code> in <code>src/fieldnotes.app.src</code>.</p>
 <p>For manual setup, add <code>zev_session</code> and <code>zev_csrf</code> to <code>applications</code> yourself and include these dependencies.</p>
-<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_session, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_session&quot;}},&#10;{zev_csrf, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_csrf&quot;}}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_session, &quot;~&gt; 0.11.1&quot;},&#10;{zev_csrf, &quot;~&gt; 0.11.1&quot;}&#10;</code></pre></div>
 <p>Group the <a href="/zev-docs/docs/routing/#post"><code>zev:get</code> and <code>zev:post</code> routes</a> behind <code>zev:browser()</code>. This short module keeps just the home page and form. If you are following the Fieldnotes tutorial, use <a href="/zev-docs/docs/fieldnotes-forms/#page">the full application module</a> to keep your earlier routes.</p>
 <div class="code-block"><div class="code-label">src/fieldnotes.erl</div><pre tabindex="0"><code>-module(fieldnotes).&#10;-behaviour(zev_app).&#10;-export([routes/0, config/0]).&#10;&#10;routes() -&gt;&#10;    Preferences = zev_view:page(fieldnotes_preferences_page),&#10;    [zev:get(~&quot;/&quot;, zev_view:page(fieldnotes_home_page))] ++&#10;        zev_web:group([zev:browser()], [&#10;            zev:get(~&quot;/preferences&quot;, Preferences),&#10;            zev:post(~&quot;/preferences&quot;, Preferences)&#10;        ]).&#10;&#10;config() -&gt;&#10;    #{port =&gt; 4000,&#10;      views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;},&#10;      sessions =&gt; #{store =&gt; memory,&#10;          origin =&gt; &lt;&lt;&quot;http://127.0.0.1:4000&quot;&gt;&gt;,&#10;          development_http =&gt; true}}.&#10;</code></pre></div>
 <h2 id="use">Use it</h2>

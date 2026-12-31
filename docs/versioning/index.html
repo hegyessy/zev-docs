@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/" aria-current="page">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -311,8 +320,8 @@
         <h1>Versions &amp; compatibility</h1>
         
       </header>
-      <div class="article-body"><p>Ze'ev packages share one version. When you upgrade an app, use the same release
-tag for every Ze'ev dependency, including optional libraries.</p>
+      <div class="article-body"><p>Ze'ev packages share one version. When you upgrade an app, use the same
+version for every Ze'ev dependency, including optional libraries.</p>
 <h2 id="numbers">Read a version</h2>
 <p>A plain version such as <code>0.2.3</code> has three parts called major, minor and patch.
 Ze'ev follows <a href="https://semver.org/">Semantic Versioning</a>, with an explicit
@@ -363,15 +372,14 @@ generated applications, adapter contracts, supported runtime requirements,
 and saved-data formats. Reorganizing private modules without changing those
 contracts is an internal change. A bug fix that requires application edits must
 be classified as breaking even if the original behavior was unintended.</p>
-<p>For a generated app that uses release tags, start in the app folder with
-your work saved in Git. Updating the installed CLI leaves the app's dependencies
+<p>For a generated app, start in the app folder with your work saved in Git. Updating the installed CLI leaves the app's dependencies
 and database unchanged.</p>
 <ol>
-<li>Run <code>bin/zev upgrade --dry-run</code> to see the proposed tag and affected packages.</li>
+<li>Run <code>bin/zev upgrade --dry-run</code> to see the proposed version and affected packages.</li>
 <li>Review the <a href="/zev-docs/docs/release-history/">release history</a> for changes between your
 current and target versions. Check for required app edits or database migrations.</li>
 <li>Run <code>bin/zev upgrade</code> to update the dependencies and lockfile and run the app's
-tests. To select a specific tag, supply the same version after <code>upgrade</code> in
+tests. To select a specific version, supply it after <code>upgrade</code> in
 both commands.</li>
 <li>Review the changes before committing. If tests fail, the updated files stay
 in place. Follow the printed recovery steps or fix the app and run <code>bin/zev test</code>.</li>
@@ -379,10 +387,10 @@ in place. Follow the printed recovery steps or fix the app and run <code>bin/zev
 <p>See <a href="/zev-docs/docs/cli/#upgrade">the upgrade command</a> for supported project layouts.</p>
 <p>The <code>bin/zev upgrade</code> command follows SemVer ordering, including
 numeric prerelease identifiers (<code>alpha.10</code> follows <code>alpha.9</code>). By default, apps
-whose Ze'ev pins have no prerelease suffix stay on releases without a suffix.
+whose Ze'ev versions have no prerelease suffix stay on releases without a suffix.
 Apps using prereleases can also select newer prereleases. An explicit version
 can opt into a prerelease. The command refuses a target older than any current
-pin. This selection policy does not change the compatibility promises above.</p>
+version. This selection policy does not change the compatibility promises above.</p>
 <h2 id="stable">Adopt a stable API</h2>
 <p>Moving to <code>1.0.0</code> is an intentional maintainer decision to adopt the normal
 SemVer compatibility commitment. Automatic version selection stays in <code>0.x</code>

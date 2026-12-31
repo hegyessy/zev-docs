@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components.">
+  <meta name="description" content="Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2.">
   <title>Live components · Ze'ev documentation</title>
   <link rel="stylesheet" href="/zev-docs/static/built/tailwind.css">
   <script src="/zev-docs/static/docs.js" defer></script>
@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/" aria-current="page"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -302,7 +311,7 @@
       <details class="mobile-toc" name="menus">
         <summary>On this page</summary>
         <nav aria-label="On this page">
-          <a href="#add">Add it</a><a href="#use">Use it</a><a href="#limits">Limits</a><a href="#next">Go further</a>
+          <a href="#add">Add it</a><a href="#use">Use it</a><a href="#slow-reads">Keep typing during a slow search</a><a href="#shared">Share updates across tabs</a><a href="#limits">Limits</a><a href="#next">Go further</a>
         </nav>
       </details>
     </aside>
@@ -334,7 +343,7 @@
 <li><code>handle_info/2</code> is optional. Use it to respond to Erlang messages, for example by rereading a shared record.</li>
 <li><code>render/1</code> returns HTML after mount or a state change. Here <code>zev_html:render/1</code> escapes the name. Returning unchanged state skips rendering. Keep IDs stable and unique so typing and focus survive updates.</li>
 </ul>
-<p>When Live reorders elements with stable IDs, browsers with <code>moveBefore()</code> can preserve focus, selection and open overlays during the move. Other browsers rely on Live to restore focus and selection and on your controller to reopen dialogs and popovers. In every browser, if your controller opened a dialog and it should stay open, copy its <code>open</code> attribute to the matching incoming dialog during <code>zev:updating</code>.</p>
+<p>When Live reorders elements with stable IDs, browsers with <code>moveBefore()</code> can preserve focus, selection and open overlays during the move. Without that method, Live can keep a focused field attached during a reorder within one list by moving its siblings. If moving them could disturb an embedded frame or another sensitive element, Live falls back to restoring focus and selection. Your controller still owns reopening dialogs and popovers. In every browser, if your controller opened a dialog and it should stay open, copy its <code>open</code> attribute to the matching incoming dialog during <code>zev:updating</code>.</p>
 <h3 id="leave-a-detail-page-after-deleting-a-record">Leave a detail page after deleting a record</h3>
 <p>In a book editor, return <code>{replace, ~&quot;/books&quot;}</code> from <code>handle_event/3</code> after a successful delete submission. The browser loads the list and Back skips the deleted detail page. Choose the path in Erlang after the write succeeds. For a rejected delete, return <code>{ok, StateWithErrors}</code> to keep the form visible.</p>
 <p>Keep the browser script and server on the same version. Use one leading slash and an optional query. Percent-encode non-ASCII text. The path must fit in 2048 visible ASCII bytes and contain no backslash or fragment. An invalid destination returns HTTP 409. The browser waits for both the event response and acknowledgement before navigating. A later render, reconnect or change event cannot repeat the navigation.</p>
@@ -364,6 +373,60 @@
 <p>The librarian can accept the corrected date or choose an author. The page <a href="/zev-docs/docs/forms/#feedback">loads the forms script</a> and names each destination by its field ID.</p>
 <div class="code-block"><div class="code-label">priv/views/layout.mustache · beside the book form</div><pre tabindex="0"><code>&lt;section data-zev-choices-for=&quot;author&quot;&gt;&#10;  {{{live.authors}}}&#10;&lt;/section&gt;&#10;&#10;&lt;aside data-zev-choices-for=&quot;published&quot;&gt;&#10;  {{{live.copy}}}&#10;&lt;/aside&gt;&#10;</code></pre></div>
 <p>The author component renders a <a href="/zev-docs/docs/forms/#choices">choice button</a> for each result. The date component uses the same helper. Choosing a value changes one field locally. A reconnect never repeats that edit. Only Save writes the book.</p>
+<h2 id="slow-reads">Keep typing during a slow search</h2>
+<p>Suppose someone searches for <code>Lake</code>, then changes their mind and enters <code>Hill</code>. They should see the new search straight away, even if the first lookup is still running. Keep a quick local lookup inside <code>handle_event/3</code>. When a read can hold up the next edit, let an Erlang process do it and return the loading state immediately.</p>
+<h3 id="try-a-public-title-search">Try a public title search</h3>
+<p>Stop the server after <a href="#add">adding the greeting</a>. In <code>fieldnotes/src/fieldnotes.erl</code>, append <code>++</code> and this expression before the final period of <code>routes/0</code>. Keep the other routes.</p>
+<div class="code-block"><div class="code-label">src/fieldnotes.erl · append to routes/0</div><pre tabindex="0"><code>zev_live:components(fieldnotes_search_live, [&#10;    {get, ~&quot;/search&quot;, [zev:browser()], zev_view:page(~&quot;search&quot;)}&#10;])&#10;</code></pre></div>
+<p>Create the template and component below. The half-second delay in <code>lookup/1</code> makes a slow service easy to see. The three titles are public.</p>
+<div class="code-block"><div class="code-label">priv/views/search.mustache</div><pre tabindex="0"><code>{{{live}}}&#10;&lt;script src=&quot;{{#asset}}zev-live.js{{/asset}}&quot; defer&gt;&lt;/script&gt;&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">src/fieldnotes_search_live.erl</div><pre tabindex="0"><code>-module(fieldnotes_search_live).&#10;-behaviour(zev_live).&#10;-include_lib(&quot;zev_html/include/zev_html.hrl&quot;).&#10;-export([mount/1, handle_event/3, handle_info/2, render/1]).&#10;&#10;mount(_) -&gt;&#10;    {ok, #{query =&gt; &lt;&lt;&gt;&gt;, job =&gt; none, next =&gt; discard, text =&gt; ~&quot;Enter a title.&quot;}}.&#10;&#10;handle_event(~&quot;search&quot;, #{~&quot;q&quot; := &lt;&lt;&gt;&gt;}, S) -&gt;&#10;    {ok, S#{query := &lt;&lt;&gt;&gt;, next := discard, text := ~&quot;Enter a title.&quot;}};&#10;handle_event(~&quot;search&quot;, #{~&quot;q&quot; := Q}, #{query := Q, job := {_, _}} = S) -&gt;&#10;    {ok, S};&#10;handle_event(~&quot;search&quot;, #{~&quot;q&quot; := Q}, S) when is_binary(Q), byte_size(Q) =&lt; 320 -&gt;&#10;    Loading = S#{query := Q, text := [~&quot;Looking for &quot;, Q, ~&quot;…&quot;]},&#10;    case S of&#10;        #{job := none} -&gt; {ok, start(Loading)};&#10;        _ -&gt; {ok, Loading#{next := search_again}}&#10;    end;&#10;handle_event(~&quot;search&quot;, _, S) -&gt;&#10;    {ok, S#{query := &lt;&lt;&gt;&gt;, next := discard, text := ~&quot;Check the title.&quot;}};&#10;handle_event(_, _, S) -&gt; {ok, S}.&#10;&#10;start(#{query := Q} = S) -&gt;&#10;    Job = spawn_monitor(fun() -&gt; read(Q) end),&#10;    S#{job := Job, next := display}.&#10;&#10;handle_info({&#39;DOWN&#39;, Ref, process, Pid, Reason}, #{job := {Pid, Ref}} = S) -&gt;&#10;    Free = S#{job := none},&#10;    case maps:get(next, S) of&#10;        search_again -&gt; {ok, start(Free)};&#10;        discard -&gt; {ok, Free};&#10;        display -&gt; {ok, Free#{text := answer(Reason)}}&#10;    end;&#10;handle_info(_, S) -&gt; {ok, S}.&#10;&#10;answer({found, Text}) -&gt; Text;&#10;answer(timeout) -&gt; ~&quot;Search timed out. Try again.&quot;;&#10;answer(_) -&gt; ~&quot;Search failed. Try again.&quot;.&#10;&#10;read(Q) -&gt;&#10;    process_flag(sensitive, true),&#10;    {ok, Timer} = timer:exit_after(1500, timeout),&#10;    Result = try {found, lookup(Q)}&#10;             catch _:_ -&gt; failed&#10;             after timer:cancel(Timer) end,&#10;    exit(Result).&#10;&#10;lookup(~&quot;fail&quot;) -&gt; error(offline);&#10;lookup(~&quot;timeout&quot;) -&gt; timer:sleep(3000), ~&quot;Too late&quot;;&#10;lookup(Q) -&gt;&#10;    timer:sleep(500),&#10;    Titles = [~&quot;Lake walk&quot;, ~&quot;Lake birds&quot;, ~&quot;Hill walk&quot;],&#10;    case [T || T &lt;- Titles, binary:match(T, Q) =/= nomatch] of&#10;        [] -&gt; ~&quot;No matches.&quot;;&#10;        Matches -&gt; lists:join(~&quot;, &quot;, Matches)&#10;    end.&#10;&#10;render(#{query := Q, text := Text}) -&gt;&#10;    zev_html:render(?Form(#{id =&gt; ~&quot;titles&quot;, &#39;data-zev-change&#39; =&gt; ~&quot;search&quot;,&#10;        &#39;data-zev-submit&#39; =&gt; ~&quot;search&quot;}, [&#10;        ?Label(#{for =&gt; ~&quot;title&quot;}, ~&quot;Find a note&quot;),&#10;        ?Input(#{id =&gt; ~&quot;title&quot;, name =&gt; ~&quot;q&quot;, value =&gt; Q, maxlength =&gt; ~&quot;80&quot;}),&#10;        ?P(#{role =&gt; ~&quot;status&quot;}, Text)&#10;    ])).&#10;</code></pre></div>
+<p>Run <code>bin/zev server --port 4000</code> from <code>fieldnotes/</code>. Open <a href="http://127.0.0.1:4000/search">the search page</a>.</p>
+<ol>
+<li>Type <code>Lake</code> and immediately replace it with <code>Hill</code>. Expect “Looking for Hill…” followed by “Hill walk”. Clear the field to ignore the pending answer.</li>
+<li>Enter <code>fail</code> for an error or <code>timeout</code> to let the timer stop the read. Then enter <code>Lake</code>. Expect “Lake walk, Lake birds”. Matching is case sensitive.</li>
+</ol>
+<h3 id="keep-only-the-latest-request">Keep only the latest request</h3>
+<p><code>spawn_monitor/1</code> starts a worker and gives the component a <a href="/zev-docs/docs/glossary/#monitor">monitor</a>. When the worker exits, Erlang delivers its exit reason in a <code>DOWN</code> message. Here a successful exit carries a small result. The component checks both the process ID and the monitor reference so an unrelated message cannot finish the search.</p>
+<p>The component keeps one running read and the newest input. If the input changes, <code>search_again</code> tells <code>handle_info/2</code> to ignore the old answer and start the latest search. Intermediate searches never start. The new answer can still wait for the old read. The 1.5 second timer starts <strong>per running read</strong>.</p>
+<p>The worker has its own timer and no link to the component. On disconnect the pending request disappears. The active read can finish or time out. A fresh mount cannot receive its answer, though <a href="#limits">draft recovery</a> can start a new search. Use this pattern only for reads. Never replay a save.</p>
+<h3 id="adapt-it-to-a-database">Adapt it to a database</h3>
+<p>Borrow the <a href="/zev-docs/docs/state/#limits">pool connection</a> inside the worker. Killing a borrower retires the connection. Usually let it return normally and ignore the obsolete answer. Bound the query and result size. Allow time for checkout and the database operation before the worker timeout. In <code>lookup/1</code>, turn a successful response into display text. For <code>{error, busy}</code> or <code>{error, unavailable}</code>, call <code>error(Reason)</code> with <code>busy</code> or <code>unavailable</code>. The worker catches the error and the page shows “Search failed. Try again.”</p>
+<p>For private data, use <a href="#limits">current access checks</a>. Scope the query to the signed-in user. Recheck permission before displaying the result and clear it when access changes. If permissions can change and return, track a <a href="/zev-docs/docs/glossary/#grant">grant</a> with the request. Keep private records out of exit reasons.</p>
+<h2 id="shared">Share updates across tabs</h2>
+<p>A service dashboard counts every request. Each tab watches one feed and only needs the latest count. Use <code>zev_events</code> to wake readers, add <code>zev_batch</code> when updates come in bursts, and use <code>zev_presence</code> if you also need to know who is watching. All three modules come with <code>zev_web</code>. In the source preview they also work independently through <a href="/zev-docs/docs/channels/#server">channels</a>. Live keeps its usual POST and event stream.</p>
+<p><strong>Source checkout.</strong> These examples use the current Ze'ev source. From the repository root with OTP 28, run <code>rebar3 compile</code>, then <code>erl -pa _build/default/lib/*/ebin</code>. Paste each block once in the same fresh Erlang shell. The shell plays both the counter and a connected tab so you can see the order of operations.</p>
+<h3 id="watch-one-feed">Watch one feed</h3>
+<p>A <a href="/zev-docs/docs/glossary/#topic">topic</a> identifies the data that changed. Subscribe <strong>before</strong> the first read so a change during the read can wake you. The last line returns <code>10</code>.</p>
+<div class="code-block"><div class="code-label">Erlang shell · start watching Edge</div><pre tabindex="0"><code>{ok, _} = application:ensure_all_started(zev_web).&#10;Counts = #{edge =&gt; 10, api =&gt; 20}.&#10;{ok, Signal, _Hub} = zev_events:subscribe([{requests, edge}]).&#10;maps:get(edge, Counts).&#10;</code></pre></div>
+<p>In a Live app, subscribe in <code>mount/1</code> only when <code>Ctx.live.connected</code> is true. Keep <code>Signal</code> in the component state. A process can have one subscription covering 1–16 distinct topics. The web application already starts the notifier.</p>
+<h3 id="group-refreshes">Group refreshes</h3>
+<p>Count two requests and send one notification. With <code>zev_batch:new(mailbox)</code>, the first <code>mark/1</code> sends a message to the counter's own <a href="/zev-docs/docs/glossary/#mailbox">mailbox</a>. An ordinary Erlang server handles requests already waiting there before it reaches that message. Here the shell records both requests before handling the message. Expect <code>12</code> at the end.</p>
+<div class="code-block"><div class="code-label">Erlang shell · record both requests and refresh once</div><pre tabindex="0"><code>First = Counts#{edge := 11}.&#10;{wait, Window} = zev_batch:mark(zev_batch:new(mailbox)).&#10;Latest = First#{edge := 12}.&#10;{wait, Pending} = zev_batch:mark(Window).&#10;{flush, Idle} = receive&#10;    {timeout, _, zev_batch} = Tick -&gt; zev_batch:handle_info(Tick, Pending)&#10;after 1000 -&gt; error(missing_flush)&#10;end.&#10;ok = zev_events:publish({requests, edge}).&#10;receive&#10;    zev_events_changed -&gt; ok = zev_events:acknowledge(Signal)&#10;after 1000 -&gt; error(missing_update)&#10;end.&#10;maps:get(edge, Latest).&#10;</code></pre></div>
+<p>In an app, commit each request and reply separately. Keep the returned batch in the counter's state, even on <code>wait</code>. Pass <code>{timeout, Ref, zev_batch}</code> to <code>zev_batch:handle_info/2</code> in that same process. On <code>flush</code>, publish once for each affected topic. Keep that set of topics in your own state and clear it after publishing. Keep <a href="/zev-docs/docs/channels/#grants">access changes</a> separate.</p>
+<p>Choose the timing by changing only the argument to <code>new</code>. Mailbox grouping adds no fixed delay and sets no maximum refresh rate. A quiet counter may publish every change. Use <code>zev_batch:new(20)</code> to wait 20 ms from the first change, <code>zev_batch:new(16, leading)</code> to announce the first change immediately and group later ones, or <code>zev_batch:new(0)</code> to announce every change.</p>
+<p>The reader handles <code>zev_events_changed</code> in its own <code>handle_info/2</code>. Acknowledge <strong>before</strong> rereading. Until then, multiple publications share one wakeup. The notification carries no data or history.</p>
+<h3 id="switch-without-reconnecting">Switch without reconnecting</h3>
+<p>After checking that the viewer may read the API feed, replace the topics and immediately read its count. Expect <code>20</code>.</p>
+<div class="code-block"><div class="code-label">Erlang shell · switch from Edge to API</div><pre tabindex="0"><code>ok = zev_events:replace(Signal, [{requests, api}]).&#10;maps:get(api, Latest).&#10;</code></pre></div>
+<p>Keep the same signal. A notification from Edge might already be on its way. Acknowledge it and read the <strong>current</strong> feed. If replacement returns <code>{error, unavailable}</code>, keep the old selection. A subscription ends when its owner or the notifier exits. A standalone subscriber can monitor the returned hub process and subscribe again after restart.</p>
+<h3 id="notice-when-a-tab-leaves">Notice when a tab leaves</h3>
+<p>Try this block independently. A <a href="/zev-docs/docs/glossary/#process">process</a> stands in for a tab. Its process identifier (PID) stays the same when the feed changes. The dashboard keeps one <a href="/zev-docs/docs/glossary/#monitor">monitor</a> for that PID.</p>
+<div class="code-block"><div class="code-label">Erlang shell · track the last feed and departure</div><pre tabindex="0"><code>Tab = spawn(fun() -&gt; receive close -&gt; ok end end).&#10;Watching = zev_presence:put(Tab, edge, zev_presence:new()).&#10;Switched = zev_presence:put(Tab, api, Watching).&#10;Tab ! close.&#10;{Tab, LastFeed, Remaining} = receive&#10;    {&#39;DOWN&#39;, _, process, Tab, _} = Exit -&gt; zev_presence:down(Exit, Switched)&#10;after 1000 -&gt; error(missing_departure)&#10;end.&#10;{LastFeed, map_size(Remaining)}.&#10;</code></pre></div>
+<p>Expect <code>{api, 0}</code>. The owner can now refresh the API viewer count. In a server, take the PID from the caller, store the returned map, and ignore unrelated monitor messages. Call <code>zev_presence:remove/2</code> if the tab leaves while its process stays alive. Two tabs can belong to one person. Neither presence nor batching needs a running web server.</p>
+<p>These updates stay on one Erlang node. Keep records in storage if they must survive a restart. For a complete application with a shared record and private drafts, see the <a href="/zev-docs/docs/live-member-editor/">Live member editor</a>. Exit the shell with <code>q().</code>.</p>
+<h2 id="rows">Update a list without resending every row</h2>
+<p>A support inbox has 120 tickets. A colleague moves the last one to the top while you type a reply. Keep the ticket's ID stable so the browser can keep your draft with the right ticket. Pass the new order to <code>zev_live:rows/3</code>. Live can reuse rendered rows and send the browser only the new text and instructions to copy unchanged parts.</p>
+<p><strong>Source checkout.</strong> From the repository root, run <code>rebar3 compile</code>, then <code>erl -pa _build/default/lib/*/ebin</code>. Try two tickets in the Erlang shell.</p>
+<div class="code-block"><div class="code-label">Erlang shell · reorder the inbox</div><pre tabindex="0"><code>Tickets = [{7, ~&quot;Call Ada&quot;}, {8, ~&quot;Fix &lt;search&gt;&quot;}].&#10;Draw = fun({Id, Title}) -&gt;&#10;    zev_html:render(zev_html:element(li, #{id =&gt; &lt;&lt;&quot;ticket-&quot;, (integer_to_binary(Id))/binary&gt;&gt;}, Title))&#10;end.&#10;List = fun(Ordered) -&gt;&#10;    Items = [{Id, Ticket} || {Id, _} = Ticket &lt;- Ordered],&#10;    Rows = zev_live:rows({inbox, agent}, Items, Draw),&#10;    iolist_to_binary(zev_html:render(zev_html:element(ul, zev_html:raw(Rows))))&#10;end.&#10;List(lists:reverse(Tickets)).&#10;</code></pre></div>
+<p>Expect ticket 8 before ticket 7. The title contains <code>&amp;lt;search&amp;gt;</code> in the HTML because the row renderer escaped it. Only pass trusted, already rendered markup to <code>zev_html:raw/1</code>.</p>
+<p>In your component's <code>render/1</code>, use the body of <code>List</code> with the current authorized tickets. The shell just renders HTML. In a connected worker, Live remembers the last inputs and result for each key. Give each list its own scope, the first argument. The example assumes one inbox and one audience. For private tickets include the workspace, viewer and current grant in that scope. Recheck access before building the list, even when the key already exists.</p>
+<ul>
+<li>Use a unique key for each ticket and a unique HTML ID for each row. Put all display data in the input, including available actions. The row function must return the same HTML for the same input and captured values.</li>
+<li>Change the order to move a ticket. Omit a ticket to remove it. A new key inserts a row. Insert each rendered block intact, in call order. The browser still receives a complete fragment in <code>zev:updating</code>.</li>
+<li>Keep a normal list comprehension for small lists or when most rows change together. The cache costs memory in each worker. The component can use up to 2,048 rows across all lists within the ordinary rendering budget. See <code>h(zev_live, rows, 3).</code> for the cache limits.</li>
+</ul>
+<p>For an ordinary Erlang process that owns its own cache, try <code>h(zev_live_rows, render, 3).</code> in the same shell. Neither API requires channels or a shared cache service. Serve the matching Live client to enable range copies. Older clients continue to receive ordinary updates.</p>
 <h2 id="limits">Limits</h2>
 <p>A browser can request any declared ID. For a private component use <code>#{module =&gt; Module, authorize =&gt; fun allowed/1}</code> as the value for that ID. Check current permission whenever the callback runs and again as part of the write. Losing permission clears that component. Losing the session ends access to all of them.</p>
 <p>One stream carries updates for the document. Each component has its own process, event order and access checks. A crash remounts just that component. A replacement that fails to mount or crashes within five seconds of the first failure stays unavailable until reload.</p>
@@ -373,7 +436,6 @@
 <li><a href="/zev-docs/docs/fieldnotes-live/">Fieldnotes, a live greeting</a> uses a single component as the body of an ordinary template.</li>
 <li><a href="/zev-docs/docs/live-member-editor/">Live member editor</a> separates a private draft from a shared saved summary.</li>
 <li>In the Erlang shell, try <code>h(zev_live, components, 2).</code> and <code>h(zev_live, component, 1).</code></li>
-<li><a href="https://github.com/hegyessy/zev_ui">Zev UI</a> is a separate component library with controls and form helpers.</li>
 </ul>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
@@ -388,7 +450,7 @@
     <aside class="on-this-page">
       <p>On this page</p>
       <nav aria-label="On this page">
-        <a href="#add">Add it</a><a href="#use">Use it</a><a href="#limits">Limits</a><a href="#next">Go further</a>
+        <a href="#add">Add it</a><a href="#use">Use it</a><a href="#slow-reads">Keep typing during a slow search</a><a href="#shared">Share updates across tabs</a><a href="#limits">Limits</a><a href="#next">Go further</a>
       </nav>
     </aside>
   </div>

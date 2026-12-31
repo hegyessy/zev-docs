@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -313,7 +322,7 @@
       </header>
       <div class="article-body"><p>Build <code>tasknotes</code>: Alice and Bob sign in with local usernames and passwords, then create, search, edit, and delete their own todos. Accounts and todos survive a restart; browser sessions stay in memory, so restarting signs everyone out. Your app owns account verification and access rules; Ze'ev supplies sessions, browser protection, and record storage.</p>
 <h2 id="prerequisites">Before you start</h2>
-<p>Complete <a href="/zev-docs/docs/getting-started/">Your first app</a> and use OTP 28 or newer. Building the SQLite adapter requires a C compiler. Keep the CLI and every Ze'ev dependency on the same release tag, including the generated app's existing dependencies.</p>
+<p>Complete <a href="/zev-docs/docs/getting-started/">Your first app</a> and use OTP 28 or newer. Building the SQLite adapter requires a C compiler. Keep the CLI and every Ze'ev dependency on the same version, including the generated app's existing dependencies.</p>
 <p>Start with a new app and an empty database. The example makes usernames permanent account identifiers: lowercase ASCII names such as <code>alice</code> and <code>bob</code>. It has operator-created accounts, with no public registration, password recovery, account deletion, or username changes. Follow the steps locally before configuring <a href="/zev-docs/docs/https-deployment/">HTTPS</a> for hosting.</p>
 <h2 id="generate">Generate the resource</h2>
 <p>Run these commands from your projects folder. The preview prints the files it would create; the second generator command writes them:</p>
@@ -322,7 +331,7 @@
 <h2 id="setup">Install storage and password verification</h2>
 <p>Resource generation adds sessions, CSRF, the model store and SQLite. Check that each package below appears once in your dependencies.</p>
 <p>Keep all Ze’ev packages on the same version. Password verification uses the maintained OTP <code>crypto</code> application: PBKDF2-HMAC-SHA-256 with 600,000 iterations, a random 16-byte salt, and a 32-byte result. The database stores the encoded result and its parameters, never the original password.</p>
-<div class="code-block"><div class="code-label">rebar.config · generated storage and session dependencies</div><pre tabindex="0"><code>{zev_store, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_store&quot;}},&#10;{zev_sqlite, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_sqlite&quot;}},&#10;{zev_session, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_session&quot;}},&#10;{zev_csrf, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_csrf&quot;}}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · generated storage and session dependencies</div><pre tabindex="0"><code>{zev_store, &quot;~&gt; 0.11.1&quot;},&#10;{zev_sqlite, &quot;~&gt; 0.11.1&quot;},&#10;{zev_session, &quot;~&gt; 0.11.1&quot;},&#10;{zev_csrf, &quot;~&gt; 0.11.1&quot;}&#10;</code></pre></div>
 <p>Replace the list inside the <code>applications</code> entry in <code>src/tasknotes.app.src</code>, retaining its generated name, version, and other metadata:</p>
 <div class="code-block"><div class="code-label">src/tasknotes.app.src · applications entry</div><pre tabindex="0"><code>[kernel, stdlib, crypto, zev, zev_store, zev_sqlite, zev_session, zev_csrf]&#10;</code></pre></div>
 <details class="explainer"><summary>Create the password and account modules</summary>
@@ -373,7 +382,7 @@ and login routes outside.</p>
 <h2 id="accounts">Create Alice and Bob before serving</h2>
 <p>Create the development configuration, then update <code>rebar.config</code> so the development shell and packaged release both load it. Replace the generated <code>shell</code> and <code>relx</code> entries with the complete entries below; keep the other settings. Add <code>data/</code> to <code>.gitignore</code>.</p>
 <div class="code-block"><div class="code-label">config/sys.config · complete file</div><pre tabindex="0"><code>[{tasknotes, [{database, &quot;data/development.sqlite3&quot;}]},&#10; {mnesia, [{dir, &quot;data/sessions&quot;}]}].&#10;</code></pre></div>
-<div class="code-block"><div class="code-label">rebar.config · shell and relx configuration</div><pre tabindex="0"><code>{shell, [{apps, [tasknotes]}, {config, &quot;config/sys.config&quot;}]}.&#10;{relx, [&#10;    {release, {tasknotes, &quot;0.1.0&quot;}, [sasl, tasknotes]},&#10;    {vm_args, &quot;config/vm.args&quot;},&#10;    {sys_config, &quot;config/sys.config&quot;},&#10;    {dev_mode, false},&#10;    {include_erts, true},&#10;    {include_src, false}&#10;]}.&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · shell and relx configuration</div><pre tabindex="0"><code>{shell, [{apps, [tasknotes]}, {config, &quot;config/sys.config&quot;}]}.&#10;{relx, [&#10;    {release, {tasknotes, &quot;0.1.0&quot;}, [sasl, tasknotes]},&#10;    {vm_args, &quot;config/vm.args&quot;},&#10;    {overlay, [{copy, &quot;config/cookie.sh&quot;, &quot;bin/hooks/cookie.sh&quot;}]},&#10;    {extended_start_script_hooks, [{pre_start, [{custom, &quot;hooks/cookie.sh&quot;}]}]},&#10;    {sys_config, &quot;config/sys.config&quot;},&#10;    {dev_mode, false},&#10;    {include_erts, true},&#10;    {include_src, false}&#10;]}.&#10;</code></pre></div>
 <p>With the server stopped, run <code>bin/zev build</code>. Open an operator shell with the development configuration. It loads the application code without starting the HTTP server:</p>
 <div class="code-block terminal"><div class="code-label">Terminal · tasknotes/</div><pre tabindex="0"><code>rebar3 shell --config config/sys.config --apps crypto&#10;</code></pre></div>
 <p>At the Erlang prompt, install the fresh database and create Alice and Bob. End the expression with its period:</p>
@@ -409,8 +418,8 @@ and login routes outside.</p>
 <p>Repeat the two-browser journey against the release. To stop the foreground release, open a second terminal in <code>tasknotes/</code>, run <code>export RELX_CONFIG_PATH=&quot;$PWD/config/release.config&quot;</code>, then <code>_build/prod/rel/tasknotes/bin/tasknotes stop</code>. Restart with the foreground command in the original terminal, where <code>RELX_CONFIG_PATH</code> is still exported. Sign in again and check that its own saved todos remain. Keep the same database configuration and node identity for setup, account creation, startup, and control; see <a href="/zev-docs/docs/releases/#start-identify-and-stop">release control</a>.</p>
 <h2 id="durable">Keep local accounts signed in</h2>
 <p>Stop the running release or development server before changing the app. To keep Alice signed in after a restart, use <code>zev_session_mnesia</code>. This stores sessions in Mnesia. Accounts and todos remain in SQLite. The browser must keep its cookie.</p>
-<p>In <code>tasknotes/rebar.config</code>, add this entry to <code>deps</code> at the same release tag as the other Ze'ev dependencies, then add <code>zev_session_mnesia</code> to the <code>applications</code> list in <code>src/tasknotes.app.src</code>:</p>
-<div class="code-block"><div class="code-label">rebar.config · additional deps entry</div><pre tabindex="0"><code>{zev_session_mnesia, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_session_mnesia&quot;}}&#10;</code></pre></div>
+<p>In <code>tasknotes/rebar.config</code>, add this entry to <code>deps</code> at the same version as the other Ze'ev dependencies, then add <code>zev_session_mnesia</code> to the <code>applications</code> list in <code>src/tasknotes.app.src</code>:</p>
+<div class="code-block"><div class="code-label">rebar.config · additional deps entry</div><pre tabindex="0"><code>{zev_session_mnesia, &quot;~&gt; 0.11.1&quot;}&#10;</code></pre></div>
 <p>In <code>src/tasknotes.erl</code>, replace <code>store =&gt; memory,</code> in <code>config/0</code> and replace the existing <code>children/0</code> function. Keep both the SQLite pool and the session worker under supervision.</p>
 <div class="code-block"><div class="code-label">src/tasknotes.erl · sessions store entry</div><pre tabindex="0"><code>store =&gt; {zev_session_mnesia, tasknotes_browser_sessions},&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">src/tasknotes.erl · replace children/0</div><pre tabindex="0"><code>children() -&gt;&#10;    [zev_pool:child_spec(tasknotes_db, tasknotes_db:options()),&#10;     zev_session_mnesia:child_spec(#{table =&gt; tasknotes_browser_sessions})].&#10;</code></pre></div>
@@ -426,7 +435,6 @@ and login routes outside.</p>
 <p>This walkthrough uses local HTTP. Before public use, follow <a href="/zev-docs/docs/https-deployment/">HTTPS deployment</a>, set <code>development_http =&gt; false</code> in <code>src/tasknotes.erl</code> before packaging, set <code>APP_ORIGIN</code> to the public HTTPS origin, and arrange persistent database storage and <a href="/zev-docs/docs/database-operations/#backups">backups</a>. Configure rate limits at your public entrance to limit repeated login attempts. Adapting an existing store requires a deliberate <a href="/zev-docs/docs/database-operations/#schema-changes">schema change</a>; do not run this fresh-store setup over existing data.</p>
 <p>To save the same private todos on a PostgreSQL server, continue with <a href="/zev-docs/docs/postgresql-app/">Private todos in PostgreSQL</a>. It keeps application-owned sign-in and shows verified database connections, migrations, and a release using the same saved records.</p>
 <p>To use a Supabase project URL and API key for persistence, continue with <a href="/zev-docs/docs/supabase/">Private todos with Supabase</a>. Its alternative keeps application-owned accounts; its default uses confirmed Supabase email/password accounts.</p>
-<p>Contributor evidence: <a href="https://github.com/hegyessy/zev/blob/main/docs/reviews/authentication-2026-10-08.md">implementation decisions and local verification</a>.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
         <a href="/zev-docs/docs/live-member-editor/"><span>← Previous</span>Live member editor</a>

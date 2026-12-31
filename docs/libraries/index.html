@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/" aria-current="page"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/" aria-current="page">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -319,10 +328,13 @@
 <tr><td><code>zev_cli</code></td><td>Project scaffolding and rebar3 command shortcuts.</td><td><a href="/zev-docs/docs/cli/">Guide</a></td></tr>
 <tr><td><code>zev_router</code></td><td>Independent HTTP method/path matching.</td><td><a href="/zev-docs/docs/routing/">Guide</a></td></tr>
 <tr><td><code>zev_http</code></td><td>Request/response helpers and functional middleware; <code>zev_form</code> casts declared form fields and prepares redisplay.</td><td><a href="/zev-docs/docs/routing/">Guide</a></td></tr>
-<tr><td><code>zev_web</code></td><td>Web composition, ordinary form feedback with <code>zev_enhance</code>, and the Cowboy adapter.</td><td><a href="/zev-docs/docs/how-it-works/">Guide</a></td></tr>
+<tr><td><code>zev_web</code></td><td>Web composition, ordinary form feedback with <code>zev_enhance</code>, and the Cowboy adapter.</td><td><a href="/zev-docs/docs/how-it-works/">Guide</a> · <a href="/zev-docs/docs/live-components/#shared">Shared updates</a></td></tr>
+<tr><td><code>zev_channels</code></td><td>OTP-only memberships, requests and current views. Includes <code>zev_events</code>, <code>zev_batch</code> and <code>zev_presence</code>. Source preview.</td><td><a href="/zev-docs/docs/channels/#server">Channels</a></td></tr>
+<tr><td><code>zev_relay</code></td><td>Combine topic changes into one outstanding notification per peer. Source preview.</td><td><a href="/zev-docs/docs/channels/#peers">Server notifications</a></td></tr>
+<tr><td><code>zev_tracker</code></td><td>Monitor local connections and expire remote membership with <code>zev_replica</code>. Source preview.</td><td><a href="/zev-docs/docs/channels/#peers">Shared presence</a></td></tr>
+<tr><td><code>zev_websocket</code></td><td>Optional Cowboy adapter for JSON clients. Source preview.</td><td><a href="/zev-docs/docs/channels/">WebSocket protocol</a></td></tr>
 <tr><td><code>zev_view</code></td><td><a href="/zev-docs/docs/glossary/#page-module">Page callbacks</a>, <a href="/zev-docs/docs/glossary/#engine">renderer</a> adapters, and <a href="/zev-docs/docs/glossary/#layout">layouts</a>.</td><td><a href="/zev-docs/docs/views/">Guide</a></td></tr>
 <tr><td><code>zev_live</code></td><td>Live components with independent processes, draft recovery and one browser stream.</td><td><a href="/zev-docs/docs/live-components/">Guide</a></td></tr>
-<tr><td><code>zev_ui</code></td><td>Optional native controls, workspaces and contextual tasks for Ze'ev pages; maintained and released in its own repository.</td><td><a href="https://github.com/hegyessy/zev_ui">Repository</a></td></tr>
 <tr><td><code>zev_html</code></td><td>Build HTML trees from Erlang values, check them and render escaped HTML.</td><td><a href="/zev-docs/docs/html/">Guide</a></td></tr>
 <tr><td><code>zev_mustache</code></td><td>Mustache renderer adapter for zev_view.</td><td><a href="/zev-docs/docs/templates/">Guide</a></td></tr>
 <tr><td><code>zev_markdown</code></td><td>Static Markdown <a href="/zev-docs/docs/glossary/#template">templates</a> and metadata.</td><td><a href="/zev-docs/docs/markdown/">Guide</a></td></tr>
@@ -347,13 +359,13 @@
 <tr><td><code>zev_tailwind</code></td><td>Standalone Tailwind CSS build integration.</td><td><a href="/zev-docs/docs/tailwind/">Guide</a></td></tr>
 </tbody></table></div>
 <h2 id="install">Install a library</h2>
-<p>Requires Erlang/OTP 28+, <a href="/zev-docs/docs/glossary/#rebar3">rebar3</a>, Git, and <a href="/zev-docs/docs/installation/#download">repository access</a>. For a complete new app, use <a href="/zev-docs/docs/getting-started/">Your first app</a>.</p>
+<p>Requires Erlang/OTP 28+ and <a href="/zev-docs/docs/glossary/#rebar3">rebar3</a>. For a complete new app, use <a href="/zev-docs/docs/getting-started/">Your first app</a>.</p>
 <p>In a generated app, preview the setup you need. For example, run <code>bin/zev add html --dry-run</code> from the app folder. If the plan looks right, run <code>bin/zev add html</code> and then <code>bin/zev build</code>.</p>
 <p>See the setup commands for <a href="/zev-docs/docs/cli/#add-libraries">sessions, data or HTML</a>, <a href="/zev-docs/docs/cli/#add-live">Live components</a>, <a href="/zev-docs/docs/cli/#add-content">content</a>, <a href="/zev-docs/docs/cli/#add-export">static export</a> and <a href="/zev-docs/docs/cli/#add-tailwind">Tailwind</a>. For a standalone Erlang project, install just the libraries you use.</p>
 <ol>
-<li>Add the dependency below to your project's <code>rebar.config</code>, preserving existing entries. <code>git_subdir</code> selects a library folder in a Git repository; the tag selects its release.</li>
+<li>Add the dependency below to your project's <code>rebar.config</code>, preserving existing entries. The requirement accepts compatible fixes to that release. If the project was not made with <code>zev new</code>, also copy the <code>{hex, ...}</code> entry from an app that was. It holds the package registry's address and public key.</li>
 </ol>
-<div class="code-block"><div class="code-label">rebar.config · router-only example</div><pre tabindex="0"><code>{deps, [&#10;    {zev_router, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;        {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_router&quot;}}&#10;]}.&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · router-only example</div><pre tabindex="0"><code>{deps, [&#10;    {zev_router, &quot;~&gt; 0.11.1&quot;}&#10;]}.&#10;</code></pre></div>
 <ol start="2">
 <li>Add <code>zev_router</code> to <code>applications</code> in <code>src/your_app.app.src</code>. This list declares runtime dependencies; <code>rebar.config</code> declares where to fetch them.</li>
 </ol>
@@ -362,7 +374,7 @@
 <li>From your project folder, run <code>rebar3 compile</code>. It downloads and builds the router; successful completion makes it available to your code.</li>
 <li>Commit <code>rebar.config</code>, your <code>.app.src</code>, and generated <code>rebar.lock</code> with your project. The lockfile records exact versions. Ignore <code>_build/</code>, which holds dependencies and compiled files.</li>
 </ol>
-<p>For another library, change the dependency name, <code>apps/LIBRARY</code> folder, and runtime application entry. Use the same release tag for all Ze'ev libraries.</p>
+<p>For another library, change the dependency name and runtime application entry. Use the same version for all Ze'ev libraries.</p>
 <h2 id="router">A router on its own</h2>
 <p>From your router-only project folder, run <code>rebar3 shell</code>, then paste:</p>
 <div class="code-block"><div class="code-label">Erlang shell</div><pre tabindex="0"><code>%% In an Erlang shell with zev_router loaded:&#10;Router = zev_router:compile([&#10;    {&lt;&lt;&quot;GET&quot;&gt;&gt;, &lt;&lt;&quot;/hello/:name&quot;&gt;&gt;, greeting}&#10;]).&#10;zev_router:match(Router, &lt;&lt;&quot;GET&quot;&gt;&gt;, &lt;&lt;&quot;/hello/Ada&quot;&gt;&gt;).&#10;%% Returns: {ok, greeting, #{&lt;&lt;&quot;name&quot;&gt;&gt; =&gt; &lt;&lt;&quot;Ada&quot;&gt;&gt;}}&#10;</code></pre></div>
@@ -451,7 +463,7 @@
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
         <a href="/zev-docs/docs/cli/"><span>← Previous</span>Command line</a>
-        <a class="next" href="/zev-docs/docs/configuration/"><span>Next →</span>Configuration</a>
+        <a class="next" href="/zev-docs/docs/channels/"><span>Next →</span>Channels and WebSocket</a>
       </nav>
       <footer>
         <a href="/zev-docs/docs/development/#troubleshooting">Troubleshooting</a>

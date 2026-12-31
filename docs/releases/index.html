@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -326,17 +335,23 @@
 <p>Keep database files outside folders replaced during updates. For generated resources, follow <a href="#database">Database in a release</a> below.</p>
 <h2 id="stable-local-identity">Stable local identity</h2>
 <p>A <strong>node identity</strong> names a running Erlang system. Generated apps include <code>config/vm.args</code>; replace <code>your_app</code> with your app’s name:</p>
-<div class="code-block"><div class="code-label">config/vm.args</div><pre tabindex="0"><code>-sname your_app@localhost&#10;-kernel inet_dist_use_interface {127,0,0,1}&#10;-setcookie your_app&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">config/vm.args</div><pre tabindex="0"><code>-sname your_app@localhost&#10;-kernel inet_dist_use_interface {127,0,0,1}&#10;</code></pre></div>
 <p>This fixes the name at <code>your_app@localhost</code> and keeps Erlang control connections local. Run control commands on the same machine or inside the same container. Website access is configured separately.</p>
-<p>If this file is missing, add it and include this entry in the existing <code>relx</code> list in <code>rebar.config</code>, then rebuild:</p>
-<div class="code-block"><div class="code-label">rebar.config · relx entry</div><pre tabindex="0"><code>{vm_args, &quot;config/vm.args&quot;},&#10;</code></pre></div>
+<p>A <strong>cookie</strong> is the password for that control connection. <code>config/cookie.sh</code> creates a random one in <code>~/.erlang.cookie</code> before the first start, readable only by the user running the release. Run control commands as the same user. Give the release its own user account on a shared server, with a home folder it can write to.</p>
+<p>The first start prints “No cookie is set or found” because the file does not exist yet. Control commands work once the app is running.</p>
+<p>If that user already has a <code>~/.erlang.cookie</code>, the release keeps it. Erlang’s own cookies can be worked out by others on the same machine. On a shared server, stop every Erlang program running as that user, delete the file, then start the release to get a stronger one.</p>
+<details class="explainer"><summary>If <code>config/vm.args</code> has a <code>-setcookie</code> line</summary><p>Stop the release with its current settings, delete the line, then rebuild and start it again. Other users on the machine can read a cookie set there in the process list.</p></details>
+<p>If either file is missing, add it. <code>config/cookie.sh</code> contains:</p>
+<div class="code-block"><div class="code-label">config/cookie.sh</div><pre tabindex="0"><code># Runs before the release starts. Erlang can create its own control cookie,&#10;# but another user on this machine could work out its value.&#10;(&#10;    cookie=&quot;$HOME/.erlang.cookie&quot;&#10;    [ ! -e &quot;$cookie&quot; ] || exit 0&#10;    umask 077&#10;    if new=&quot;$(mktemp &quot;$cookie.XXXXXX&quot;)&quot;; then&#10;        trap &#39;rm -f &quot;$new&quot;&#39; EXIT&#10;        od -An -N32 -tx1 /dev/urandom | tr -d &#39; \n&#39; &gt; &quot;$new&quot;&#10;        # A link never replaces a cookie that another release just created.&#10;        if [ &quot;$(wc -c &lt; &quot;$new&quot;)&quot; -eq 64 ] &amp;&amp; chmod 400 &quot;$new&quot; &amp;&amp;&#10;            { ln &quot;$new&quot; &quot;$cookie&quot; 2&gt;/dev/null || [ -e &quot;$cookie&quot; ]; }; then&#10;            exit 0&#10;        fi&#10;    fi&#10;    echo &quot;Cannot create $cookie. Give this user a home folder it can write to.&quot; &gt;&amp;2&#10;    exit 1&#10;)&#10;# The launcher looked for a cookie before this file existed. Without it,&#10;# &quot;daemon&quot; would wait forever for the app to answer.&#10;COOKIE=&quot;${COOKIE:-$(cat &quot;$HOME/.erlang.cookie&quot;)}&quot;&#10;</code></pre></div>
+<p>Include these entries in the existing <code>relx</code> list in <code>rebar.config</code>, then rebuild:</p>
+<div class="code-block"><div class="code-label">rebar.config · relx entries</div><pre tabindex="0"><code>{vm_args, &quot;config/vm.args&quot;},&#10;{overlay, [{copy, &quot;config/cookie.sh&quot;, &quot;bin/hooks/cookie.sh&quot;}]},&#10;{extended_start_script_hooks, [{pre_start, [{custom, &quot;hooks/cookie.sh&quot;}]}]},&#10;</code></pre></div>
 <h2 id="start-identify-and-stop">Start, identify, and stop</h2>
 <p>From your app folder, start with the packaged settings or an absolute configuration override:</p>
 <div class="code-block terminal"><div class="code-label">Terminal · app folder</div><pre tabindex="0"><code>export RELX_CONFIG_PATH=/absolute/path/release.config&#10;_build/prod/rel/your_app/bin/your_app foreground&#10;</code></pre></div>
 <p>Omit the <code>export</code> line when using packaged settings. In a second terminal in that folder, use the same configuration:</p>
 <div class="code-block terminal"><div class="code-label">Second terminal · app folder</div><pre tabindex="0"><code>export RELX_CONFIG_PATH=/absolute/path/release.config&#10;_build/prod/rel/your_app/bin/your_app rpc erlang node&#10;_build/prod/rel/your_app/bin/your_app rpc os getpid&#10;_build/prod/rel/your_app/bin/your_app stop&#10;</code></pre></div>
 <p>Before stopping, check that the reported node and operating-system process ID identify your release. <code>stop</code> waits for orderly shutdown; the website should become unavailable. For <code>fieldnotes</code>, the command is <code>_build/prod/rel/fieldnotes/bin/fieldnotes stop</code>. A release started with <code>console</code> also accepts <code>q().</code>.</p>
-<details class="explainer"><summary>Overriding control settings</summary><p>If using <code>VMARGS_PATH</code>, supply the same absolute path for database setup, startup, and control. The control client’s <code>RELX_COOKIE</code> must match the running system’s <code>-setcookie</code> value; this shared value authenticates Erlang control connections.</p></details>
+<details class="explainer"><summary>Overriding control settings</summary><p>If using <code>VMARGS_PATH</code>, supply the same absolute path for database setup, startup, and control. Leave <code>RELX_COOKIE</code> unset so control commands read the same cookie file as the release.</p></details>
 <h2 id="database">Database in a release</h2>
 <p>A generated resource uses SQLite. Set <code>ZEV_DATABASE</code> to an absolute filename on persistent storage that the release can write. Use the same path for setup and startup. Otherwise the development default, <code>data/development.sqlite3</code>, depends on the current working directory.</p>
 <p>For a fresh database, stop the app and all other processes using the file. From the app folder, replace the example path and <code>your_app</code> with your own values. Use an installed CLI matching your release.</p>

@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -314,7 +323,7 @@
       <div class="article-body"><p>Give each member a saved name and let a page read it after a restart. A <strong>store</strong> is the handle your Erlang code passes to a database operation. A supervised pool lends one to a request and takes it back when the request finishes.</p>
 <h2 id="add">Add it</h2>
 <p>The <a href="/zev-docs/docs/fieldnotes-records/">Fieldnotes tutorial</a> generates the model, database module and pages together. To wire storage by hand, use OTP 28 or newer and a C compiler. From your projects folder, run <code>zev new your_app</code>, then <code>cd your_app</code> and <code>bin/zev add data</code>. The last command adds the two dependencies and runtime applications shown below. Edit these two entries yourself only for a manual install.</p>
-<div class="code-block"><div class="code-label">rebar.config · inside deps</div><pre tabindex="0"><code>{zev_store, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_store&quot;}},&#10;{zev_sqlite, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_sqlite&quot;}}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · inside deps</div><pre tabindex="0"><code>{zev_store, &quot;~&gt; 0.11.1&quot;},&#10;{zev_sqlite, &quot;~&gt; 0.11.1&quot;}&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">src/your_app.app.src · applications entry</div><pre tabindex="0"><code>{applications, [kernel, stdlib, zev, zev_store, zev_sqlite]},&#10;</code></pre></div>
 <p>Declare the model and choose the database file.</p>
 <div class="code-block"><div class="code-label">src/your_app_member.erl</div><pre tabindex="0"><code>-module(your_app_member).&#10;-behaviour(zev_model).&#10;-export([schema/0]).&#10;&#10;schema() -&gt;&#10;    #{table =&gt; members, fields =&gt; #{name =&gt; #{type =&gt; text, required =&gt; true}}}.&#10;</code></pre></div>
@@ -331,6 +340,7 @@
 <p>Connections open in the background. At the Erlang prompt, <code>zev_pool:status(your_app_db).</code> should eventually show <code>{ok, #{idle =&gt; 1, borrowed =&gt; 0}}</code> between requests. If it reports <code>{error, {migration_required, Steps}}</code>, stop the app with <code>q().</code>, review the plan and run the offline setup above. Startup checks the schema without changing it. For a release, set <code>ZEV_DATABASE</code> to the same absolute filename for setup and startup.</p>
 <p><code>zev_pool:run/2</code> returns <code>{error, busy}</code> immediately when every connection is borrowed. By default the pool has one connection. The middleware above turns a pool error into HTTP 503. Keep the work short and use the handle only in the calling process. The lease ends when the callback returns. After five seconds by default, the pool retires an overdue connection even if the caller is still running.</p>
 <p>For brief bursts of requests, <code>zev_pool:run(your_app_db, #{wait =&gt; 50}, Fun)</code> waits up to 50 milliseconds for a free connection. Up to 128 callers can queue in arrival order. A full queue or expired wait returns <code>{error, busy}</code>. Startup errors return immediately. The lease has its own timeout. If permissions can change while you wait, check them inside the callback before reading or writing the record. The pool calls <code>Fun</code> at most once, and <code>Fun</code> can itself return <code>{error, busy}</code>. Check the saved state before retrying a write.</p>
+<p>For <a href="/zev-docs/docs/live-components/#slow-reads">a Live search</a>, let an obsolete read return its connection while the component accepts new input. If the borrower dies, the pool retires that connection and opens a replacement. Repeatedly killing borrowers can leave the next search without a connection.</p>
 <h2 id="next">Go further</h2>
 <p>Learn about <a href="/zev-docs/docs/database-operations/">schema changes and backups</a>, <a href="/zev-docs/docs/models/">models</a> and <a href="/zev-docs/docs/postgresql/">PostgreSQL</a>.</p>
 </div>

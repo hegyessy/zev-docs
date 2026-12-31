@@ -81,7 +81,7 @@
     <a href="/zev-docs/docs/forms/"
       data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
     <a href="/zev-docs/docs/live-components/"
-      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Add it Use it Limits Go further">Live components</a>
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
     <a href="/zev-docs/docs/middleware/"
       data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
     <a href="/zev-docs/docs/sessions/"
@@ -150,6 +150,8 @@
       data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
     <a href="/zev-docs/docs/libraries/"
       data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/"
       data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
     <a href="/zev-docs/docs/glossary/"
@@ -195,6 +197,10 @@
       data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/"
       data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -271,6 +277,7 @@
     <summary>Reference</summary>
     <a href="/zev-docs/docs/cli/">Command line</a>
     <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
     <a href="/zev-docs/docs/configuration/">Configuration</a>
     <a href="/zev-docs/docs/glossary/">Glossary</a>
     <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
@@ -295,6 +302,8 @@
     <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
     <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
   </details>
 </nav>
 
@@ -316,17 +325,15 @@ One holds the draft in each browser. The other shows the latest saved name
 and team to everyone. You’ll try a competing save and revoke access while
 both browsers are connected.</p>
 <p>Use OTP 28 or newer. Start with <a href="/zev-docs/docs/getting-started/">Your first app</a> if
-you have yet to run a generated app. <a href="/zev-docs/docs/html/">HTML views</a> explains the HTML helpers.
-<a href="https://github.com/hegyessy/zev_ui">Zev UI</a>, a separately maintained component library, builds on
-this scenario with brandable controls and integrated form helpers.</p>
+you have yet to run a generated app. <a href="/zev-docs/docs/html/">HTML views</a> explains the HTML helpers.</p>
 <h2 id="create">Create the application</h2>
 <p>In your projects folder, create a fresh application.</p>
 <div class="code-block terminal"><div class="code-label">Terminal</div><pre tabindex="0"><code>zev new live_members&#10;cd live_members&#10;</code></pre></div>
 <p>The remaining paths are relative to <code>live_members/</code>. In <code>rebar.config</code>, add these
-entries to the existing <code>deps</code> list. Use the same release tag for every Ze'ev
+entries to the existing <code>deps</code> list. Use the same version for every Ze'ev
 dependency, including <code>zev</code>, <code>zev_cli</code>, and <code>zev_dev</code>. Keep
 <code>{minimum_otp_vsn, &quot;28&quot;}</code>.</p>
-<div class="code-block"><div class="code-label">rebar.config · additional dependencies</div><pre tabindex="0"><code>{zev_live, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_live&quot;}},&#10;{zev_html, {git_subdir, &quot;git@github.com:hegyessy/zev.git&quot;,&#10;    {tag, &quot;v0.10.0&quot;}, &quot;apps/zev_html&quot;}}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · additional dependencies</div><pre tabindex="0"><code>{zev_live, &quot;~&gt; 0.11.1&quot;},&#10;{zev_html, &quot;~&gt; 0.11.1&quot;}&#10;</code></pre></div>
 <p><code>zev_live</code> brings its web, session, and CSRF dependencies. <code>zev_html</code> is separate.
 A component can return any HTML iodata, the Erlang representation of nested
 binaries and byte lists. This example uses <code>zev_html</code> to escape member values safely.
@@ -399,7 +406,9 @@ actor and CSRF token. These are ordinary application map keys.</p>
 <code>Ctx.live.connected</code> distinguishes them. <code>Ctx.live.region</code> holds the binary
 ID. Keep mounts safe to repeat. The connected summary subscribes before
 reading the saved record. Its <code>handle_info/2</code> rereads current data after
-a notification. It needs no <code>handle_event/3</code>. The editor needs no
+a notification. For changing feeds, grouping notifications and tracking
+departures, see <a href="/zev-docs/docs/live-components/#shared">Share updates across tabs</a>.
+The summary needs no <code>handle_event/3</code>. The editor needs no
 <code>handle_info/2</code>.</p>
 <p><code>data-zev-change=&quot;validate&quot;</code> sends current text fields when they change.
 <code>data-zev-submit=&quot;save&quot;</code> submits the current fields, including edits that have
@@ -594,8 +603,8 @@ a document capture listener also receives them. Their detail includes the
 connection, <code>epoch</code> (browser lifetime), and region ID; patch events include
 the render version.</p>
 <p><code>zev:updating</code> runs synchronously just before reconciliation.
-Its <code>detail.fragment</code> is the detached next render. A controller such as Zev UI's
-split pane uses this event to merge active separator attributes into matching elements before a live patch. This preserves an active gesture without hiding
+Its <code>detail.fragment</code> is the detached next render. A split-pane
+controller uses this event to merge active separator attributes into matching elements before a live patch. This preserves an active gesture without hiding
 server updates. Controllers must leave server-owned content and removal
 authoritative. Do not retain the fragment or change it asynchronously.
 <code>zev:patched</code> runs immediately after reconciliation, before draft cleanup and
@@ -698,7 +707,7 @@ multipart overhead when choosing an upload limit. When raising <code>max_connect
 also align the listener's <code>max_connections</code> (default 1024) and the <code>zev_web</code>
 application environment's <code>max_subscribers</code> (default 1024), which bounds the
 notification service's subscribed processes. Reserve room for ordinary HTTP
-connections and other stream subscribers. Restart after changing these settings.
+connections and other stream subscribers. In the <a href="/zev-docs/docs/channels/">channels preview</a>, setting <code>max_subscribers</code> on <code>zev_channels</code> takes precedence. Restart after changing these settings.
 See <a href="/zev-docs/docs/configuration/">Configuration</a> for listener configuration. Raising a
 file limit alone cannot bypass the total request or listener limit. Connection quotas apply per node. Measure capacity with your workload.</p>
 <h3 id="client">Client implementation and maintenance</h3>
