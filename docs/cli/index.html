@@ -207,6 +207,8 @@
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/"
       data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/"
+      data-search="release-0-15-0 Release 0.15.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -313,6 +315,7 @@
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -348,7 +351,7 @@
 <p>Adds Tailwind to an existing app. <code>--dry-run</code> previews changes. It asks whether to enable the Preflight browser reset when run in a terminal; Enter means No. <code>--preflight</code> and <code>--no-preflight</code> choose without prompting, including previews. Noninteractive runs default to no reset. Edit <code>assets/tailwind.css</code> afterward; see <a href="/zev-docs/docs/tailwind/">setup requirements</a>.</p>
 <pre tabindex="0"><code>zev add tailwind --dry-run</code></pre>
 <h3 id="add-channels">add channels</h3>
-<p><code>zev add channels [--dry-run]</code> adds <code>zev_channels</code> and <code>zev_websocket</code> to dependencies and OTP applications using the existing framework pin. The generators require the 0.14.0 CLI and matching application packages.</p>
+<p><code>zev add channels [--dry-run]</code> adds <code>zev_channels</code> and <code>zev_websocket</code> to dependencies and OTP applications using the existing framework pin. The generators require the 0.15.0 CLI and matching application packages.</p>
 <h3 id="add-live">add live</h3>
 <p><code>zev add live [--dry-run]</code></p>
 <p>Adds <code>zev_live</code>, <code>zev_html</code>, browser sessions and CSRF support to a recognizable generated app, retaining compatible existing session settings, static configuration and view layout. Adds <code>fun zev_live:assets/0</code> to static includes once. Preview the atomic file plan with <code>--dry-run</code>; repeating setup preserves compatible configuration. Custom or conflicting configuration is refused before changes, with manual steps. Keep the CLI and all framework dependencies on the same version. See <a href="/zev-docs/docs/live-components/">Live components</a>.</p>
@@ -400,6 +403,7 @@ wait &quot;$server_pid&quot;
 <p>An app that still uses Git dependencies has its release tags listed by <code>git ls-remote --tags</code> instead. That request has 15 seconds to finish and never asks for credentials on the terminal. An askpass program your editor or build server configured (a helper that answers for a password on Git's behalf) still runs, within the same 15 seconds. The command then says whether Git ran out of time, needed credentials, or failed another way. If it needs credentials, add your SSH key to <code>ssh-agent</code> or set up a Git credential helper, confirm with <code>git ls-remote --tags</code>, and rerun.</p>
 <p><code>--dry-run</code> prints the plan without changing dependency files or running rebar3 upgrade/tests. A project launcher with no cached CLI may first bootstrap its pinned CLI, as with generator previews. Both commands evaluate a trusted project's <code>rebar.config.script</code> to see the same dependencies as rebar3; the script is executable project code.</p>
 <p>Expect a coordinated plan, rebar3 output, and review/commit instructions. A failed dependency update says why, for example the exit status of <code>rebar3 upgrade</code>, and restores the original files; failing app tests keep the upgrade and print recovery steps. If a file cannot be restored, the others still are: the command names the files it could not restore, saves their original content in a <code>.zev-upgrade-backup-*</code> folder, and prints the command that puts each one back. Until you run those, the app mixes original and upgraded files. A declared <code>.zev</code> <code>build_root</code> (including <code>build_root=.</code>), <code>project_app_dirs</code>, branch/ref/path dependencies, ambiguous edits, mixed repository URLs, and downgrades are refused before changing dependency files. These source-based setups use Git or manual dependency edits. A fully current app exits successfully without changes.</p>
+<p>Keep framework dependencies in top-level <code>deps</code>. Move them out of profiles before upgrading or switching to the registry. Other publishers' packages with a <code>zev_</code> prefix are left alone. Both commands require an active registry release for every direct framework package when selecting a package version. Retired versions are excluded even when requested explicitly.</p>
 <h3 id="registry">registry</h3>
 <p><code>zev registry [VERSION] [--dry-run]</code></p>
 <p>Moves an app from Git release tags to versions from the package registry. It rewrites the declared Ze'ev dependencies, adds the registry's address and public key to <code>rebar.config</code>, refreshes the launchers in <code>bin/</code> and <code>rebar.lock</code>, and runs the app's tests. Run it with the installed <code>zev</code>.</p>

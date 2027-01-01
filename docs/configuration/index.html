@@ -207,6 +207,8 @@
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/"
       data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/"
+      data-search="release-0-15-0 Release 0.15.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -313,6 +315,7 @@
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -342,7 +345,7 @@
 <tr><td><code>startup_log</code></td><td><code>true</code></td><td>Boolean; announces the actual URL after successful startup.</td></tr>
 <tr><td><code>middleware</code></td><td><code>[]</code></td><td>List of two-argument <a href="/zev-docs/docs/glossary/#middleware">middleware</a> functions, in execution order.</td></tr>
 <tr><td><code>early_errors</code></td><td><code>text</code></td><td>Choose <code>json</code> for 408 and 413 during body reads. Pair with <code>fun zev_api:framework_error/1</code> for routing errors and exceptions.</td></tr>
-<tr><td><code>error_handler</code></td><td><code>false</code></td><td>A one-argument handler can render routing errors and recovered exceptions. A map such as <code>#{404 =&gt; ~"404"}</code> selects templates by HTTP status. Other errors keep their default responses. See <a href="/zev-docs/docs/development/#error-pages">application error pages</a>.</td></tr>
+<tr><td><code>error_handler</code></td><td><code>false</code></td><td>A one-argument handler can render routing errors and recovered exceptions. A map such as <code>#{404 =&gt; ~"404"}</code> selects templates by HTTP status. When the default renderer is Ze'ev Mustache, startup checks the configured error templates and binary layout against the loaded templates. Other errors keep their default responses. See <a href="/zev-docs/docs/development/#error-pages">application error pages</a>.</td></tr>
 <tr><td><code>cors</code></td><td><code>false</code></td><td>Disabled or a <a href="/zev-docs/docs/glossary/#cors">CORS</a> policy map; requires <code>zev_cors</code>.</td></tr>
 <tr><td><code>sessions</code></td><td><code>false</code></td><td>Disabled or a <a href="#sessions">session settings map</a>.</td></tr>
 <tr><td><code>views</code></td><td>Map below</td><td><code>false</code> disables rendering; otherwise <a href="#files">view settings</a>.</td></tr>

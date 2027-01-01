@@ -207,6 +207,8 @@
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/"
       data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/"
+      data-search="release-0-15-0 Release 0.15.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -313,6 +315,7 @@
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -361,6 +364,7 @@
 </tr>
 </tbody>
 </table>
+<p>For routes that change state, use <code>zev:post/2</code>, <code>zev:put/2</code>, <code>zev:patch/2</code> or <code>zev:delete/2</code>. Each accepts a binary path and a handler that takes one request context. Use <a href="/zev-docs/docs/sessions/">browser middleware</a> for session-backed forms.</p>
 <p>A fixed map is built when <code>routes/0</code> runs, even during inspection. Put database lookups inside the callback. A template can also read <code>{{params.name}}</code> <a href="/zev-docs/docs/small-sites/#another">without a callback</a>.</p>
 <p>Create the health handler in <code>src/fieldnotes_api.erl</code>.</p>
 <div class="code-block"><div class="code-label">src/fieldnotes_api.erl</div><pre tabindex="0"><code>-module(fieldnotes_api).&#10;-export([health/1]).&#10;&#10;health(_Ctx) -&gt;&#10;    zev_http:json(#{status =&gt; &lt;&lt;&quot;ok&quot;&gt;&gt;}).&#10;</code></pre></div>
@@ -374,7 +378,7 @@
 <h3 id="context">Read the request</h3>
 <p>The handler receives a map describing one request, called the context.</p>
 <div class="code-block"><div class="code-label">Erlang · the context for GET /hello/Ada</div><pre tabindex="0"><code>#{&#10;    request =&gt; #{method =&gt; &lt;&lt;&quot;GET&quot;&gt;&gt;, path =&gt; &lt;&lt;&quot;/hello/Ada&quot;&gt;&gt;,&#10;                 headers =&gt; #{}, body =&gt; &lt;&lt;&gt;&gt;, query_string =&gt; &lt;&lt;&gt;&gt;},&#10;    params =&gt; #{&lt;&lt;&quot;name&quot;&gt;&gt; =&gt; &lt;&lt;&quot;Ada&quot;&gt;&gt;},&#10;    state =&gt; #{},&#10;    route =&gt; #{method =&gt; &lt;&lt;&quot;GET&quot;&gt;&gt;, path =&gt; &lt;&lt;&quot;/hello/:name&quot;&gt;&gt;}&#10;}&#10;</code></pre></div>
-<p><code>zev_http:param(~&quot;name&quot;, Ctx)</code> reads a captured value from <code>params</code>. Ze'ev decodes it once. Validate it in your handler. <code>state</code> holds values from middleware.</p>
+<p><code>zev_http:param(~&quot;name&quot;, Ctx)</code> reads a captured value from <code>params</code>. Ze'ev decodes it once and preserves the bytes. For example, <code>%FF</code> gives <code>&lt;&lt;255&gt;&gt;</code>. Before using a parameter as UTF-8 text or JSON, check that <code>unicode:characters_to_binary(Value)</code> returns a binary. Return 400 for an <code>error</code> or <code>incomplete</code> tuple. <code>state</code> holds values from middleware.</p>
 <h3 id="responses">Answer</h3>
 <p>A handler can set a status, add a header or redirect the browser.</p>
 <div class="code-block"><div class="code-label">Erlang · alternative return values</div><pre tabindex="0"><code>%% Alternative return values, not a sequence to execute:&#10;zev_http:text(&lt;&lt;&quot;Hello&quot;&gt;&gt;)&#10;zev_http:text(404, &lt;&lt;&quot;Not found&quot;&gt;&gt;)&#10;zev_http:json(#{name =&gt; &lt;&lt;&quot;Ada&quot;&gt;&gt;})&#10;zev_http:redirect(&lt;&lt;&quot;/members&quot;&gt;&gt;)&#10;zev_http:header(&lt;&lt;&quot;cache-control&quot;&gt;&gt;, &lt;&lt;&quot;no-store&quot;&gt;&gt;,&#10;    zev_http:text(&lt;&lt;&quot;Hello&quot;&gt;&gt;))&#10;</code></pre></div>
@@ -422,6 +426,7 @@
 </tr>
 </tbody>
 </table>
+<p>In route declarations and path helper patterns, literal segments cannot contain a space, <code>?</code>, <code>#</code> or <code>%</code>. Pass these characters in a parameter value so the helper encodes them.</p>
 <p>Paths are case-sensitive. Trailing and repeated slashes matter. One parameter captures one nonempty segment. The router has no wildcards, optional segments or automatic slash redirects. Duplicate shapes for one method fail at startup, even with different parameter names. The router rejects encoded slashes, backslashes, control bytes and dot segments. Paths allow 8192 bytes and 128 segments.</p>
 <p>By default, <code>zev_http:query/1</code> reports 414 above 8192 bytes and 400 for more than 128 fields, duplicate keys or malformed encoding.</p>
 <h2 id="next">Go further</h2>

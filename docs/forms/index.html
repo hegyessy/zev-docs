@@ -207,6 +207,8 @@
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/"
       data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/"
+      data-search="release-0-15-0 Release 0.15.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -313,6 +315,7 @@
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -333,7 +336,7 @@
 <h2 id="add">Add it</h2>
 <p>In a fresh <a href="/zev-docs/docs/getting-started/">generated app</a> named <code>fieldnotes</code>, stop the server and run <code>bin/zev add sessions --dry-run</code>, then <code>bin/zev add sessions</code>. This declares the session and CSRF dependencies and adds both to <code>applications</code> in <code>src/fieldnotes.app.src</code>.</p>
 <p>For manual setup, add <code>zev_session</code> and <code>zev_csrf</code> to <code>applications</code> yourself and include these dependencies.</p>
-<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_session, &quot;~&gt; 0.14.0&quot;},&#10;{zev_csrf, &quot;~&gt; 0.14.0&quot;}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_session, &quot;~&gt; 0.15.0&quot;},&#10;{zev_csrf, &quot;~&gt; 0.15.0&quot;}&#10;</code></pre></div>
 <p>Group the <a href="/zev-docs/docs/routing/#post"><code>zev:get</code> and <code>zev:post</code> routes</a> behind <code>zev:browser()</code>. This short module keeps just the home page and form. If you are following the Fieldnotes tutorial, use <a href="/zev-docs/docs/fieldnotes-forms/#page">the full application module</a> to keep your earlier routes.</p>
 <div class="code-block"><div class="code-label">src/fieldnotes.erl</div><pre tabindex="0"><code>-module(fieldnotes).&#10;-behaviour(zev_app).&#10;-export([routes/0, config/0]).&#10;&#10;routes() -&gt;&#10;    Preferences = zev_view:page(fieldnotes_preferences_page),&#10;    [zev:get(~&quot;/&quot;, zev_view:page(fieldnotes_home_page))] ++&#10;        zev_web:group([zev:browser()], [&#10;            zev:get(~&quot;/preferences&quot;, Preferences),&#10;            zev:post(~&quot;/preferences&quot;, Preferences)&#10;        ]).&#10;&#10;config() -&gt;&#10;    #{port =&gt; 4000,&#10;      views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;},&#10;      sessions =&gt; #{store =&gt; memory,&#10;          origin =&gt; &lt;&lt;&quot;http://127.0.0.1:4000&quot;&gt;&gt;,&#10;          development_http =&gt; true}}.&#10;</code></pre></div>
 <h2 id="use">Use it</h2>
@@ -364,7 +367,8 @@
 <p>The goal form shares the cents conversion. With <code>partial =&gt; true</code>, an omitted date stays absent and empty text clears it to <code>null</code>. A supplied date needs a positive amount. Check the combined values before saving a partial edit.</p>
 <p>On submit, pass the fresh fields and the server session's identity to <a href="https://github.com/hegyessy/zev/blob/main/experiments/ledger/ledger_transfer.erl">ledger_transfer:submit/3</a>. It calls the same validator again. Inside one transaction it checks the session generation, restricts rows to that owner, checks current funds and writes both records. A preview grants no permission to save. Try both forms with the <a href="/zev-docs/docs/database-operations/#opening-balances">offline ledger example</a>.</p>
 <h2 id="limits">Limits</h2>
-<p><code>zev_http:form/1</code> parses URL-encoded forms. It returns 400 for malformed input, duplicate names or more than 128 fields, 413 for bodies over 64 KiB and 415 for missing or unsupported content types. For uploads, see <a href="/zev-docs/docs/live-components/">live components</a>.</p>
+<p><code>zev_http:form/1</code> parses URL-encoded forms. It returns 400 for malformed input, duplicate names or more than 128 fields, 413 for bodies over 64 KiB and 415 for missing or unsupported content types. To lower the limits for a small form, use <code>zev_http:form(Ctx, #{max_bytes =&gt; 4096, max_fields =&gt; 8})</code>. The listener and CSRF middleware run first. Configure the middleware through <code>sessions =&gt; #{form =&gt; #{max_bytes =&gt; 98304, max_fields =&gt; 160, list_fields =&gt; [~&quot;tags&quot;]}}</code> in your browser configuration, or pass the same <code>form</code> option directly to <code>zev_csrf:middleware/1</code>. The listener body limit still applies.</p>
+<p>Read the parsed map from <code>state.form</code> on protected routes. With these options, one or more <code>tags</code> values produce a list in wire order. An absent field stays absent. Other names must be unique. The middleware removes the reserved <code>csrf</code> field and rejects a form token combined with a header token. The same parser options work with <code>zev_http:form/2</code> outside the middleware. For uploads, see <a href="/zev-docs/docs/live-components/">live components</a>.</p>
 <p>Casting saves nothing and grants no permission. Validate your application rules and check access before writing. Never persist a form with non-empty <code>errors</code>.</p>
 <p>Use <code>zev_form:cast(Fields, Input, #{partial =&gt; true})</code> when omission means “keep the stored value”. Merge converted attributes with the stored record and validate the result before saving. For redisplay, combine stored and submitted <code>values</code> so untouched fields remain visible.</p>
 <details class="explainer"><summary>Try a complete form and a partial edit in the Erlang shell</summary>

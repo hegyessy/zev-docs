@@ -207,6 +207,8 @@
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/"
       data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/"
+      data-search="release-0-15-0 Release 0.15.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -313,6 +315,7 @@
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -385,6 +388,7 @@
 </ol>
 <p>Both plans must fit in memory. For larger ledgers, adapt the example to use fixed owner ranges. Filter both the source query and the empty bank and entry checks to the same range, and give each range its own name. Each range commits separately. Keep writers stopped, verify completed ranges and resume at the first missing one. Restoring the verified backup rolls back the whole upgrade.</p>
 <p>To try the <a href="https://github.com/hegyessy/zev/blob/main/experiments/ledger/ledger_tests.erl">tests</a> on disposable SQLite databases, run <code>rebar3 compile</code> then <code>escript experiments/ledger/run</code> from the Ze'ev repository root. Expect the opening, rollback, stale plan and <a href="/zev-docs/docs/forms/#operations">transfer form</a> tests to pass.</p>
+<p>The <a href="https://github.com/hegyessy/zev/blob/main/experiments/ledger/README.md">ledger walkthrough</a> shows how to preview an allocation and load its history with the same account restrictions. Run <code>experiments/ledger/verify</code> for the standalone SQLite check. On macOS with Apple container 1.5+ running and OpenSSL installed, run <code>escript scripts/test_postgres --ledger</code> for the same checks on disposable PostgreSQL. Both use a second connection to check rollback and concurrent changes.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
         <a href="/zev-docs/docs/https-deployment/"><span>← Previous</span>HTTPS</a>

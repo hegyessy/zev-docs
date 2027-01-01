@@ -207,6 +207,8 @@
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/"
       data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/"
+      data-search="release-0-15-0 Release 0.15.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -313,6 +315,7 @@
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -331,7 +334,7 @@
       </header>
       <div class="article-body"><p>An Erlang service, a terminal client and a <a href="/zev-docs/docs/live-components/#shared">Live page</a> can share one board. Each user gets an authorized view. A command gets its own reply even when several updates arrive together.</p>
 <h2 id="start">Run the example</h2>
-<p>Use a checkout of Ze'ev 0.14.0. From its root with Erlang/OTP 28, rebar3 and a C compiler for SQLite, run these commands.</p>
+<p>Use a checkout of Ze'ev 0.15.0. From its root with Erlang/OTP 28, rebar3 and a C compiler for SQLite, run these commands.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · repository root</div><pre tabindex="0"><code>ZEV_TAILWIND_SKIP=1 rebar3 compile&#10;escript experiments/channels/run&#10;</code></pre></div>
 <p>Keep the server running. It prints a port and disposable credentials for a temporary board and game. In another terminal at the same directory run <code>node experiments/channels/independent.mjs</code> with Node.js 26. Paste the JSON after <code>RESULT</code> and send EOF (Control-D on macOS). Expect a PASS line for the HTTP read, board move and zone crossing. Type <code>stop</code> in the first terminal to delete the local data.</p>
 <p>The following steps implement the same exchange in any language with HTTP, JSON and <a href="/zev-docs/docs/glossary/#websocket">WebSocket</a> support. Use a fresh server. Replace PORT, READER and WRITER with the printed values.</p>
@@ -364,7 +367,7 @@
 <li>Other policy failures (1008) include no successful join within ten seconds, invalid or duplicate outstanding IDs, more than 256 text messages per server second, revoked access and missing <code>seen</code> for 15 seconds. Respond to pings every 25 seconds. The idle limit is 60 seconds.</li>
 </ul>
 <h2 id="tutorial">Move a card over HTTP and watch it live</h2>
-<p>One editor will move a card from <code>todo</code> to <code>doing</code>. A signed-in browser will show the change without polling. A second copy of the HTTP request will recover the same receipt. Use the 0.14.0 checkout for this walkthrough.</p>
+<p>One editor will move a card from <code>todo</code> to <code>doing</code>. A signed-in browser will show the change without polling. A second copy of the HTTP request will recover the same receipt. Use the 0.15.0 checkout for this walkthrough.</p>
 <p><strong>Start with the generated routes.</strong> In a new app with a matching CLI and runtime, run <code>bin/zev add channels</code>, <code>bin/zev g channel updates</code>, <code>bin/zev g api messages</code> and <code>bin/zev test</code>. Expect passing tests for both handlers. POST a JSON object with <code>&quot;message&quot;:&quot;hello&quot;</code> to <code>/api/messages</code> to get a byte count of 5. An empty object returns HTTP 422 with <code>fields.message</code> set to <code>expected_text</code>. The native socket at <code>/socket/updates</code> denies joins until you implement authentication and authorization. Use the <a href="/zev-docs/docs/cli/#generate-channel">CLI reference</a> for custom paths.</p>
 <p><strong>Run the finished board.</strong> The checkout includes the handlers, database, sessions and tests in <code>examples/board</code>. From the repository root with OTP 28, rebar3, a C compiler, Deno and OpenSSL installed, run the following commands. The test creates a disposable account, SQLite database and local HTTPS listener, then removes them. Look for the HTTP move test in both Chromium and WebKit.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · repository root</div><pre tabindex="0"><code>ZEV_TAILWIND_SKIP=1 rebar3 compile&#10;(cd tools/browser &amp;&amp; deno task browsers)&#10;examples/board/verify&#10;</code></pre></div>

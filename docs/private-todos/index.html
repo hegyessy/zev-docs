@@ -207,6 +207,8 @@
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/"
       data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/"
+      data-search="release-0-15-0 Release 0.15.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -313,6 +315,7 @@
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -340,7 +343,7 @@
 <h2 id="setup">Install storage and password verification</h2>
 <p>Resource generation adds sessions, CSRF, the model store and SQLite. Check that each package below appears once in your dependencies.</p>
 <p>Keep all Ze’ev packages on the same version. Password verification uses the maintained OTP <code>crypto</code> application: PBKDF2-HMAC-SHA-256 with 600,000 iterations, a random 16-byte salt, and a 32-byte result. The database stores the encoded result and its parameters, never the original password.</p>
-<div class="code-block"><div class="code-label">rebar.config · generated storage and session dependencies</div><pre tabindex="0"><code>{zev_store, &quot;~&gt; 0.14.0&quot;},&#10;{zev_sqlite, &quot;~&gt; 0.14.0&quot;},&#10;{zev_session, &quot;~&gt; 0.14.0&quot;},&#10;{zev_csrf, &quot;~&gt; 0.14.0&quot;}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · generated storage and session dependencies</div><pre tabindex="0"><code>{zev_store, &quot;~&gt; 0.15.0&quot;},&#10;{zev_sqlite, &quot;~&gt; 0.15.0&quot;},&#10;{zev_session, &quot;~&gt; 0.15.0&quot;},&#10;{zev_csrf, &quot;~&gt; 0.15.0&quot;}&#10;</code></pre></div>
 <p>Replace the list inside the <code>applications</code> entry in <code>src/tasknotes.app.src</code>, retaining its generated name, version, and other metadata:</p>
 <div class="code-block"><div class="code-label">src/tasknotes.app.src · applications entry</div><pre tabindex="0"><code>[kernel, stdlib, crypto, zev, zev_store, zev_sqlite, zev_session, zev_csrf]&#10;</code></pre></div>
 <details class="explainer"><summary>Create the password and account modules</summary>
@@ -428,7 +431,7 @@ and login routes outside.</p>
 <h2 id="durable">Keep local accounts signed in</h2>
 <p>Stop the running release or development server before changing the app. To keep Alice signed in after a restart, use <code>zev_session_mnesia</code>. This stores sessions in Mnesia. Accounts and todos remain in SQLite. The browser must keep its cookie.</p>
 <p>In <code>tasknotes/rebar.config</code>, add this entry to <code>deps</code> at the same version as the other Ze'ev dependencies, then add <code>zev_session_mnesia</code> to the <code>applications</code> list in <code>src/tasknotes.app.src</code>:</p>
-<div class="code-block"><div class="code-label">rebar.config · additional deps entry</div><pre tabindex="0"><code>{zev_session_mnesia, &quot;~&gt; 0.14.0&quot;}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · additional deps entry</div><pre tabindex="0"><code>{zev_session_mnesia, &quot;~&gt; 0.15.0&quot;}&#10;</code></pre></div>
 <p>In <code>src/tasknotes.erl</code>, replace <code>store =&gt; memory,</code> in <code>config/0</code> and replace the existing <code>children/0</code> function. Keep both the SQLite pool and the session worker under supervision.</p>
 <div class="code-block"><div class="code-label">src/tasknotes.erl · sessions store entry</div><pre tabindex="0"><code>store =&gt; {zev_session_mnesia, tasknotes_browser_sessions},&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">src/tasknotes.erl · replace children/0</div><pre tabindex="0"><code>children() -&gt;&#10;    [zev_pool:child_spec(tasknotes_db, tasknotes_db:options()),&#10;     zev_session_mnesia:child_spec(#{table =&gt; tasknotes_browser_sessions})].&#10;</code></pre></div>

@@ -207,6 +207,8 @@
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/"
       data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/"
+      data-search="release-0-15-0 Release 0.15.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -313,6 +315,7 @@
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
     <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
+    <a href="/zev-docs/docs/release-0-15-0/">Release 0.15.0</a>
   </details>
 </nav>
 
@@ -335,7 +338,7 @@
 <div class="code-block"><div class="code-label">src/fieldnotes_team_page.erl · render/1</div><pre tabindex="0"><code>render(Ctx) -&gt;&#10;    zev_view:template(Ctx, ~&quot;team&quot;).&#10;</code></pre></div>
 <p>Nested folders are fine: <code>~&quot;members/show&quot;</code> selects <code>priv/views/members/show.mustache</code>. While running <code>zev server</code> in development, saving the file reloads it. A packaged release uses its prepared templates; rebuild the release to update them.</p>
 <h2 id="use">Use it</h2>
-<p>Double braces display a value. A <code>#</code> tag opens a section that repeats for each item in a list, or shows once for any other value that is present. A <code>^</code> tag shows its section when the value is absent. Seven things count as absent: a missing field, <code>false</code>, <code>undefined</code>, <code>null</code>, <code>nil</code>, an empty list (<code>[]</code>) and empty text (<code>~&quot;&quot;</code>). Everything else is present, including <code>0</code> and an empty map. In double braces <code>false</code> displays as <code>false</code>; the other absent values display nothing.</p>
+<p>Double braces display a value. A <code>#</code> tag opens a section that repeats for each item in a list, or shows once for any other value that is present. A <code>^</code> tag shows its section when the value is absent. Seven things count as absent: a missing field, <code>false</code>, <code>undefined</code>, <code>null</code>, <code>nil</code>, an empty list (<code>[]</code>) and empty text (<code>~&quot;&quot;</code>). Everything else is present, including <code>0</code> and an empty map. A date tuple can open a section. To display it, format it as text in your handler first. In double braces <code>false</code> displays as <code>false</code>; the other absent values display nothing.</p>
 <div class="code-block"><div class="code-label">priv/views/team.mustache</div><pre tabindex="0"><code>&lt;h1&gt;{{data.team.name}}&lt;/h1&gt;&#10;&lt;p&gt;{{data.team.description}}&lt;/p&gt;&#10;&lt;ul&gt;&#10;  {{#data.team.members}}&#10;  &lt;li&gt;{{name}} — {{role}}&lt;/li&gt;&#10;  {{/data.team.members}}&#10;&lt;/ul&gt;&#10;</code></pre></div>
 <p>At <code>/teams/gardeners</code>, expect “Neighborhood gardeners” followed by a description and two list items. Inside <code>{{#data.team.members}}</code>, <code>{{name}}</code> and <code>{{role}}</code> refer to each member in turn. An empty list produces no list items. Add <code>{{^data.team.members}}No members yet.{{/data.team.members}}</code> after <code>&lt;/ul&gt;</code> to show a message in that case.</p>
 <p><code>data</code> holds what the page returned. <code>state</code> holds what <a href="/zev-docs/docs/middleware/">middleware</a> prepared for this request, and <code>params</code> holds captured path values. The <code>asset</code> helper, used as <code>{{#asset}}site.css{{/asset}}</code>, returns a file's public URL; <code>assets</code> holds its settings. Use <code>{{&gt; components/member_card}}</code> to include another template, as shown in <a href="/zev-docs/docs/components/">Components</a>.</p>
