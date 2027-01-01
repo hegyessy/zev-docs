@@ -201,6 +201,8 @@
       data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/"
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/"
+      data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -304,6 +306,7 @@
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -359,7 +362,7 @@ zev_passkey:keep(Ceremony, zev:html(Ctx, Form)).</code></pre></div></p>
         {error, _Reason} -&gt;
             zev_http:redirect(~"/welcome")
     end.</code></pre></div>
-<p>To sign in, wrap the form in <code>zev_passkey:get/3</code>. Look up the passkey named in the posted answer, check it and store the new counter.</p>
+<p>To sign in, create a ceremony with <code>zev_passkey:start()</code>, wrap the form in <code>zev_passkey:get/3</code> and save the ceremony with <code>zev_passkey:keep/2</code>. Reserve <code>start/1</code> for registration. Look up the passkey named in the posted answer, check it and store the new counter.</p>
 <div class="code-block"><div class="code-label">Signing in</div><pre tabindex="0"><code>sign_in(#{state := #{form := #{~"credential" := Credential}}} = Ctx) -&gt;
     maybe
         {ok, Id} ?= zev_passkey:credential_id(Credential),
@@ -370,7 +373,7 @@ zev_passkey:keep(Ceremony, zev:html(Ctx, Form)).</code></pre></div></p>
     else
         _ -&gt; zev_http:redirect(~"/welcome")
     end.</code></pre></div>
-<p>A ceremony lasts ten minutes. Use each challenge once. Renewing the session removes it, and showing the form again starts a new one. Refuse a new passkey whose <code>id</code> is already stored. In tests, <code>zev_webauthn_test</code> simulates a device and can supply both valid and invalid answers.</p>
+<p>A ceremony lasts ten minutes. Each verification attempt consumes the challenge before checking the answer. Show a fresh form after a failure. Renew the session on success. Refuse a new passkey whose <code>id</code> is already stored. In tests, <code>zev_webauthn_test</code> simulates a device and can supply both valid and invalid answers.</p>
 <p>Passkeys need JavaScript. Offer a recovery process if someone who loses every passkey should be able to regain access. Changing the site's host name orphans every passkey made under the old one. User verification is always required, and the make of device is not checked.</p>
 <h2 id="limits">Limits</h2>
 <p>The local tutorial creates accounts from an operator shell. Your app owns registration and recovery. Before public use, serve sign-in over <a href="/zev-docs/docs/https-deployment/">HTTPS</a> and limit repeated login attempts.</p>

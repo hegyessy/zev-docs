@@ -201,6 +201,8 @@
       data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/"
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/"
+      data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -304,6 +306,7 @@
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -365,7 +368,7 @@
 <ol>
 <li>Add the dependency below to your project's <code>rebar.config</code>, preserving existing entries. The requirement accepts compatible fixes to that release. If the project was not made with <code>zev new</code>, also copy the <code>{hex, ...}</code> entry from an app that was. It holds the package registry's address and public key.</li>
 </ol>
-<div class="code-block"><div class="code-label">rebar.config · router-only example</div><pre tabindex="0"><code>{deps, [&#10;    {zev_router, &quot;~&gt; 0.11.1&quot;}&#10;]}.&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · router-only example</div><pre tabindex="0"><code>{deps, [&#10;    {zev_router, &quot;~&gt; 0.12.0&quot;}&#10;]}.&#10;</code></pre></div>
 <ol start="2">
 <li>Add <code>zev_router</code> to <code>applications</code> in <code>src/your_app.app.src</code>. This list declares runtime dependencies; <code>rebar.config</code> declares where to fetch them.</li>
 </ol>

@@ -201,6 +201,8 @@
       data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/"
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/"
+      data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -304,6 +306,7 @@
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -323,7 +326,7 @@
       <div class="article-body"><p>Publish a Markdown article at <code>/blog/welcome</code> using your site's layout. Ze'ev takes the browser title from the article's first top-level <code>#</code> heading. You can also place the same article inside a Mustache card.</p>
 <h2 id="add">Add it</h2>
 <p>From your projects folder run <code>zev new garden</code>, then <code>cd garden</code>. Add <code>zev_markdown</code> to <code>deps</code> in <code>rebar.config</code> at the same version as the rest of Ze'ev. Add <code>zev_markdown</code> to the <code>applications</code> list in <code>src/garden.app.src</code>.</p>
-<div class="code-block"><div class="code-label">rebar.config · additional dependency entry</div><pre tabindex="0"><code>{zev_markdown, &quot;~&gt; 0.11.1&quot;}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · additional dependency entry</div><pre tabindex="0"><code>{zev_markdown, &quot;~&gt; 0.12.0&quot;}&#10;</code></pre></div>
 <p>In <code>src/garden.erl</code>, add <code>engines</code> to the existing <code>views</code> map in <code>config/0</code>. This registers a renderer, a module that turns files into HTML, under the name <code>markdown</code>. Keep the IP setting and existing layout. Mustache remains the default for templates and layouts.</p>
 <div class="code-block"><div class="code-label">src/garden.erl · merge into config/0</div><pre tabindex="0"><code>config() -&gt;&#10;    #{views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;,&#10;        engines =&gt; #{markdown =&gt; {zev_markdown, #{}}}}}.&#10;</code></pre></div>
 <h2 id="use">Use it</h2>
@@ -342,7 +345,8 @@
 <p>Start the address at the beginning of the text, after whitespace or after an opening parenthesis. Use lowercase <code>http://</code> or <code>https://</code> and a dotted ASCII domain ending in at least two letters, such as <code>garden.example</code>. Bare email and <code>www.</code> addresses stay plain. Code spans, code blocks and existing links keep their meaning. With <code>trusted_html</code> enabled, documents containing raw HTML skip automatic linking to avoid nested links.</p>
 <h2 id="limits">Limits</h2>
 <p>Use Markdown for developer-owned files. Visitor-written Markdown is unsupported. Embedded HTML is escaped by default. Enabling <code>trusted_html</code> lets HTML through without sanitizing it. Links may be relative, anchors, <code>http</code>, <code>https</code> or <code>mailto</code>.</p>
-<p>Headings receive generated IDs. Use <code>## Heading {#my-id}</code> to keep an anchor stable when its wording changes. Default loading limits are 1 MiB per file, 16 MiB in total and five seconds per file.</p>
+<p>Headings receive generated IDs. Use <code>## Heading {#my-id}</code> to keep an anchor stable when its wording changes. Loading allows 1 MiB per file, 16 MiB in total and five seconds per file. Link-heavy pages can reach the time or memory limit before the size limit. Break up very long lines and split large pages.</p>
+<p>For a single UTF-8 document, <code>zev_markdown:compile/2</code> applies the same 1 MiB and five-second limits. Custom front matter parsers run in the worker and must return at most 1 MiB of UTF-8 body text. Pass required state explicitly.</p>
 <p>Loading a file does not create a route. Declare each page's address yourself, or use a <a href="/zev-docs/docs/content-collections/">content collection</a> to publish a folder. To use another rendering library, write an <a href="/zev-docs/docs/adapters/#write">adapter</a>.</p>
 <h2 id="next">Go further</h2>
 <ul>

@@ -201,6 +201,8 @@
       data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/"
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/"
+      data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -304,6 +306,7 @@
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -327,6 +330,8 @@
   <span>Ze’ev on 127.0.0.1:4000</span>
 </div></figure>
 <h2 id="1-keep-the-apps-listener-private">1. Keep the app's listener private</h2>
+<p>For Live, limit simultaneous streams per client address at your trusted proxy, for example to 16 per address. Count across cookies and use the address observed at the trusted edge. Allow for shared networks. Live reserves one eighth of the node limit (rounded down) for requests where your authentication middleware assigns a verified integer or nonempty binary <code>user_id</code> in <code>state</code>. Never copy that value from client input. Keep checking access in each component. See <a href="/zev-docs/docs/live-member-editor/#limits">Live limits</a>.</p>
+<p>Rate-limit requests that start new sessions at the proxy. For example, begin with ten new form or token requests per minute per client address and tune for shared networks. Budget total new sessions over the idle lifetime below the store capacity. The memory store defaults to 10,000 sessions and 30 minutes idle. When full it refuses new sessions with 503.</p>
 <p>The session <a href="/zev-docs/docs/glossary/#origin">origin</a> must match the browser’s public HTTPS address, without a path or trailing slash. Ze'ev does not derive it from <code>Host</code> or forwarded headers.</p>
 <p><code>127.0.0.1</code> allows a proxy on the same machine to reach the app. Keep port 4000 closed to public connections. A proxy elsewhere needs a private network connection restricted to that proxy.</p>
 <p>For container packaging, follow <a href="/zev-docs/docs/docker/">Docker and containers</a>. A listener inside a container needs its container interface address; restrict access using the published host address or a private container network.</p>

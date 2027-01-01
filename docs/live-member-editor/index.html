@@ -201,6 +201,8 @@
       data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/"
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/"
+      data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -304,6 +306,7 @@
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -333,7 +336,7 @@ you have yet to run a generated app. <a href="/zev-docs/docs/html/">HTML views</
 entries to the existing <code>deps</code> list. Use the same version for every Ze'ev
 dependency, including <code>zev</code>, <code>zev_cli</code>, and <code>zev_dev</code>. Keep
 <code>{minimum_otp_vsn, &quot;28&quot;}</code>.</p>
-<div class="code-block"><div class="code-label">rebar.config · additional dependencies</div><pre tabindex="0"><code>{zev_live, &quot;~&gt; 0.11.1&quot;},&#10;{zev_html, &quot;~&gt; 0.11.1&quot;}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · additional dependencies</div><pre tabindex="0"><code>{zev_live, &quot;~&gt; 0.12.0&quot;},&#10;{zev_html, &quot;~&gt; 0.12.0&quot;}&#10;</code></pre></div>
 <p><code>zev_live</code> brings its web, session, and CSRF dependencies. <code>zev_html</code> is separate.
 A component can return any HTML iodata, the Erlang representation of nested
 binaries and byte lists. This example uses <code>zev_html</code> to escape member values safely.
@@ -638,6 +641,11 @@ configuration.</p>
 <td><code>max_connections</code></td>
 <td><code>256</code></td>
 <td>Streams admitted per node</td>
+</tr>
+<tr>
+<td><code>max_anonymous_connections</code></td>
+<td><code>224</code></td>
+<td>Total minus one eighth rounded down. Set a positive value up to the total.</td>
 </tr>
 <tr>
 <td><code>max_connections_per_session</code></td>

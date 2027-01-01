@@ -201,6 +201,8 @@
       data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/"
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/"
+      data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -304,6 +306,7 @@
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -347,14 +350,17 @@
 <p>Use positive integer request IDs through 9007199254740991, unique while outstanding in that slot. Match replies by slot and ID. Sequence numbers increase across the socket, so gaps in a slot are normal. Commands in different slots may finish in either order. The socket still shares its transport capacity.</p>
 <h2 id="recovery">Errors and recovery</h2>
 <ul>
-<li>A stale revision gets <code>{&quot;id&quot;:2,&quot;ok&quot;:false,&quot;error&quot;:&quot;conflict&quot;}</code>. Inspect fresh state. Expect <code>forbidden</code> for denied operations, <code>invalid</code> for malformed commands and <code>unavailable</code> at capacity. Wait before rejoining or retrying a rejected read. Allow at most 128 outstanding commands per slot.</li>
+<li>A stale revision gets <code>{&quot;id&quot;:2,&quot;ok&quot;:false,&quot;error&quot;:&quot;conflict&quot;}</code>. Inspect fresh state. Expect <code>forbidden</code> for denied operations, <code>invalid</code> for malformed commands and <code>unavailable</code> at capacity. Wait before rejoining or retrying a rejected read. Allow eight outstanding commands per slot and 16 pending requests across the socket, including joins.</li>
 <li>A failed named membership sends a message such as <code>{&quot;slot&quot;:&quot;tasks&quot;,&quot;ended&quot;:true}</code>. Discard its outstanding work. A failed default membership closes the connection (1011). A request times out after five seconds. Reconnect with increasing randomized delays, authenticate again and replace local state from a fresh join. A game rejoin creates a new boat.</li>
 <li>A missing reply leaves a write uncertain, including after leave. In the lab, replace <code>move</code> with <code>lose</code> to disconnect after commit. Rejoin and inspect the card before deciding what to do. Never automatically repeat a mutation. Reusing an ID can execute twice. To prove who committed, store an operation receipt with the write.</li>
 <li>Binary frames close with 1003, malformed JSON or duplicate keys with 1007 and input over 4,096 bytes with 1009 or a reset. Invalid output or a message over 65,536 bytes ends its named membership or closes the default connection (1011).</li>
-<li>Policy failures (1008) include no successful join within ten seconds, invalid or duplicate outstanding IDs, more than 256 text messages per server second, revoked access and missing <code>seen</code> for 15 seconds. Respond to pings every 25 seconds. The idle limit is 60 seconds.</li>
+<li>After three forbidden joins, another attempt closes the socket with 1008. A socket also allows at most 16 authentication attempts in any ten seconds, including successful joins. Limit new connections per client at your proxy and rate-limit identity checks across sockets.</li>
+<li>Other policy failures (1008) include no successful join within ten seconds, invalid or duplicate outstanding IDs, more than 256 text messages per server second, revoked access and missing <code>seen</code> for 15 seconds. Respond to pings every 25 seconds. The idle limit is 60 seconds.</li>
 </ul>
 <h2 id="server">Connect your application</h2>
 <p>From the checkout root run <code>examples/channels/verify</code> to test <a href="https://github.com/hegyessy/zev/tree/main/examples/channels">two isolated consumers</a>. For a known recipient, an ordinary Erlang send is enough. Use <code>zev_events</code> for local wakeups. Use <code>zev_channels</code> when each reader needs authorization, command replies and paced updates. Start the application and implement <code>authorize/3</code>, <code>init/3</code>, <code>view/1</code> and <code>handle_request/2</code>. Publish after committing. See <code>h(zev_channels).</code> in the compiled Erlang shell for the message shapes.</p>
+<p>Budget one subscriber per membership with <code>topics</code>, up to eight per socket. Add one for each Live stream and one for each subscribing component or other direct reader. A listener connection limit alone cannot size this pool. With the default 1,024 slots, channel workers can use 768 and each identity can use 32 across all connections on that node. The other 256 remain available to direct subscribers, including Live. Allow extra room for components.</p>
+<p>Set <code>max_subscribers</code>, <code>max_channel_subscribers</code> and <code>max_subscribers_per_identity</code> on <code>zev_channels</code> before startup. The channel default is three quarters of the total. The identity default is half the channel budget up to 32. Both round down with a minimum of one. Use a stable account identity across connections and token renewals. Different identities have separate limits.</p>
 <p>Add <code>zev_websocket</code> to serve other languages. Mount its Cowboy handler at <code>/v1</code> and implement <code>authenticate/1</code>. Keep identity and access checks fast. Recheck permissions where you commit writes. The lab uses temporary role tokens on loopback. Use TLS, finite send timeouts and individual credentials in deployment. Native clients may omit Origin. Browser origins get 403 unless you explicitly allow their exact origins in the handler's <code>origins</code> list. Origin checks alone cannot identify a user.</p>
 <p>To group refreshes across readers, use <a href="/zev-docs/docs/live-components/#shared">mailbox grouping</a> where the application saves changes. To group signals at one membership, return <code>window =&gt; mailbox</code> in the options from <code>init/3</code>. The default is zero, which handles each signal immediately.</p>
 <h2 id="snapshots">Share a snapshot with the right readers</h2>

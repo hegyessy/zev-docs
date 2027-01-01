@@ -201,6 +201,8 @@
       data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/"
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/"
+      data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -304,6 +306,7 @@
     <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
   </details>
 </nav>
 
@@ -323,7 +326,7 @@
       <div class="article-body"><p>Give each member a saved name and let a page read it after a restart. A <strong>store</strong> is the handle your Erlang code passes to a database operation. A supervised pool lends one to a request and takes it back when the request finishes.</p>
 <h2 id="add">Add it</h2>
 <p>The <a href="/zev-docs/docs/fieldnotes-records/">Fieldnotes tutorial</a> generates the model, database module and pages together. To wire storage by hand, use OTP 28 or newer and a C compiler. From your projects folder, run <code>zev new your_app</code>, then <code>cd your_app</code> and <code>bin/zev add data</code>. The last command adds the two dependencies and runtime applications shown below. Edit these two entries yourself only for a manual install.</p>
-<div class="code-block"><div class="code-label">rebar.config · inside deps</div><pre tabindex="0"><code>{zev_store, &quot;~&gt; 0.11.1&quot;},&#10;{zev_sqlite, &quot;~&gt; 0.11.1&quot;}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · inside deps</div><pre tabindex="0"><code>{zev_store, &quot;~&gt; 0.12.0&quot;},&#10;{zev_sqlite, &quot;~&gt; 0.12.0&quot;}&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">src/your_app.app.src · applications entry</div><pre tabindex="0"><code>{applications, [kernel, stdlib, zev, zev_store, zev_sqlite]},&#10;</code></pre></div>
 <p>Declare the model and choose the database file.</p>
 <div class="code-block"><div class="code-label">src/your_app_member.erl</div><pre tabindex="0"><code>-module(your_app_member).&#10;-behaviour(zev_model).&#10;-export([schema/0]).&#10;&#10;schema() -&gt;&#10;    #{table =&gt; members, fields =&gt; #{name =&gt; #{type =&gt; text, required =&gt; true}}}.&#10;</code></pre></div>
