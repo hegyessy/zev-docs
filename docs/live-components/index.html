@@ -205,6 +205,8 @@
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/"
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/"
+      data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -310,6 +312,7 @@
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -400,7 +403,7 @@
 <p>Borrow the <a href="/zev-docs/docs/state/#limits">pool connection</a> inside the worker. Killing a borrower retires the connection. Usually let it return normally and ignore the obsolete answer. Bound the query and result size. Allow time for checkout and the database operation before the worker timeout. In <code>lookup/1</code>, turn a successful response into display text. For <code>{error, busy}</code> or <code>{error, unavailable}</code>, call <code>error(Reason)</code> with <code>busy</code> or <code>unavailable</code>. The worker catches the error and the page shows “Search failed. Try again.”</p>
 <p>For private data, use <a href="#limits">current access checks</a>. Scope the query to the signed-in user. Recheck permission before displaying the result and clear it when access changes. If permissions can change and return, track a <a href="/zev-docs/docs/glossary/#grant">grant</a> with the request. Keep private records out of exit reasons.</p>
 <h2 id="shared">Share updates across tabs</h2>
-<p>A service dashboard counts every request. Each tab watches one feed and only needs the latest count. Use <code>zev_events</code> to wake readers, add <code>zev_batch</code> when updates come in bursts, and use <code>zev_presence</code> if you also need to know who is watching. All three modules come with <code>zev_web</code>. In the source preview they also work independently through <a href="/zev-docs/docs/channels/#server">channels</a>. Live keeps its usual POST and event stream.</p>
+<p>A service dashboard counts every request. Each tab watches one feed and only needs the latest count. Use <code>zev_events</code> to wake readers, add <code>zev_batch</code> when updates come in bursts, and use <code>zev_presence</code> if you also need to know who is watching. All three modules come with <code>zev_web</code>. They also work independently through <a href="/zev-docs/docs/channels/#server">channels</a>. Live keeps its usual POST and event stream.</p>
 <p><strong>Source checkout.</strong> These examples use the current Ze'ev source. From the repository root with OTP 28, run <code>rebar3 compile</code>, then <code>erl -pa _build/default/lib/*/ebin</code>. Paste each block once in the same fresh Erlang shell. The shell plays both the counter and a connected tab so you can see the order of operations.</p>
 <h3 id="watch-one-feed">Watch one feed</h3>
 <p>A <a href="/zev-docs/docs/glossary/#topic">topic</a> identifies the data that changed. Subscribe <strong>before</strong> the first read so a change during the read can wake you. The last line returns <code>10</code>.</p>

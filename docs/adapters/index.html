@@ -205,6 +205,8 @@
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/"
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/"
+      data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -310,6 +312,7 @@
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -333,8 +336,8 @@
 <h3 id="where">Available adapters</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Adapter behaviours"><table><thead><tr><th>Job</th><th>Behaviour</th><th>Supplied modules</th></tr></thead><tbody>
 <tr><td>Rendering</td><td><code>zev_renderer</code></td><td><code>zev_mustache</code>, <code>zev_markdown</code>, <code>zev_content</code></td></tr>
-<tr><td>Sessions</td><td><code>zev_session_store</code></td><td><code>zev_session_memory</code>, <code>zev_session_mnesia</code>, <a href="/zev-docs/docs/sessions/#redis"><code>zev_session_redis</code></a> (source preview)</td></tr>
-<tr><td>Records</td><td><code>zev_store_adapter</code></td><td><code>zev_sqlite</code>, <code>zev_postgres</code>, <a href="/zev-docs/docs/adapters/#libsql"><code>zev_libsql</code></a> (source preview)</td></tr>
+<tr><td>Sessions</td><td><code>zev_session_store</code></td><td><code>zev_session_memory</code>, <code>zev_session_mnesia</code>, <a href="/zev-docs/docs/sessions/#redis"><code>zev_session_redis</code></a></td></tr>
+<tr><td>Records</td><td><code>zev_store_adapter</code></td><td><code>zev_sqlite</code>, <code>zev_postgres</code>, <a href="/zev-docs/docs/adapters/#libsql"><code>zev_libsql</code></a></td></tr>
 </tbody></table></div>
 <p>Mustache is the initial renderer. Enabled sessions default to memory. Generated resources use SQLite.</p>
 <h2 id="choose">Choose an adapter</h2>
@@ -348,7 +351,7 @@
 <p>In an app directory, run <code>bin/zev add data</code>. It adds <code>zev_store</code> and <code>zev_sqlite</code>. Build with a C compiler installed. <a href="/zev-docs/docs/state/">Data stores</a> shows the model, supervised connection and explicit setup.</p>
 <p>SQLite uses a table per model, with typed columns and foreign keys. Call <code>zev_store:temporary(Models, Fun)</code> to run a test on a fresh database in memory. Use <a href="/zev-docs/docs/postgresql/">PostgreSQL</a> to share a database between servers.</p>
 <h3 id="libsql">Store member records on a libSQL server</h3>
-<p><strong>Source preview.</strong> Use the optional <code>zev_libsql</code> adapter to keep the same models, queries and transactions when the database runs on another machine. It uses the SQLite schema journal and needs no native SQLite driver in your app. Opening a new database does not copy your existing records.</p>
+<p>Use the optional <code>zev_libsql</code> adapter to keep the same models, queries and transactions when the database runs on another machine. It uses the SQLite schema journal and needs no native SQLite driver in your app. Opening a new database does not copy your existing records.</p>
 <p>Start with a fresh, disposable database on a single writable libSQL server that supports Hrana 3 and enforces foreign keys. Set <code>LIBSQL_URL</code> to its HTTPS origin, for example <code>https://db.example.org</code>. Omit paths, credentials and query strings. Set <code>LIBSQL_TOKEN</code> in the server environment that starts Erlang. Pass the variable name in the options so the token stays out of the source. For local tests only, HTTP works on <code>127.0.0.1</code> and localhost names.</p>
 <p>From the Ze'ev source directory with OTP 28 and rebar3, run <code>rebar3 shell --apps zev_libsql</code>. At the Erlang prompt, copy and compile the <a href="/zev-docs/docs/state/#add">member model</a> in the build directory.</p>
 <div class="code-block"><div class="code-label">Erlang shell · load the member model</div><pre tabindex="0"><code>{ok, _} = file:copy(&quot;docs/site/priv/docs/snippets/database_setup_member.txt&quot;,&#10;                    &quot;_build/your_app_member.erl&quot;).&#10;{ok, your_app_member} = c(&quot;_build/your_app_member&quot;, [{outdir, &quot;_build&quot;}]).&#10;</code></pre></div>
@@ -357,7 +360,7 @@
 <p>The older edit returns <code>{error, conflict}</code> and the expression returns <code>&lt;&lt;&quot;Ada Lee&quot;&gt;&gt;</code>. Exit with <code>q().</code> For an existing database, review the steps from <code>zev_store:plan/1</code> before migrating.</p>
 <p>Keep transactions short. Each statement takes a network round trip. A competing writer can receive <code>{error, busy}</code> while reserving the database. Set <code>busy_timeout</code> in milliseconds from 1 to 10000 to change the default wait of 500. A server that closes an idle connection can cause the next operation to return <code>{error, unavailable}</code>. A lost reply can mean a write succeeded. On <code>{error, unavailable}</code>, reconnect and check the record before deciding what to do. The adapter does not replay writes or follow redirects. Use the server's own backup tools. Embedded replicas and multi-origin routing are unsupported.</p>
 <h3 id="surrealdb">Edit a JSON document in SurrealDB</h3>
-<p><strong>Source preview.</strong> Try two edits to one article. The first saves a new title. The second uses an older <strong>revision</strong>, a value that identifies the copy you read. SurrealDB rejects that edit so both people can review the current title.</p>
+<p>Try two edits to one article. The first saves a new title. The second uses an older <strong>revision</strong>, a value that identifies the copy you read. SurrealDB rejects that edit so both people can review the current title.</p>
 <p>Use the standalone <code>zev_surrealdb</code> client directly. It works with one JSON document at a time. Choose <a href="/zev-docs/docs/state/">record storage</a> for models, relationships, migrations and transactions across records.</p>
 <p>With the SurrealDB 4.0.2 server binary, start a temporary database in one terminal. These public example credentials are only for this disposable local process.</p>
 <div class="code-block terminal"><div class="code-label">Terminal 1 · local database</div><pre tabindex="0"><code>surreal start --bind 127.0.0.1:18993 --user local --pass local-only memory&#10;</code></pre></div>
@@ -373,7 +376,7 @@
 <p>Adapters must return the behaviour's result shapes. Renderers escape visitor text. Stores report unsupported operations and outages; Ze'ev does not switch stores silently. Session stores check versions and commit completely or not at all, preventing lost updates. See <a href="/zev-docs/docs/models/#use">data failures</a> and <a href="/zev-docs/docs/sessions/#limits">session failures</a>.</p>
 <h2 id="firestore">Protect a Firestore edit</h2>
 <p>Two editors open the same note. Keep the revision from the original read alongside each draft. When one editor saves, Firestore checks that revision in the write itself. A second save with the old revision returns <code>{error, conflict}</code>. Show both versions and let the editor decide how to combine them.</p>
-<p>Try the source preview with OTP 28, rebar3 and Java 25. In an empty temporary folder, start the <a href="https://firebase.google.com/docs/emulator-suite/connect_firestore">Firestore emulator</a> for a local demo project. Leave this terminal running.</p>
+<p>Try the example with OTP 28, rebar3 and Java 25. In an empty temporary folder, start the <a href="https://firebase.google.com/docs/emulator-suite/connect_firestore">Firestore emulator</a> for a local demo project. Leave this terminal running.</p>
 <div class="code-block terminal"><div class="code-label">Terminal · temporary folder</div><pre tabindex="0"><code>curl -fLO https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.23.0.jar&#10;echo &#39;05fc86a1b77fd2c2cb145b54a23755a48fdd990699aff2916b8d560bff55867a  cloud-firestore-emulator-v1.23.0.jar&#39; | shasum -a 256 -c -&#10;java -jar cloud-firestore-emulator-v1.23.0.jar --host 127.0.0.1 --port 18587 --project_id demo-zev&#10;</code></pre></div>
 <p>When the emulator prints its local endpoint, open a second terminal in the Ze'ev checkout. Run <code>cd apps/zev_firestore</code> and then <code>rebar3 shell --apps zev_firestore</code>. At the Erlang prompt, paste these expressions.</p>
 <div class="code-block"><div class="code-label">Erlang shell</div><pre tabindex="0"><code>Client = zev_firestore:new(#{project =&gt; ~&quot;demo-zev&quot;, collection =&gt; ~&quot;notes&quot;,&#10;                             emulator_port =&gt; 18587}).&#10;Id = binary:encode_hex(crypto:strong_rand_bytes(12)).&#10;{ok, #{revision := First}} = zev_firestore:create(Client, Id, #{~&quot;title&quot; =&gt; ~&quot;Draft&quot;}).&#10;{ok, #{revision := Next}} =&#10;    zev_firestore:replace(Client, Id, First, #{~&quot;title&quot; =&gt; ~&quot;Published&quot;}).&#10;{error, conflict} = zev_firestore:replace(Client, Id, First, #{~&quot;title&quot; =&gt; ~&quot;Old draft&quot;}).&#10;{ok, #{data := #{~&quot;title&quot; := ~&quot;Published&quot;}}} = zev_firestore:get(Client, Id).&#10;ok = zev_firestore:delete(Client, Id, Next).&#10;</code></pre></div>

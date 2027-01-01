@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Release changes and coordinated upgrade instructions.">
+  <title>Release 0.14.0 · Ze'ev documentation</title>
+  <link rel="stylesheet" href="/zev-docs/static/built/tailwind.css">
+  <script src="/zev-docs/static/docs.js" defer></script>
+</head>
+<body id="top" data-layout="docs" class="">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="/zev-docs/" aria-label="Ze'ev documentation home">Ze’ev <span>Documentation</span></a>
+    <a class="local-guide" href="/zev-docs/docs/local-examples/" aria-label="Try the guides locally">Try <span>the guides </span>locally →</a>
+    <button type="button" class="find-guide" aria-label="Search guides" aria-haspopup="dialog" hidden>
+      <span>Search<span> guides</span></span> <kbd>/</kbd>
+    </button>
+  </header>
+  <dialog aria-label="Search guides" closedby="any">
+    <div class="search-bar">
+      <input type="search" aria-label="Search guides" placeholder="Search guides" autocomplete="off" autofocus>
+      <button type="button" aria-label="Close search">Esc</button>
+    </div>
+    <p role="status"></p>
+    <nav aria-label="Search results"></nav>
+  </dialog>
+  <div class="docs-shell">
+    <aside class="sidebar">
+      <div class="desktop-nav">
+        <nav aria-label="Documentation">
+  <details class="nav-group" name="docs-desktop-navigation">
+    <summary>Start here</summary>
+    <a href="/zev-docs/"
+      data-search="overview Web development in plain Erlang. Ze&#39;ev is a small web framework for Erlang. It handles routing and rendering. You write the functions that answer requests. Choose a starting point One request, end to end What works today">Overview</a>
+    <a href="/zev-docs/docs/installation/"
+      data-search="installation Installation Install the zev command, Erlang, and rebar3 with Homebrew, then check that it works. Install with Homebrew">Installation</a>
+    <a href="/zev-docs/docs/getting-started/"
+      data-search="getting-started Your first app Create an app, serve a page that greets someone by name, and see how the same tools build a static site or a JSON API. 1. Create your app 2. Enter its folder 3. Start the app 4. Add a page 5. Make the page yours 6. Test and open your page 7. Stop the server 8. Find your way around the project Another app: a static site Another app: a JSON API">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/"
+      data-search="small-sites A small site Build a résumé and invitation with one Erlang module, a shared layout and a custom 404. Start small Add your pages Connect the addresses Add a page with one line">A small site</a>
+    <a href="/zev-docs/docs/development/"
+      data-search="development Development Run your app while you work, see changes as you save, test it, and recover from errors. The zev command Work with an assistant Save a file and see your changes What happens when you edit a file? If your change does not appear Testing &amp; troubleshooting Show useful error pages">Development</a>
+    <a href="/zev-docs/docs/local-examples/"
+      data-search="local-examples Try the guides locally Build a small app on your computer, then add routes, forms, and saved data with tested guides. Build your first app Add forms and saved data">Try the guides locally</a>
+  </details>
+  <details class="nav-group" name="docs-desktop-navigation">
+    <summary>Concepts</summary>
+    <a href="/zev-docs/docs/how-it-works/"
+      data-search="how-it-works How the parts fit together Follow one request through Ze&#39;ev, see which library handles each step, and learn what keeps your app running. Follow a request Choose libraries Processes and supervision">How the parts fit together</a>
+    <a href="/zev-docs/docs/erlang-basics/"
+      data-search="erlang-basics Just enough Erlang A reading guide to the symbols in your application. You do not need to learn the whole language before making a page. Read a page Read the symbols Read and update values">Just enough Erlang</a>
+    <a href="/zev-docs/docs/adapters/"
+      data-search="adapters Adapter pattern How Ze&#39;ev separates a job, such as rendering pages or storing sessions, from the tool that does it, and how to choose, swap, or write those tools. Understand the contract Choose an adapter Change implementations Implement an adapter">Adapter pattern</a>
+    <a href="/zev-docs/docs/routing/"
+      data-search="routing Routing Declare routes with zev:get/2, zev:get/3 and zev:post/2. Group routes with zev_web:group/2. Use zev_router:path/2, zev_router:path/3 and zev_router:prefix/2 for links and prefixes. Add it GET route helpers Use it Protect a POST route Read the request Answer Read the query string Path helpers for links Serve files created after startup Limits Go further">Routing</a>
+    <a href="/zev-docs/docs/views/"
+      data-search="views Pages Render a fixed template, or add an Erlang page module when a request needs data and decisions. Add it Use it Limits Go further">Pages</a>
+    <a href="/zev-docs/docs/templates/"
+      data-search="templates Templates Display your page&#39;s values in HTML files with named gaps, repeated sections and escaping built in. Add it Use it Limits Go further">Templates</a>
+    <a href="/zev-docs/docs/components/"
+      data-search="components Components Reuse a card, a badge or a header across pages with partials and fragments. Add it Use it Limits Go further">Components</a>
+    <a href="/zev-docs/docs/layouts/"
+      data-search="layouts Layouts Wrap every page in the same document head, navigation and footer. Add it Use it Limits Go further">Layouts</a>
+    <a href="/zev-docs/docs/html/"
+      data-search="html HTML in Erlang Build HTML with ordinary Erlang lists and catch mistakes with the parse transform. Add it Use it Limits Go further">HTML in Erlang</a>
+    <a href="/zev-docs/docs/markdown/"
+      data-search="markdown Markdown Write articles and help pages as text files rendered inside your layout. Add it Use it Limits Go further">Markdown</a>
+    <a href="/zev-docs/docs/content-collections/"
+      data-search="content-collections Content collections Publish a folder of articles with metadata, photos and a listing. Add it Use it Limits Go further">Content collections</a>
+    <a href="/zev-docs/docs/static-assets/"
+      data-search="static-assets Static assets Serve stylesheets, scripts, images and fonts from one folder, with checked links from your templates. Add it Use it Limits Go further">Static assets</a>
+    <a href="/zev-docs/docs/page-behavior/"
+      data-search="page-behavior Page behavior Give one page its own script and stylesheet, and hand it values from Erlang safely. Add it Use it Limits Go further">Page behavior</a>
+    <a href="/zev-docs/docs/state/"
+      data-search="state Data stores Save records in SQLite and lend a supervised database connection to each request. Add it Use it Limits Go further">Data stores</a>
+    <a href="/zev-docs/docs/records/"
+      data-search="records Records Read, save, query and page through saved records, with a revision so old edits cannot win. Add it Use it Limits Go further">Records</a>
+    <a href="/zev-docs/docs/models/"
+      data-search="models Models Put your rules about records in one ordinary Erlang module that pages, tests and the shell share. Add it Use it Limits Go further">Models</a>
+    <a href="/zev-docs/docs/forms/"
+      data-search="forms Forms Validate fields, show errors and offer choices in an ordinary form. Add inline saves when needed. Add it Use it Limits Go further">Forms</a>
+    <a href="/zev-docs/docs/live-components/"
+      data-search="live-components Live components Add a live component to an ordinary page, handle browser events and Erlang messages, or connect two components. Share updates across tabs with zev_batch, zev_presence and zev_events:replace/2. Add it Use it Keep typing during a slow search Share updates across tabs Limits Go further">Live components</a>
+    <a href="/zev-docs/docs/middleware/"
+      data-search="middleware Middleware Run one function around many handlers to prepare the request, check access or adjust the response. Add it Use it Limits Go further">Middleware</a>
+    <a href="/zev-docs/docs/sessions/"
+      data-search="sessions Sessions Remember a browser between requests, on the server, with protection for every write. Add it Use it Limits Go further">Sessions</a>
+    <a href="/zev-docs/docs/auth/"
+      data-search="auth Sign in Start a session, protect private routes, sign out or try experimental passkeys. Add it Use it Limits Go further">Sign in</a>
+  </details>
+  <details class="nav-group" name="docs-desktop-navigation">
+    <summary>Tutorials</summary>
+    <a href="/zev-docs/docs/fieldnotes-start/"
+      data-search="fieldnotes-start 1. Start Fieldnotes Create one app for a neighborhood garden group, then grow it through eight working chapters. Install the matching CLI Create a greeting page Check the first checkpoint">1. Start Fieldnotes</a>
+    <a href="/zev-docs/docs/fieldnotes-pages/"
+      data-search="fieldnotes-pages 2. Pages and shared HTML Give the garden group a directory with reusable cards and a shared page layout. Add the gardeners page Reuse a member card Share the page frame Check the shared result">2. Pages and shared HTML</a>
+    <a href="/zev-docs/docs/fieldnotes-live/"
+      data-search="fieldnotes-live 3. A live greeting Add an interactive greeting without replacing your existing pages or layout. Add live support Read the live module Check typing and recovery">3. A live greeting</a>
+    <a href="/zev-docs/docs/fieldnotes-forms/"
+      data-search="fieldnotes-forms 4. An ordinary form Save a display name, explain invalid input, and retain what the visitor typed. Add the page and its routes Validate and redisplay input Check an invalid form">4. An ordinary form</a>
+    <a href="/zev-docs/docs/fieldnotes-records/"
+      data-search="fieldnotes-records 5. Saved members and books Add two resources to the same app and keep their records across restarts. Generate two resources Initialize the new store Check saved records Explore saved records in the Erlang shell">5. Saved members and books</a>
+    <a href="/zev-docs/docs/fieldnotes-sessions/"
+      data-search="fieldnotes-sessions 6. Remember a visitor Use the same browser session from a form and a JSON API, with protected writes and logout. Add a small JSON API Use it from the browser Know what is remembered Check browser separation">6. Remember a visitor</a>
+    <a href="/zev-docs/docs/fieldnotes-assets/"
+      data-search="fieldnotes-assets 7. Styles and page behavior Style the shared pages and add a script that loads only where it is needed. Style the shared site Give one page its own behavior Check the browser result">7. Styles and page behavior</a>
+    <a href="/zev-docs/docs/fieldnotes-release/"
+      data-search="fieldnotes-release 8. Package Fieldnotes Package the completed app with explicit configuration and a separate persistent database. Build the release Choose storage and origin Set up and start Identify, stop and restart">8. Package Fieldnotes</a>
+    <a href="/zev-docs/docs/live-member-editor/"
+      data-search="live-member-editor Live member editor Keep shared saved records current while preserving each browser&#39;s unfinished draft. Create the application Add routes and demo profiles Own the shared saved record Keep a draft in each editor Try two independent browsers Understand interruption and ownership">Live member editor</a>
+    <a href="/zev-docs/docs/private-todos/"
+      data-search="private-todos Private todos with sign-in Create local accounts, sign in with real passwords, and keep each user&#39;s todos private across restarts and packaged releases. Before you start Generate the resource Install storage and password verification Add login and logout Enforce ownership Add a second resource Create Alice and Bob before serving Test and try both accounts Try a fresh packaged release Keep local accounts signed in">Private todos with sign-in</a>
+  </details>
+  <details class="nav-group" name="docs-desktop-navigation">
+    <summary>Deployment</summary>
+    <a href="/zev-docs/docs/releases/"
+      data-search="releases Package a release Build a runnable copy of your app, try it locally, and learn what to prepare before hosting it. What will you build? Build and start it Before moving to a server Stable local identity Start, identify, and stop Database in a release Troubleshoot release control">Package a release</a>
+    <a href="/zev-docs/docs/docker/"
+      data-search="docker Docker and containers Build a Linux OTP release image, run it locally, and keep configuration and persistent data outside the image. 1. Prepare the app and build access 2. Build for Linux 3. Run and check the app 4. Keep configuration, secrets, and data outside the image 5. Prepare the host">Docker and containers</a>
+    <a href="/zev-docs/docs/https-deployment/"
+      data-search="https-deployment HTTPS Put the forms app behind a public HTTPS entrance, keep its listener private, and verify the browser behavior. 1. Keep the app&#39;s listener private 2. Configure the public entrance 3. Try a real browser visit 4. Keep browser API origins explicit What has been checked">HTTPS</a>
+    <a href="/zev-docs/docs/database-operations/"
+      data-search="database-operations Database operations Back up, restore, and seed your database, and change the shape of saved data without losing it. Backups, recovery &amp; seed data Change saved data safely Move data across models once">Database operations</a>
+    <a href="/zev-docs/docs/static-export/"
+      data-search="static-export Static sites &amp; GitHub Pages Export public application pages and content collections for static hosting. Export an application Include a content collection Use the independent library Publish and check the files Current boundaries">Static sites &amp; GitHub Pages</a>
+  </details>
+  <details class="nav-group" name="docs-desktop-navigation">
+    <summary>Integrations</summary>
+    <a href="/zev-docs/docs/supabase/"
+      data-search="supabase Private todos with Supabase Generate an app with registration, password recovery and private records. Before you start 1. Create your app 2. Add your project settings 3. Prepare Supabase 4. Run and try your app Recover a forgotten password Keep users signed in across restarts Use your own accounts instead Package and deploy Make it your own">Private todos with Supabase</a>
+    <a href="/zev-docs/docs/supabase-existing/"
+      data-search="supabase-existing Supabase integration reference Adapt the generated Supabase connection, account pages and repository to an existing app. Before you start 1. Generate a reference beside your app 2. Prepare the project and accounts 3. Read configuration at startup 4. Add sign-in and private pages 5. Test and try both accounts Alternative: keep application-owned accounts 6. Package and run the saved app">Supabase integration reference</a>
+    <a href="/zev-docs/docs/postgresql/"
+      data-search="postgresql PostgreSQL Use typed SQL tables with the optional PostgreSQL data adapter. 1. Prepare the database 2. Configure and supervise connections 3. Save and query members Supported behavior and limits">PostgreSQL</a>
+    <a href="/zev-docs/docs/postgresql-app/"
+      data-search="postgresql-app Private todos in PostgreSQL Let Alice and Bob sign in and keep their own records through application restarts and packaging. Before you start 1. Generate the application 2. Prepare two empty databases 3. Connect your application 4. Add sign-in and private pages 5. Create Alice and Bob 6. Test and try both users 7. Add a database field 8. Package and move the app">Private todos in PostgreSQL</a>
+    <a href="/zev-docs/docs/tailwind/"
+      data-search="tailwind Tailwind CSS Add optional standalone Tailwind, style nested components, and build styles into a release. 1. Add Tailwind 2. Style a nested component 3. Understand class discovery 4. Recover from an error 5. Build and maintain it">Tailwind CSS</a>
+    <a href="/zev-docs/docs/asset-build/"
+      data-search="asset-build Build CSS with esbuild Combine source stylesheets into one built file with esbuild and Deno, in development and before packaging. 1. Configure the tool 2. Create source CSS 3. Add the build script 4. Build and check the card 5. Build before packaging">Build CSS with esbuild</a>
+    <a href="/zev-docs/docs/asset-manifests/"
+      data-search="asset-manifests Fingerprinted assets Build a complete browser asset graph, verify its URLs, and retain old builds through deployment and rollback. Build browser modules and styles Connect a generated application Publish and select a release Retain old pages and rollback builds Library contract and limits">Fingerprinted assets</a>
+    <a href="/zev-docs/docs/durable-sessions/"
+      data-search="durable-sessions Durable sessions Keep sessions across an ordinary restart with the Mnesia session store on one Erlang node. Keep a preference Try the focused demo Install in another application Persistence and failures">Durable sessions</a>
+  </details>
+  <details class="nav-group" name="docs-desktop-navigation">
+    <summary>Reference</summary>
+    <a href="/zev-docs/docs/cli/"
+      data-search="cli Command line Create files with the CLI, then own them. Build, test, and release with the standard Erlang tools underneath. Command reference Database commands Generators Project structure">Command line</a>
+    <a href="/zev-docs/docs/libraries/"
+      data-search="libraries Libraries Every Ze&#39;ev library, what it does, and how to install one on its own. All libraries Install a library A router on its own HTML without a web framework">Libraries</a>
+    <a href="/zev-docs/docs/channels/"
+      data-search="channels Channels and WebSocket Join a board, send a move, follow another player and recover after a lost reply. Run the example Read and move a card Change topics and play Share a connection Errors and recovery Connect your application Share a snapshot with the right readers Recheck access when permissions change Share changes between servers">Channels and WebSocket</a>
+    <a href="/zev-docs/docs/configuration/"
+      data-search="configuration Configuration Change a port, choose a layout, or add browser sessions. Start with common changes and look up the details when you need them. Available settings Session settings Templates and public files Overrides and merging Environment variables">Configuration</a>
+    <a href="/zev-docs/docs/glossary/"
+      data-search="glossary Glossary Short definitions of the technical terms used in these guides. Web basics Erlang Ze&#39;ev">Glossary</a>
+    <a href="/zev-docs/docs/versioning/"
+      data-search="versioning Versions &amp; compatibility Understand development versions, compatibility boundaries, and how a batch of changes becomes one release. Read a version Upgrade during development Adopt a stable API Prepare a release">Versions &amp; compatibility</a>
+    <a href="/zev-docs/docs/release-history/"
+      data-search="release-history Release history Find published release notes and historical compatibility details. Published releases Historical compatibility">Release history</a>
+  </details>
+  <details class="nav-group" name="docs-desktop-navigation" open>
+    <summary>Release history</summary>
+    <a href="/zev-docs/docs/release-alpha-4/"
+      data-search="release-alpha-4 Release 0.1.0-alpha.4 Historical release notes. Read the current guides for app-development instructions. Update the command Update an existing app Add optional features Current limits">Release 0.1.0-alpha.4</a>
+    <a href="/zev-docs/docs/release-alpha-5/"
+      data-search="release-alpha-5 Release 0.1.0-alpha.5 Historical release notes. Read the current guides for app-development instructions. What changes in practice Update the command Update an existing app Standalone directory changes Current limits">Release 0.1.0-alpha.5</a>
+    <a href="/zev-docs/docs/release-alpha-6/"
+      data-search="release-alpha-6 Release 0.1.0-alpha.6 Historical release notes. Read the current guides for app-development instructions. Update the command Update an existing app Release databases Verification">Release 0.1.0-alpha.6</a>
+    <a href="/zev-docs/docs/release-alpha-7/"
+      data-search="release-alpha-7 Release 0.1.0-alpha.7 Durable sessions, experimental live updates, generators, and explicit database maintenance. What changes for users Update the Homebrew command Update an existing app Adopt optional features Experimental behavior and limits">Release 0.1.0-alpha.7</a>
+    <a href="/zev-docs/docs/release-alpha-8/"
+      data-search="release-alpha-8 Release 0.1.0-alpha.8 Markdown, published content collections, explicit component inputs, and rendering upgrade notes. What changes for users Update the Homebrew command Update an existing app Rendering compatibility changes Optional libraries and limits Update a framework checkout">Release 0.1.0-alpha.8</a>
+    <a href="/zev-docs/docs/release-alpha-9/"
+      data-search="release-alpha-9 Release 0.1.0-alpha.9 A clearer path to private resources, stronger development feedback, and simpler maintenance. Highlights Compatibility Detailed changes Upgrade">Release 0.1.0-alpha.9</a>
+    <a href="/zev-docs/docs/release-0-1-0/"
+      data-search="release-0-1-0 Release 0.1.0 Release changes and coordinated upgrade instructions. Changes Compatibility Upgrade">Release 0.1.0</a>
+    <a href="/zev-docs/docs/release-0-2-0/"
+      data-search="release-0-2-0 Release 0.2.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.2.0</a>
+    <a href="/zev-docs/docs/release-0-3-0/"
+      data-search="release-0-3-0 Release 0.3.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.3.0</a>
+    <a href="/zev-docs/docs/release-0-3-1/"
+      data-search="release-0-3-1 Release 0.3.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.3.1</a>
+    <a href="/zev-docs/docs/release-0-4-0/"
+      data-search="release-0-4-0 Release 0.4.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.4.0</a>
+    <a href="/zev-docs/docs/release-0-5-0/"
+      data-search="release-0-5-0 Release 0.5.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.5.0</a>
+    <a href="/zev-docs/docs/release-0-6-0/"
+      data-search="release-0-6-0 Release 0.6.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.6.0</a>
+    <a href="/zev-docs/docs/release-0-7-0/"
+      data-search="release-0-7-0 Release 0.7.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/"
+      data-search="release-0-8-0 Release 0.8.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/"
+      data-search="release-0-9-0 Release 0.9.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/"
+      data-search="release-0-10-0 Release 0.10.0 Check HTML compatibility and upgrade Live forms, database access and Markdown links. Changes Upgrade">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/"
+      data-search="release-0-11-0 Release 0.11.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/"
+      data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/"
+      data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/"
+      data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/" aria-current="page"
+      data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
+  </details>
+</nav>
+
+      </div>
+      <details class="mobile-nav" name="menus">
+        <summary>Browse documentation</summary>
+        <nav aria-label="Documentation">
+  <details class="nav-group" name="docs-mobile-navigation">
+    <summary>Start here</summary>
+    <a href="/zev-docs/">Overview</a>
+    <a href="/zev-docs/docs/installation/">Installation</a>
+    <a href="/zev-docs/docs/getting-started/">Your first app</a>
+    <a href="/zev-docs/docs/small-sites/">A small site</a>
+    <a href="/zev-docs/docs/development/">Development</a>
+    <a href="/zev-docs/docs/local-examples/">Try the guides locally</a>
+  </details>
+  <details class="nav-group" name="docs-mobile-navigation">
+    <summary>Concepts</summary>
+    <a href="/zev-docs/docs/how-it-works/">How the parts fit together</a>
+    <a href="/zev-docs/docs/erlang-basics/">Just enough Erlang</a>
+    <a href="/zev-docs/docs/adapters/">Adapter pattern</a>
+    <a href="/zev-docs/docs/routing/">Routing</a>
+    <a href="/zev-docs/docs/views/">Pages</a>
+    <a href="/zev-docs/docs/templates/">Templates</a>
+    <a href="/zev-docs/docs/components/">Components</a>
+    <a href="/zev-docs/docs/layouts/">Layouts</a>
+    <a href="/zev-docs/docs/html/">HTML in Erlang</a>
+    <a href="/zev-docs/docs/markdown/">Markdown</a>
+    <a href="/zev-docs/docs/content-collections/">Content collections</a>
+    <a href="/zev-docs/docs/static-assets/">Static assets</a>
+    <a href="/zev-docs/docs/page-behavior/">Page behavior</a>
+    <a href="/zev-docs/docs/state/">Data stores</a>
+    <a href="/zev-docs/docs/records/">Records</a>
+    <a href="/zev-docs/docs/models/">Models</a>
+    <a href="/zev-docs/docs/forms/">Forms</a>
+    <a href="/zev-docs/docs/live-components/">Live components</a>
+    <a href="/zev-docs/docs/middleware/">Middleware</a>
+    <a href="/zev-docs/docs/sessions/">Sessions</a>
+    <a href="/zev-docs/docs/auth/">Sign in</a>
+  </details>
+  <details class="nav-group" name="docs-mobile-navigation">
+    <summary>Tutorials</summary>
+    <a href="/zev-docs/docs/fieldnotes-start/">1. Start Fieldnotes</a>
+    <a href="/zev-docs/docs/fieldnotes-pages/">2. Pages and shared HTML</a>
+    <a href="/zev-docs/docs/fieldnotes-live/">3. A live greeting</a>
+    <a href="/zev-docs/docs/fieldnotes-forms/">4. An ordinary form</a>
+    <a href="/zev-docs/docs/fieldnotes-records/">5. Saved members and books</a>
+    <a href="/zev-docs/docs/fieldnotes-sessions/">6. Remember a visitor</a>
+    <a href="/zev-docs/docs/fieldnotes-assets/">7. Styles and page behavior</a>
+    <a href="/zev-docs/docs/fieldnotes-release/">8. Package Fieldnotes</a>
+    <a href="/zev-docs/docs/live-member-editor/">Live member editor</a>
+    <a href="/zev-docs/docs/private-todos/">Private todos with sign-in</a>
+  </details>
+  <details class="nav-group" name="docs-mobile-navigation">
+    <summary>Deployment</summary>
+    <a href="/zev-docs/docs/releases/">Package a release</a>
+    <a href="/zev-docs/docs/docker/">Docker and containers</a>
+    <a href="/zev-docs/docs/https-deployment/">HTTPS</a>
+    <a href="/zev-docs/docs/database-operations/">Database operations</a>
+    <a href="/zev-docs/docs/static-export/">Static sites &amp; GitHub Pages</a>
+  </details>
+  <details class="nav-group" name="docs-mobile-navigation">
+    <summary>Integrations</summary>
+    <a href="/zev-docs/docs/supabase/">Private todos with Supabase</a>
+    <a href="/zev-docs/docs/supabase-existing/">Supabase integration reference</a>
+    <a href="/zev-docs/docs/postgresql/">PostgreSQL</a>
+    <a href="/zev-docs/docs/postgresql-app/">Private todos in PostgreSQL</a>
+    <a href="/zev-docs/docs/tailwind/">Tailwind CSS</a>
+    <a href="/zev-docs/docs/asset-build/">Build CSS with esbuild</a>
+    <a href="/zev-docs/docs/asset-manifests/">Fingerprinted assets</a>
+    <a href="/zev-docs/docs/durable-sessions/">Durable sessions</a>
+  </details>
+  <details class="nav-group" name="docs-mobile-navigation">
+    <summary>Reference</summary>
+    <a href="/zev-docs/docs/cli/">Command line</a>
+    <a href="/zev-docs/docs/libraries/">Libraries</a>
+    <a href="/zev-docs/docs/channels/">Channels and WebSocket</a>
+    <a href="/zev-docs/docs/configuration/">Configuration</a>
+    <a href="/zev-docs/docs/glossary/">Glossary</a>
+    <a href="/zev-docs/docs/versioning/">Versions &amp; compatibility</a>
+    <a href="/zev-docs/docs/release-history/">Release history</a>
+  </details>
+  <details class="nav-group" name="docs-mobile-navigation" open>
+    <summary>Release history</summary>
+    <a href="/zev-docs/docs/release-alpha-4/">Release 0.1.0-alpha.4</a>
+    <a href="/zev-docs/docs/release-alpha-5/">Release 0.1.0-alpha.5</a>
+    <a href="/zev-docs/docs/release-alpha-6/">Release 0.1.0-alpha.6</a>
+    <a href="/zev-docs/docs/release-alpha-7/">Release 0.1.0-alpha.7</a>
+    <a href="/zev-docs/docs/release-alpha-8/">Release 0.1.0-alpha.8</a>
+    <a href="/zev-docs/docs/release-alpha-9/">Release 0.1.0-alpha.9</a>
+    <a href="/zev-docs/docs/release-0-1-0/">Release 0.1.0</a>
+    <a href="/zev-docs/docs/release-0-2-0/">Release 0.2.0</a>
+    <a href="/zev-docs/docs/release-0-3-0/">Release 0.3.0</a>
+    <a href="/zev-docs/docs/release-0-3-1/">Release 0.3.1</a>
+    <a href="/zev-docs/docs/release-0-4-0/">Release 0.4.0</a>
+    <a href="/zev-docs/docs/release-0-5-0/">Release 0.5.0</a>
+    <a href="/zev-docs/docs/release-0-6-0/">Release 0.6.0</a>
+    <a href="/zev-docs/docs/release-0-7-0/">Release 0.7.0</a>
+    <a href="/zev-docs/docs/release-0-8-0/">Release 0.8.0</a>
+    <a href="/zev-docs/docs/release-0-9-0/">Release 0.9.0</a>
+    <a href="/zev-docs/docs/release-0-10-0/">Release 0.10.0</a>
+    <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
+    <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
+    <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/" aria-current="page">Release 0.14.0</a>
+  </details>
+</nav>
+
+      </details>
+      <details class="mobile-toc" name="menus">
+        <summary>On this page</summary>
+        <nav aria-label="On this page">
+          <a href="#changes">Changes</a><a href="#upgrade">Upgrade</a>
+        </nav>
+      </details>
+    </aside>
+    <main id="content" tabindex="-1">
+      <header class="article-header">
+        <h1>Release 0.14.0</h1>
+        
+      </header>
+      <div class="article-body"><p>Release 0.14.0.</p>
+<h2 id="changes">Changes</h2>
+<p>Ze'ev 0.14.0 requires Erlang/OTP 28 or newer. An HTTP client and a
+WebSocket subscriber can now work with the same record on one listener.
+The <a href="/zev-docs/docs/channels/#tutorial">board walkthrough</a>
+shows how to recover a committed move after losing the reply.</p>
+<p><strong>Before upgrading from 0.13</strong></p>
+<ul>
+<li>Review front matter over 24 KiB and summaries with more than 1,664
+columns. Check code that matches template, static export or tracker
+errors. Custom stores must handle an empty <code>in</code> filter.</li>
+<li>If logout returns 409, reload the current session before offering
+sign-out again. A concurrent renewal may have signed in another user.</li>
+<li>Check custom session stores against the shared contract tests. As in
+0.13, <code>revoke</code> must return <code>{error, conflict}</code> for a missing or expired
+key and <code>ok</code> only when it removes a live key. Logout relies on this.</li>
+<li>Check <code>SESSION_DATA_DIR</code> if you use durable Supabase web sessions. For
+non-ASCII names on a UTF-8 runtime, stop the node, confirm the mount and
+back up the entire Mnesia directory and the token key separately. The
+old version treated UTF-8 bytes as individual characters. If the old
+directory exists, move the verified database offline to the intended
+unused path and update any shared local account settings. If both paths
+exist, reconcile them offline first. Keep the runtime filename encoding
+unchanged. ASCII paths and Latin-1 filename mode keep their byte paths.</li>
+<li>If you match exact replies, handle <code>{error, forbidden}</code> for channel
+requests from a process other than the owner and <code>{error, timeout}</code>
+when the development watcher cannot answer <code>zev_dev:status/1</code> in time.</li>
+<li>Handle <code>{error, unavailable}</code> when subscribing and refresh state after
+an uncertain write. Use a durable operation key to retry the same
+command. The example board assumes one application node.</li>
+<li>For Git-based upgrades, check repository access without interactive
+prompts. Update the CLI and app packages together to use the generators.</li>
+</ul>
+<p><strong>Changes in 0.14.0</strong></p>
+<ul>
+<li>
+<p><strong>Template mistakes name the file and the value.</strong> A missing template file,
+a syntax mistake or a missing partial used to surface as a bare <code>badmatch</code>
+or as the Mustache library's own terms, reported against whichever template
+included the broken file. <code>zev_mustache:load/2</code> now raises
+<code>{template_file, Name, FileReason}</code> or <code>{invalid_template, Name, Reason}</code>
+for the file that holds the mistake, and the startup message explains both.
+A value that is not UTF-8 raises <code>{template_value_not_utf8, Path}</code> with the
+path to the value. The atom <code>undefined</code> is now falsy and prints nothing,
+like <code>null</code>, where it used to print the word <code>undefined</code>. If you catch
+template load errors, match the new shapes; if a template relied on
+<code>undefined</code> being truthy, pass <code>true</code>.</p>
+</li>
+<li>
+<p><strong>Requests that differ only in spelling are treated alike.</strong> An origin
+written with its default port, such as <code>https://app.example:443</code>, now
+matches <code>https://app.example</code> in session, CSRF and CORS settings and in the
+Supabase callback origin, where it used to be rejected as a different
+origin. A query string or form body with an empty pair, such as <code>?a=1&amp;</code>, no
+longer produces an empty key. An empty <code>PORT</code> environment variable counts
+as not set. <code>zev_test:origin/1</code> returns the origin without a default port.</p>
+</li>
+<li>
+<p><strong>Logout returns 409 if a live session changes identity or disappears.</strong>
+If sign-in, sign-out or expiry retires the ID after logout loads it,
+the response leaves the cookie alone. If the ID was already missing
+at load time, logout clears the stale cookie and succeeds. This cannot
+revoke a session created by a separate sign-in.</p>
+</li>
+<li>
+<p><strong>A failing <code>early_error_headers</code> callback keeps the original answer.</strong> When
+that callback raised, a 413 or 408 turned into a 500. The response now keeps
+its status without the extra headers, and a log report names the callback
+and the exception class, not the request.</p>
+</li>
+<li>
+<p><strong>An empty list in a filter matches no rows.</strong> <code>{Field, in, []}</code> returned
+<code>{error, invalid_query}</code>, so every caller had to test for an empty list
+first. It now returns no rows from <code>all</code>, <code>page</code> and <code>summarize</code> on every
+adapter. Code that relied on the error to detect an empty list gets
+<code>{ok, []}</code>. A custom adapter that interprets filters itself now receives
+the empty list.</p>
+</li>
+<li>
+<p><strong>A stray message no longer ends a connection pool.</strong> An unknown call to a
+<code>zev_pool</code> process returns <code>{error, invalid_request}</code>, where it used to end
+the pool and its connections. A summary wider than 1,664 columns returns
+<code>{error, invalid_query}</code> on every adapter; SQLite used to accept up to
+1,999 <code>select</code> entries and answer <code>{error, unavailable}</code> beyond that.</p>
+</li>
+<li>
+<p><strong>A backup of a database in use says so.</strong> <code>zev db backup</code> and
+<code>zev db restore</code> print <code>Database busy. Stop other database users before retrying.</code> when another connection holds the source, where they used to
+report failed integrity checks.</p>
+</li>
+<li>
+<p><strong>Crash reports no longer print secrets, presence data or routes.</strong> Three
+calls raised <code>function_clause</code> with their arguments in the stack trace.
+<code>zev_env:reveal/1</code> with anything but a secret now raises <code>invalid_secret</code>.
+<code>zev_tracker:next/2</code> with a tracker epoch below the stream's raises
+<code>stale_epoch</code>. <code>zev_router:match/3</code> with a method that is not a binary
+answers <code>not_found</code>, <code>{method_not_allowed, Methods}</code> or
+<code>{error, bad_path}</code>. The <code>zev_events</code> notifier redacts every field of its
+status, stops with <code>{shutdown, membership_unavailable}</code> when its process
+group is lost, and is marked sensitive, so its queued requests cannot be
+read or traced. Update code that caught <code>function_clause</code> from these calls
+or matched the notifier's exit reason.</p>
+</li>
+<li>
+<p><code>zev_env:from_file/1</code> loads a <code>.env</code> file that begins with a UTF-8
+byte-order mark, as some Windows editors write.</p>
+</li>
+<li>
+<p><strong>A static export accepts an empty output directory and names the page in
+its errors.</strong> Exporting into an existing empty directory used to fail with
+a <code>badmatch</code>; it now works. A directory that holds anything other than a
+previous export is refused with <code>{not_a_previous_export, Path}</code> and left
+untouched. A percent-encoded link to an exported file, such as
+<code>/assets/icon%402x.png</code>, passes at render time as it already did in
+<code>validate/1</code>. Validation errors carry the page's URL:
+<code>{unsupported_export_element, Url, Tag}</code>,
+<code>{unsupported_export_attribute, Url, Name}</code> and
+<code>{duplicate_html_id, Url, Id}</code> replace the two-element and bare-atom forms.
+A malformed entry raises <code>{invalid_export_path, Path}</code> or
+<code>{invalid_export_entry, Position, Expected}</code>. Update code that matches the
+old shapes.</p>
+</li>
+<li>
+<p><strong>Asset verification names the stray file.</strong> <code>zev_asset_manifest:verify/2</code>
+reports a file the manifest does not list, including hidden files such as
+<code>.DS_Store</code>, as <code>{unexpected_file, Path}</code> and stops at the first one. An
+extra file used to give <code>inventory_mismatch</code> or <code>{invalid_path, Path}</code>.</p>
+</li>
+<li>
+<p><strong>Live reload recovers from a stuck build and reports its own problems.</strong>
+Under <code>zev server</code>, a <code>rebar3</code> compile that runs longer than three minutes
+is stopped and reported as timed out; edit a watched file to retry. An app whose
+clean compile takes longer than that will meet this deadline. Stopping the
+watcher also stops a running <code>rebar3</code>. <code>zev_dev:start/3</code> names an option
+mistake with <code>{invalid_option, dev, Key, Reason}</code> and returns
+<code>{error, {not_started, App}}</code> when the application is not running.
+<code>zev_dev:status/1</code> returns <code>{error, timeout}</code> when the watcher is busy,
+where it used to exit its caller. A file that stays unreadable is logged
+once, not twice a second.</p>
+</li>
+<li>
+<p><strong>Live reload looks only at the project's own files.</strong> The reload script is
+inserted before the page's real closing <code>&lt;/body&gt;</code> tag, not inside an inline
+script or comment that mentions one. A file named <code>rebar.config</code>,
+<code>rebar.lock</code>, <code>tailwind.config</code> or <code>*.app.src</code> elsewhere under <code>src</code>,
+<code>include</code> or <code>priv</code> is an ordinary file and no longer pauses reloading. In
+an umbrella project, editing the application's own <code>rebar.config</code> now asks
+for a restart.</p>
+</li>
+<li>
+<p><strong>The CLI refuses unsafe input and explains its failures.</strong> <code>zev registry</code>
+refuses an app whose <code>bin</code> folder or launcher is a symbolic link, where it
+used to write through the link. Names, route paths, versions, hashes and
+the Supabase URL are refused when they end in a newline; trim command
+output before passing it. <code>zev upgrade</code> gives the Git tag listing 15
+seconds, never prompts on the terminal, and says whether Git timed out or
+needs credentials. <code>zev upgrade</code> and <code>zev registry</code> say whether
+<code>repo_public_key</code> is malformed, the registry answered with something that
+is not an index, or the signature does not match. A failed upgrade says why
+in plain words; if a file cannot be restored it restores the rest, names
+the ones it could not, and saves their original content with the command to
+put each back.</p>
+</li>
+<li>
+<p>A folder named <code>.zev</code> above your working directory no longer stops <code>zev</code>
+from working; only a <code>.zev</code> file marks an app. <code>zev add sessions</code>,
+<code>zev add live</code> and content setup edit a config map written with a space or
+comment between <code>#</code> and <code>{</code> correctly.</p>
+</li>
+<li>
+<p><strong>A percent sign in a Markdown link no longer fails the load.</strong> A link or
+image address with a <code>%</code> that is not part of an escape, such as
+<code>/sale?label=50%off</code>, raised an uncaught throw that failed the whole
+collection. The link is now kept and the <code>%</code> is written as <code>%25</code>. An escape
+that is not UTF-8, such as <code>/caf%E9</code>, raises
+<code>{invalid_markdown_url, Start}</code>.</p>
+</li>
+<li>
+<p><strong>Front matter limits and errors say what is wrong.</strong> The front matter size
+limit is now 24 KiB (24,576 bytes). The documented 64 KiB was not
+reachable: the decoder's memory limit stopped ordinary YAML from about
+28 KiB and reported <code>{frontmatter_decode_failed, killed}</code>. Files with 24 to
+64 KiB of front matter that loaded before, mostly long text blocks, now
+fail with <code>frontmatter_size_limit</code>; move long text into the body. A decoder
+that exceeds its memory limit raises <code>frontmatter_memory_limit</code>. Invalid
+UTF-8 raises <code>{invalid_frontmatter_utf8, Line}</code>, a control character
+<code>{invalid_frontmatter_character, Line}</code>, and text after a <code>...</code> or <code>--- </code>
+marker <code>{unsupported_frontmatter_yaml, multiple_documents, Line}</code>. The
+Markdown and front matter workers stop when the process that started a load
+is killed.</p>
+</li>
+<li>
+<p>Channel workers and WebSocket processes suppress tracing and mailbox
+inspection to protect private topics, identities and client messages.</p>
+</li>
+<li>
+<p>Invalid UTF-8 chunks in compiler output no longer interrupt development
+or Tailwind builds. The console shows a placeholder for those chunks.</p>
+</li>
+<li>
+<p>Upgrade and doctor cap subprocess output at 8 MiB per check.
+The watcher waits for compiler exit before retrying. Tailwind
+cancellation also waits for exit. A superseded CSS build no longer
+reports a failure.</p>
+</li>
+<li>
+<p>Supabase web sessions refuse ambiguous legacy paths at startup with
+<code>directory_conflict</code>. See <code>zev_supabase_web:start_storage/1</code> for migration steps.</p>
+</li>
+<li>
+<p>A channel request from another process now receives <code>forbidden</code> instead
+of waiting for a timeout. Invalid non-atom join errors become <code>unavailable</code>.</p>
+</li>
+<li>
+<p>PostgreSQL schema operations preserve the first error and close the
+connection when a rollback also fails.</p>
+</li>
+<li>
+<p>The board returns JSON <code>capacity</code> for HTTP 429 during a full socket handshake.</p>
+</li>
+<li>
+<p>Channel startup reports the name of an invalid subscriber limit without
+its value. A timed-out subscription now returns <code>{error, unavailable}</code>
+and cancels only that attempt, so the caller can retry.</p>
+</li>
+<li>
+<p>The board shares a per-editor move limit across HTTP and WebSockets.
+Operators can inspect aggregate pool and admission counts locally.</p>
+</li>
+<li>
+<p>Board readiness now checks access to the receipt table as well as the
+card.</p>
+</li>
+<li>
+<p>The channels guide and bundled app skill cover HTTP moves, browser
+subscriptions and receipt recovery with the durable board.</p>
+</li>
+<li>
+<p><code>zev add channels</code> wires the channel runtime. <code>zev g channel NAME</code> and
+<code>zev g api NAME</code> generate routes, handlers and EUnit coverage.</p>
+</li>
+<li>
+<p><code>zev_api</code> adds opt-in JSON errors, session and bearer guards. Supabase
+routes can select <code>errors =&gt; json</code>, and listeners accept <code>early_errors =&gt; json</code>.
+The board accepts bearer reads and idempotent moves over HTTP.</p>
+</li>
+<li>
+<p><code>zev_websocket:assets/0</code> supplies a dependency-free JavaScript client
+with named subscriptions, bounded reconnects and explicit unknown
+outcomes for unanswered commands. TypeScript declarations ship in <code>priv</code>.</p>
+</li>
+<li>
+<p>WebSocket routes can select <code>close_codes =&gt; actions</code> for separate
+protocol, access, deadline and rate-limit failures. Existing routes
+keep the original 1008 policy code.</p>
+</li>
+<li>
+<p>The <a href="https://github.com/hegyessy/zev/blob/v0.14.0/examples/board/README.md">durable board</a> recovers committed moves
+across restarts with SQLite or PostgreSQL and server-side sessions.</p>
+</li>
+<li>
+<p>An experimental WebSocket route can share a Cowboy listener with HTTP
+and reuse a signed-in browser session. Standalone clients still join
+with a token. Plain requests to the upgrade helper receive 426 with
+the WebSocket Upgrade header. See the <a href="https://github.com/hegyessy/zev/blob/v0.14.0/experiments/one_port/README.md">one-port board</a>.</p>
+</li>
+<li>
+<p>A pool releases an unclaimed connection when an immediate checkout times
+out.</p>
+</li>
+<li>
+<p>Live keeps serving connected pages when its registry receives an
+unexpected call. The notifier declines subscriptions from other nodes.</p>
+</li>
+<li>
+<p>Channels reject windows beyond the timer limit at join. A WebSocket
+response with duplicate JSON keys ends the affected membership, just
+like other responses that cannot be encoded.</p>
+</li>
+<li>
+<p>Upgrade checks for linked configuration and lock files even in a dry run.
+Rollback checks each destination again before writing.</p>
+</li>
+<li>
+<p>Asset verification checks file sizes before reading and hashes large files
+in chunks.</p>
+</li>
+<li>
+<p>Invalid Tailwind versions now report a configuration error.</p>
+</li>
+</ul>
+<h2 id="upgrade">Upgrade</h2>
+<p>From the app directory, run <code>bin/zev upgrade 0.14.0 --dry-run</code>, then <code>bin/zev upgrade 0.14.0</code>. The command updates every direct Ze’ev package, refreshes the lockfile and runs the app's tests. Review and commit <code>rebar.config</code>, <code>rebar.config.script</code> when present, and <code>rebar.lock</code>. Updating Homebrew only upgrades the global CLI.</p>
+<p>Apply any configuration or data steps described above, then restart development servers and rebuild packaged releases. See the <a href="https://github.com/hegyessy/zev/blob/v0.14.0/README.md#upgrade-an-app">upgrade guide</a>.</p>
+</div>
+      <nav class="page-turns" aria-label="Previous and next guide">
+        <a href="/zev-docs/docs/release-0-13-0/"><span>← Previous</span>Release 0.13.0</a>
+        
+      </nav>
+      <footer>
+        <a href="/zev-docs/docs/development/#troubleshooting">Troubleshooting</a>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+    </main>
+    <aside class="on-this-page">
+      <p>On this page</p>
+      <nav aria-label="On this page">
+        <a href="#changes">Changes</a><a href="#upgrade">Upgrade</a>
+      </nav>
+    </aside>
+  </div>
+</body>
+</html>

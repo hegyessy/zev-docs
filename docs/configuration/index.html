@@ -205,6 +205,8 @@
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/"
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/"
+      data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -310,6 +312,7 @@
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -338,6 +341,7 @@
 <tr><td><code>request_log</code></td><td><code>true</code></td><td>Boolean or <code>#{level =&gt; Level}</code>; logs request summaries.</td></tr>
 <tr><td><code>startup_log</code></td><td><code>true</code></td><td>Boolean; announces the actual URL after successful startup.</td></tr>
 <tr><td><code>middleware</code></td><td><code>[]</code></td><td>List of two-argument <a href="/zev-docs/docs/glossary/#middleware">middleware</a> functions, in execution order.</td></tr>
+<tr><td><code>early_errors</code></td><td><code>text</code></td><td>Choose <code>json</code> for 408 and 413 during body reads. Pair with <code>fun zev_api:framework_error/1</code> for routing errors and exceptions.</td></tr>
 <tr><td><code>error_handler</code></td><td><code>false</code></td><td>A one-argument handler can render routing errors and recovered exceptions. A map such as <code>#{404 =&gt; ~"404"}</code> selects templates by HTTP status. Other errors keep their default responses. See <a href="/zev-docs/docs/development/#error-pages">application error pages</a>.</td></tr>
 <tr><td><code>cors</code></td><td><code>false</code></td><td>Disabled or a <a href="/zev-docs/docs/glossary/#cors">CORS</a> policy map; requires <code>zev_cors</code>.</td></tr>
 <tr><td><code>sessions</code></td><td><code>false</code></td><td>Disabled or a <a href="#sessions">session settings map</a>.</td></tr>
@@ -350,7 +354,7 @@
 <p><code>request_log.level</code> defaults to <code>notice</code>; accepts <code>debug</code>, <code>info</code>, <code>notice</code>, <code>warning</code>, <code>error</code>, <code>critical</code>, <code>alert</code>, or <code>emergency</code>. Erlang Logger filters still apply. Summaries contain method, declared route, status, and elapsed middleware/handler time; omit request values. Body reads and socket writes are outside that timing.</p>
 <h3 id="cors">CORS settings</h3>
 <div class="table-wrap"><table><thead><tr><th>Key in cors</th><th>Default</th><th>Accepted values</th></tr></thead><tbody>
-<tr><td><code>origins</code></td><td>Required</td><td>Nonempty list of exact <a href="/zev-docs/docs/glossary/#origin">origins</a> as <a href="/zev-docs/docs/glossary/#binary">binaries</a>, without paths or wildcards.</td></tr>
+<tr><td><code>origins</code></td><td>Required</td><td>Nonempty list of exact <a href="/zev-docs/docs/glossary/#origin">origins</a> as <a href="/zev-docs/docs/glossary/#binary">binaries</a>, without paths or wildcards. <code>https://spa.example:443</code> means <code>https://spa.example</code>.</td></tr>
 <tr><td><code>methods</code></td><td><code>[&lt;&lt;"GET"&gt;&gt;, &lt;&lt;"HEAD"&gt;&gt;, &lt;&lt;"POST"&gt;&gt;]</code></td><td>Nonempty list of uppercase method binaries.</td></tr>
 <tr><td><code>headers</code></td><td><code>[&lt;&lt;"content-type"&gt;&gt;, &lt;&lt;"x-csrf-token"&gt;&gt;]</code></td><td>List of lowercase header-name binaries; no wildcard.</td></tr>
 <tr><td><code>credentials</code></td><td><code>false</code></td><td>Boolean; allows credentialed browser requests.</td></tr>
@@ -367,6 +371,7 @@
 <tr><td><code>same_site</code></td><td><code>lax</code></td><td>Cookie policy: <code>lax</code>, <code>strict</code>, or <code>none</code>; <code>none</code> requires HTTPS.</td></tr>
 <tr><td><code>origins</code></td><td><code>[]</code></td><td>Additional exact origins allowed by <a href="/zev-docs/docs/glossary/#csrf">CSRF protection</a>.</td></tr>
 </tbody></table></div>
+<p>Write each origin as the browser's address bar shows it. Browsers leave out the usual port of a scheme, 443 for HTTPS and 80 for HTTP, so <code>https://app.example.com:443</code> and <code>https://app.example.com</code> configure the same origin. Any other port, as in <code>https://app.example.com:8443</code>, is part of the origin and must be written.</p>
 <p><strong>Local setup:</strong> set <code>sessions =&gt; #{store =&gt; memory, origin =&gt; development}</code> in your application module's <code>config/0</code>. Keep the CLI and framework packages on the same version. From that app folder, run <code>bin/zev server --port 4000</code> and open the printed address. Forms use that listener's exact origin without another setting.</p>
 <p>With <code>origin =&gt; development</code>, an explicit <code>APP_ORIGIN</code> wins. HTTPS uses secure cookies; HTTP must be loopback. An explicitly supplied <code>development_http</code> is still honored. Without <code>APP_ORIGIN</code>, only <code>zev server</code> or <code>zev console</code> enables inference, and the listener must bind to <code>127.0.0.1</code> or <code>::1</code>. The origin follows the actual bound port, including <code>--no-shell --port 0</code>; no request header chooses it. Use the printed numeric host, or supply an exact origin to use <code>localhost</code>.</p>
 <p>A packaged release rejects unresolved <code>development</code>. Supply its public HTTPS <code>APP_ORIGIN</code>, or replace the declaration with your explicit origin configuration. A binary <code>origin</code> ignores <code>APP_ORIGIN</code> and keeps the existing cookie rules. Setup preserves existing session maps. <code>zev:config/1</code> and <code>zev routes</code> can inspect an unresolved declaration; socket-free <code>zev:compile/2</code> needs a concrete session override. <code>zev_test:with_app/3</code> supplies an isolated test origin for unresolved development sessions.</p>
@@ -402,7 +407,7 @@
 <p>Optional <code>layout</code> selects the default article layout; <code>layouts</code> maps binary front-matter names to trusted template names, layout modules or <code>false</code>. <code>max_asset_bytes</code> defaults to 16777216 and must be positive. Unknown keys fail. A later <code>content</code> map replaces the entire earlier map. Content stays relative in <code>zev:config/2</code> and resolves from the application's location at preparation. Development watches the collection directory; failed reloads preserve the prior snapshot. See <a href="/zev-docs/docs/content-collections/">Content collections</a> for the generated journey and <code>h(zev, config, 2).</code> for the full contract.</p>
 <h2 id="override">Overrides and merging</h2>
 <p>Keep all Ze'ev dependencies on the same version. See <a href="/zev-docs/docs/layouts/#add">Shared layouts</a>.</p>
-<p>Precedence: framework defaults → <code>config/0</code> → environment PORT → explicit <code>zev:start(Module, Overrides)</code>. An explicit port override bypasses PORT, even when PORT is malformed. <code>zev server --port 5000</code> supplies PORT.</p>
+<p>Precedence: framework defaults → <code>config/0</code> → environment PORT → explicit <code>zev:start(Module, Overrides)</code>. An explicit port override bypasses PORT, even when PORT is malformed. An empty or blank PORT counts as not set, and spaces around the number are ignored. Any other value that is not a whole number stops startup with <code>{invalid_option, config, 'PORT', expected_integer}</code>, even when <code>config/0</code> sets a port, because PORT ranks above it. <code>zev server --port 5000</code> supplies PORT.</p>
 <p>View/static maps merge by key. Renderer aliases merge, but each registration is replaced as a whole. Middleware, content collections, sessions, CORS, and asset manifests are replaced as a whole. A map re-enables disabled views/static using framework defaults. Restart after configuration edits.</p>
 <div class="code-block"><div class="code-label">src/fieldnotes.erl · include config/0 in the export list</div><pre tabindex="0"><code>%% In fieldnotes.erl; include config/0 in -export([...]).
 config() -&gt;

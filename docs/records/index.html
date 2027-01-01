@@ -205,6 +205,8 @@
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/"
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/"
+      data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -310,6 +312,7 @@
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -351,6 +354,7 @@
 <p>Suppose Alice opens an entry and loses access to its category before she saves. Updating or deleting the old row through her scoped store returns <code>{error, conflict}</code>. The same result can mean a stale revision or an inaccessible destination. Fetch the row again through Alice's scope before offering another edit. See <a href="/zev-docs/docs/models/#record-form">one form for new and saved categories</a>.</p>
 <h2 id="limits">Limits</h2>
 <p>Declare every model the handler needs. The scope applies only through that handle and blocks native SQL and administration. Keep the unrestricted store private. Enforce rules shared with other writers in the database. A unique field stays unique across all owners.</p>
+<p>A filter on an empty list, such as <code>{id, in, []}</code>, matches no rows. <code>zev_store:all/3</code> returns <code>{ok, []}</code>, so a list of IDs you collected needs no special case when it is empty. <code>{Field, ne, Value}</code> leaves out rows where the field is <code>null</code>, as SQL does. To include them, read the rows matching <code>{Field, eq, null}</code> in a second query.</p>
 <p>Omitting a field on update preserves it. Use <code>null</code> to clear an optional field. Always fetch the original row on the server and check the submitted revision.</p>
 <p>If several operations must succeed together, use <code>zev_store:transaction/2</code> and pass its handle to each call. Return <code>ok</code> or <code>{ok, Value}</code> to commit. Other results roll back the transaction. If the connection fails during commit, check the saved state before retrying. The write may have succeeded.</p>
 <h2 id="next">Go further</h2>

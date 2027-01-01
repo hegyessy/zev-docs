@@ -205,6 +205,8 @@
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/"
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/"
+      data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -310,6 +312,7 @@
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -329,7 +332,7 @@
       <div class="article-body"><p>A session lets your app remember a browser between requests. Here a form and a JSON API share a display name. The values stay on the server. The browser holds only a random identifier in a cookie.</p>
 <h2 id="add">Add it</h2>
 <p>Start with the preferences page from <a href="/zev-docs/docs/forms/#add">Forms</a>. It already has sessions set up. In another generated app, run <code>bin/zev add sessions --dry-run</code> from the app folder, then <code>bin/zev add sessions</code> and <code>bin/zev build</code>.</p>
-<p>The session <a href="/zev-docs/docs/glossary/#origin">origin</a> must match the scheme, host and port you open in the browser. Setup generates <code>origin =&gt; development</code>, which follows the local server's printed address unless you set <code>APP_ORIGIN</code>. A packaged app needs an explicit origin. See <a href="/zev-docs/docs/configuration/#sessions">configuration</a>.</p>
+<p>The session <a href="/zev-docs/docs/glossary/#origin">origin</a> must match the scheme, host and port you open in the browser. A browser leaves out the usual port of a scheme, so <code>https://app.example.com:443</code> is the same origin as <code>https://app.example.com</code>. Setup generates <code>origin =&gt; development</code>, which follows the local server's printed address unless you set <code>APP_ORIGIN</code>. A packaged app needs an explicit origin. See <a href="/zev-docs/docs/configuration/#sessions">configuration</a>.</p>
 <p>With the server stopped, add the API routes. This short module keeps the form's explicit origin of <code>http://127.0.0.1:4000</code>. If you're following the Fieldnotes tutorial, use <a href="/zev-docs/docs/fieldnotes-sessions/#api">the full application module</a> to preserve your other routes.</p>
 <div class="code-block"><div class="code-label">src/fieldnotes.erl</div><pre tabindex="0"><code>-module(fieldnotes).&#10;-behaviour(zev_app).&#10;-export([routes/0, config/0]).&#10;&#10;routes() -&gt;&#10;    Browser = [zev:browser()],&#10;    Api = [zev:browser(#{errors =&gt; json})],&#10;    [&#10;        {get, &lt;&lt;&quot;/api/session&quot;&gt;&gt;, Api, fun fieldnotes_api:session/1},&#10;        {post, &lt;&lt;&quot;/api/preferences&quot;&gt;&gt;, Api, fun fieldnotes_api:save/1},&#10;        {post, &lt;&lt;&quot;/api/reset&quot;&gt;&gt;, Api, fun fieldnotes_api:reset/1},&#10;        {get, &lt;&lt;&quot;/&quot;&gt;&gt;, zev_view:page(fieldnotes_home_page)},&#10;        {get, &lt;&lt;&quot;/preferences&quot;&gt;&gt;, Browser, zev_view:page(fieldnotes_preferences_page)},&#10;        {post, &lt;&lt;&quot;/preferences&quot;&gt;&gt;, Browser, zev_view:page(fieldnotes_preferences_page)}&#10;    ].&#10;&#10;config() -&gt;&#10;    #{port =&gt; 4000,&#10;      views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;},&#10;      sessions =&gt; #{store =&gt; memory,&#10;          origin =&gt; &lt;&lt;&quot;http://127.0.0.1:4000&quot;&gt;&gt;,&#10;          development_http =&gt; true}}.&#10;</code></pre></div>
 <p><code>zev:browser()</code> loads the session and checks the origin and CSRF token on writes. For JSON routes, <code>zev:browser(#{errors =&gt; json})</code> also reports failures as JSON.</p>
@@ -342,13 +345,13 @@
 <p>Expect <code>{name: 'Ada'}</code>, and the same name in the form on the next page load.</p>
 <h3 id="cross-origin">A frontend on another origin</h3>
 <p>For a frontend on another origin, add <code>zev_cors</code> to dependencies and runtime applications. Allow the frontend's exact origin in both <a href="/zev-docs/docs/glossary/#cors">CORS</a> and CSRF settings. Use absolute API URLs such as <code>https://api.example.com/api/session</code> in both <code>fetch</code> calls and keep <code>credentials: 'include'</code>.</p>
-<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_cors, &quot;~&gt; 0.13.0&quot;}&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config · add inside deps</div><pre tabindex="0"><code>{zev_cors, &quot;~&gt; 0.14.0&quot;}&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">src/fieldnotes.erl · config/0 for a hosted API</div><pre tabindex="0"><code>config() -&gt;&#10;    #{ip =&gt; {127, 0, 0, 1}, port =&gt; 4000,&#10;      views =&gt; #{layout =&gt; ~&quot;layouts/site&quot;},&#10;      cors =&gt; #{origins =&gt; [&lt;&lt;&quot;https://frontend.example&quot;&gt;&gt;],&#10;          methods =&gt; [&lt;&lt;&quot;GET&quot;&gt;&gt;, &lt;&lt;&quot;POST&quot;&gt;&gt;],&#10;          headers =&gt; [&lt;&lt;&quot;content-type&quot;&gt;&gt;, &lt;&lt;&quot;x-csrf-token&quot;&gt;&gt;],&#10;          credentials =&gt; true},&#10;      sessions =&gt; #{store =&gt; memory,&#10;          origin =&gt; &lt;&lt;&quot;https://api.example.com&quot;&gt;&gt;,&#10;          origins =&gt; [&lt;&lt;&quot;https://frontend.example&quot;&gt;&gt;], same_site =&gt; none}}.&#10;</code></pre></div>
 <p>Cookies shared across sites need <code>same_site =&gt; none</code> and HTTPS, and browser privacy settings can still refuse them.</p>
 <p>On a first visit, return the literal CSRF token in the GET body or a GET or HEAD response header. This saves the new session even on a validation error. A HEAD body is never sent. To start a session without displaying a token, including for a new event stream or a custom encoded token, wrap the response in <code>zev_session:ensure/1</code>. Session writes already save it on ordinary responses.</p>
 <p>Every stream under <code>zev:browser()</code> requires a session, even with the default stream authorizer. Call <code>zev_session:ensure/1</code> to start one on a first visit. Streams cannot write session data. Serve public streams that need no session outside this middleware.</p>
 <h3 id="redis">Share sessions with Redis or Valkey</h3>
-<p><strong>Source preview.</strong> When requests can reach different app servers, give each server its own connection to the same Redis 7 or Valkey 8 primary. The primary checks expiry and versions and switches identifiers during login. Each server can then read the same preferences.</p>
+<p>When requests can reach different app servers, give each server its own connection to the same Redis 7 or Valkey 8 primary. The primary checks expiry and versions and switches identifiers during login. Each server can then read the same preferences.</p>
 <p>Try it locally with OTP 28 and a Ze'ev checkout containing <code>apps/zev_session_redis</code>. To test the adapter in isolation, install <code>redis-server</code> or <code>valkey-server</code>. From the checkout root run <code>scripts/test_session_redis redis-server</code> or <code>scripts/test_session_redis valkey-server</code>. Expect EUnit to pass. The script starts and removes its own server on a private Unix socket.</p>
 <p>For the preferences app above, start a dedicated local server on loopback port 6379 with eviction disabled. From <code>fieldnotes/</code>, create <code>_checkouts/</code> and copy the checkout's <code>apps/zev_session_redis</code> directory into it. Add the atom <code>zev_session_redis</code> to <code>deps</code> in <code>rebar.config</code> and to <code>applications</code> in <code>src/fieldnotes.app.src</code>. This local override is for testing and cannot be locked for distribution.</p>
 <p>In <code>src/fieldnotes.erl</code>, export <code>children/0</code>, add the worker below and replace <code>config/0</code>. Keep the routes. Ze'ev supervises the named connection, which the store uses for each request.</p>
@@ -414,12 +417,18 @@
 <td>409.</td>
 </tr>
 <tr>
+<td>Clears the session, as sign-out does</td>
+<td>Another request clears or renews it, or it expires</td>
+<td>409. The response leaves the cookie alone because another tab may have signed in. Check the current session before offering sign-out again.</td>
+</tr>
+<tr>
 <td>Opens an event stream</td>
 <td>Another request saves a value</td>
 <td>409. A stream stays open only while the session it read is unchanged.</td>
 </tr>
 </tbody>
 </table>
+<p>A logout that loads an already retired ID clears the stale cookie and succeeds. It cannot revoke a different session created by a renewal. Responses can arrive out of order and remove a newer cookie, so wait for sign-in to finish before starting sign-out.</p>
 <p>Two requests that only read never conflict. Reading means <code>zev_session:get/3</code>, <code>zev_session:token/1</code> or <code>zev_session:ensure/1</code>. Saving means <code>zev_session:put/3</code> or <code>zev_session:delete/2</code>.</p>
 <p>A 409 replaces the handler's response with <code>Your session changed in another request. Reload the page before trying again.</code>, or <code>{&quot;error&quot;:&quot;session_conflict&quot;}</code> with <code>errors =&gt; json</code>. The handler has already run, and Ze'ev does not run it again. Anything it saved outside the session, such as a database row, stays saved.</p>
 <p>After a 409, load the current state and let the visitor decide whether to submit again. Do not resend the request automatically. After a sign-in or sign-out, fetch a new CSRF token first. To avoid conflicts from your own page, send requests that save session values one after another. Requests that only read can run alongside them.</p>

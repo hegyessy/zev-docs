@@ -205,6 +205,8 @@
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/"
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/"
+      data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -310,6 +312,7 @@
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -390,7 +393,7 @@ render(Ctx) -&gt;
 <p>Old browser tabs can request a lazy JavaScript module after a new release starts. Keep the old build while those pages may still be open, and keep the previous release's build available for rollback. If cached HTML can live for at most <strong>H</strong> and an open page is supported for <strong>P</strong>, retain an unreferenced build for at least H + P after it stops being served. A deployment that supports indefinitely open pages must retain those builds indefinitely.</p>
 
 <h2 id="contract">Library contract and limits</h2>
-<p><code>zev_asset_manifest:decode/1</code> validates private JSON; <code>create/2</code> and <code>encode/1</code> construct it. <code>build/1</code>, <code>entries/1</code>, and <code>files/1</code> expose its index. <code>url/3</code> and <code>urls/2</code> resolve aliases; <code>verify/2</code> checks the exact local file inventory and bytes.</p>
+<p><code>zev_asset_manifest:decode/1</code> validates private JSON; <code>create/2</code> and <code>encode/1</code> construct it. <code>build/1</code>, <code>entries/1</code>, and <code>files/1</code> expose its index. <code>url/3</code> and <code>urls/2</code> resolve aliases; <code>verify/2</code> checks the exact local file inventory and bytes. A file the manifest does not list fails with <code>{unexpected_file, Path}</code>; that includes hidden files such as the <code>.DS_Store</code> macOS Finder leaves behind, so delete them before verifying.</p>
 <p>Version 1 rejects duplicate or unknown fields, invalid hashes and counts, missing entry targets, unsafe paths, and incorrect build IDs. Limits are 1 MiB of JSON, 4,096 files, and 256 aliases. With a manifest enabled, asset helpers resolve only its aliases; they do not fall back to mutable filenames.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">

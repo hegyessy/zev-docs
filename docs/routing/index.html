@@ -205,6 +205,8 @@
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/"
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/"
+      data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -310,6 +312,7 @@
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -379,7 +382,7 @@
 <h3 id="query-strings">Read the query string</h3>
 <p><code>/members?q=Ada</code> matches <code>/members</code>. Parse the query in your handler.</p>
 <div class="code-block"><div class="code-label">src/fieldnotes_members_page.erl · get/1</div><pre tabindex="0"><code>get(Ctx) -&gt;&#10;    case zev_http:query(Ctx) of&#10;        {ok, Query} -&gt;&#10;            Search = maps:get(&lt;&lt;&quot;q&quot;&gt;&gt;, Query, &lt;&lt;&gt;&gt;),&#10;            {render, #{query =&gt; Search}};&#10;        {error, Status} -&gt;&#10;            zev_http:text(Status, &lt;&lt;&quot;Invalid query string&quot;&gt;&gt;)&#10;    end.&#10;</code></pre></div>
-<p>Values arrive as binaries, with a plus sign already turned into a space. Repeated keys are rejected unless you ask for them with <code>zev_http:query(Ctx, #{duplicates =&gt; list})</code>.</p>
+<p>Values arrive as binaries, with a plus sign already turned into a space. A stray <code>&amp;</code>, as in <code>/members?q=Ada&amp;</code>, is ignored. Repeated keys are rejected unless you ask for them with <code>zev_http:query(Ctx, #{duplicates =&gt; list})</code>.</p>
 <h3 id="paths">Path helpers for links</h3>
 <p>Register a pattern with <code>zev:get(fieldnotes_paths:member_pattern(), Handler)</code>. Build each link from the same pattern.</p>
 <div class="code-block"><div class="code-label">src/fieldnotes_paths.erl</div><pre tabindex="0"><code>-module(fieldnotes_paths).&#10;-export([member_pattern/0, member/1, member/2, new_member/0]).&#10;&#10;%% One shared definition for registering the page and constructing its links.&#10;member_pattern() -&gt; &lt;&lt;&quot;/members/:id&quot;&gt;&gt;.&#10;new_member() -&gt; &lt;&lt;&quot;/members/new&quot;&gt;&gt;.&#10;&#10;member(Id) -&gt; member(&lt;&lt;&gt;&gt;, Id).&#10;&#10;%% This application reserves the fixed address for its new-member form.&#10;member(_, &lt;&lt;&quot;new&quot;&gt;&gt;) -&gt; error({reserved_member_id, new});&#10;member(Prefix, Id) -&gt;&#10;    zev_router:path(Prefix, member_pattern(), #{&lt;&lt;&quot;id&quot;&gt;&gt; =&gt; Id}).&#10;</code></pre></div>

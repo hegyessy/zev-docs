@@ -205,6 +205,8 @@
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/"
       data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/"
+      data-search="release-0-14-0 Release 0.14.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -310,6 +312,7 @@
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
     <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
+    <a href="/zev-docs/docs/release-0-14-0/">Release 0.14.0</a>
   </details>
 </nav>
 
@@ -344,6 +347,8 @@
 <p><code>zev add tailwind [--preflight|--no-preflight] [--dry-run]</code></p>
 <p>Adds Tailwind to an existing app. <code>--dry-run</code> previews changes. It asks whether to enable the Preflight browser reset when run in a terminal; Enter means No. <code>--preflight</code> and <code>--no-preflight</code> choose without prompting, including previews. Noninteractive runs default to no reset. Edit <code>assets/tailwind.css</code> afterward; see <a href="/zev-docs/docs/tailwind/">setup requirements</a>.</p>
 <pre tabindex="0"><code>zev add tailwind --dry-run</code></pre>
+<h3 id="add-channels">add channels</h3>
+<p><code>zev add channels [--dry-run]</code> adds <code>zev_channels</code> and <code>zev_websocket</code> to dependencies and OTP applications using the existing framework pin. The generators require the 0.14.0 CLI and matching application packages.</p>
 <h3 id="add-live">add live</h3>
 <p><code>zev add live [--dry-run]</code></p>
 <p>Adds <code>zev_live</code>, <code>zev_html</code>, browser sessions and CSRF support to a recognizable generated app, retaining compatible existing session settings, static configuration and view layout. Adds <code>fun zev_live:assets/0</code> to static includes once. Preview the atomic file plan with <code>--dry-run</code>; repeating setup preserves compatible configuration. Custom or conflicting configuration is refused before changes, with manual steps. Keep the CLI and all framework dependencies on the same version. See <a href="/zev-docs/docs/live-components/">Live components</a>.</p>
@@ -392,12 +397,13 @@ wait &quot;$server_pid&quot;
 <h3 id="upgrade">upgrade</h3>
 <p><code>zev upgrade [VERSION] [--dry-run]</code></p>
 <p>Updates every declared Ze'ev package in <code>rebar.config</code> and <code>rebar.config.script</code> to one published version, refreshes <code>rebar.lock</code>, and runs the app's tests. Other dependencies and the Tailwind compiler pin are unchanged. VERSION accepts a leading <code>v</code>; omit it to select the newest eligible release from the package registry. Apps using plain release versions stay on plain releases; apps using prereleases may select newer prereleases. There is no <code>--all</code> flag.</p>
+<p>An app that still uses Git dependencies has its release tags listed by <code>git ls-remote --tags</code> instead. That request has 15 seconds to finish and never asks for credentials on the terminal. An askpass program your editor or build server configured (a helper that answers for a password on Git's behalf) still runs, within the same 15 seconds. The command then says whether Git ran out of time, needed credentials, or failed another way. If it needs credentials, add your SSH key to <code>ssh-agent</code> or set up a Git credential helper, confirm with <code>git ls-remote --tags</code>, and rerun.</p>
 <p><code>--dry-run</code> prints the plan without changing dependency files or running rebar3 upgrade/tests. A project launcher with no cached CLI may first bootstrap its pinned CLI, as with generator previews. Both commands evaluate a trusted project's <code>rebar.config.script</code> to see the same dependencies as rebar3; the script is executable project code.</p>
-<p>Expect a coordinated plan, rebar3 output, and review/commit instructions. A failed dependency update restores the original files; failing app tests keep the upgrade and print recovery steps. A declared <code>.zev</code> <code>build_root</code> (including <code>build_root=.</code>), <code>project_app_dirs</code>, branch/ref/path dependencies, ambiguous edits, mixed repository URLs, and downgrades are refused before changing dependency files. These source-based setups use Git or manual dependency edits. A fully current app exits successfully without changes.</p>
+<p>Expect a coordinated plan, rebar3 output, and review/commit instructions. A failed dependency update says why, for example the exit status of <code>rebar3 upgrade</code>, and restores the original files; failing app tests keep the upgrade and print recovery steps. If a file cannot be restored, the others still are: the command names the files it could not restore, saves their original content in a <code>.zev-upgrade-backup-*</code> folder, and prints the command that puts each one back. Until you run those, the app mixes original and upgraded files. A declared <code>.zev</code> <code>build_root</code> (including <code>build_root=.</code>), <code>project_app_dirs</code>, branch/ref/path dependencies, ambiguous edits, mixed repository URLs, and downgrades are refused before changing dependency files. These source-based setups use Git or manual dependency edits. A fully current app exits successfully without changes.</p>
 <h3 id="registry">registry</h3>
 <p><code>zev registry [VERSION] [--dry-run]</code></p>
 <p>Moves an app from Git release tags to versions from the package registry. It rewrites the declared Ze'ev dependencies, adds the registry's address and public key to <code>rebar.config</code>, refreshes the launchers in <code>bin/</code> and <code>rebar.lock</code>, and runs the app's tests. Run it with the installed <code>zev</code>.</p>
-<p>VERSION and <code>--dry-run</code> work as they do for <code>upgrade</code>, and the same project layouts are refused. A <code>rebar.config</code> with a <code>hex</code> entry for other repositories is also refused, with the entry to add printed. An app that already uses package versions is left unchanged.</p>
+<p>VERSION and <code>--dry-run</code> work as they do for <code>upgrade</code>, and the same project layouts are refused. A <code>rebar.config</code> with a <code>hex</code> entry for other repositories is also refused, with the entry to add printed. So is an app whose <code>bin</code> folder or launcher is a symbolic link (a file that points at another file): the command replaces launchers and never writes through a link, because the file it points at may be outside the app. Replace the link with a copy of that file, then retry. An app that already uses package versions is left unchanged.</p>
 <h3 id="doctor">doctor</h3>
 <p>Run the installed command inside the affected app, or outside an app to inspect the installation:</p>
 <div class="code-block"><pre tabindex="0"><code>zev doctor
@@ -468,6 +474,10 @@ zev: Cannot safely edit src/APP.erl: config/0 uses the macro ?SITE_NAME on line 
 <p><code>zev generate blog NAME --path PATH [--dry-run]</code></p>
 <p>Creates a public journal with a listing page, ordinary and feature article layouts, Markdown posts, adjacent CSS, tests and <code>docs/generated/NAME_blog.md</code>. It installs the optional content packages and adds a collection declaration while preserving the existing home page and site layout. <code>NAME</code> is a single snake_case name; <code>--path</code> is a required non-root literal path, such as <code>/journal</code>.</p>
 <p>The collection's <code>index</code> selects the listing module, and its <code>path</code> owns the listing, article, backlink and asset addresses. No per-post routes are needed. Existing files, route collisions, disabled views, renderer alias clashes and computed configuration are refused before writes. For custom apps, use explicit library configuration instead of the generator. Use matching versions as described under <a href="#add-content">add content</a>.</p>
+<h3 id="generate-api">generate api</h3>
+<p><code>zev generate api NAME [--path PATH] [--no-route] [--dry-run]</code> creates a public GET and POST at <code>/api/NAME</code> and tests. POST accepts a JSON message of 1–256 bytes and returns the byte count. Add guards before accessing private data.</p>
+<h3 id="generate-channel">generate channel</h3>
+<p><code>zev generate channel NAME [--path PATH] [--manual-setup] [--no-route] [--dry-run]</code> adds the channel packages, a native WebSocket GET route at <code>/socket/NAME</code>, callbacks and tests. Joins are denied until you implement credential verification and topic access checks. Use <code>--manual-setup</code> to manage dependencies and OTP applications yourself. Both generators accept <code>--no-route</code> to print routes for manual placement.</p>
 <h3 id="generate-live">generate live</h3>
 <p><code>zev generate live NAME [--path PATH] [--manual-setup] [--no-route] [--dry-run]</code></p>
 <p>Creates <code>src/APP_NAME_live.erl</code> and a test. The default leaves routes and templates alone. Add the component to an existing page as shown in <a href="/zev-docs/docs/live-components/#components">Live components</a>. Generation includes <a href="#add-live">live setup</a> unless you pass <code>--manual-setup</code>.</p>
@@ -529,7 +539,7 @@ zev generate live greeting --path /greeting --dry-run</code></pre>
   .zev                 Project name used by Ze&#39;ev
   _build/              Downloaded libraries and built files; leave these alone
 </code></pre></div>
-<p><code>.zev</code> contains the app name. Commands search upward for it. Commit <code>rebar.lock</code> with your app to record exact dependency versions.</p>
+<p><code>.zev</code> is a file that contains the app name. Commands search upward from the folder you run them in for the nearest one. Only a file counts: a folder named <code>.zev</code> is stepped over. Commit <code>rebar.lock</code> with your app to record exact dependency versions.</p>
 <p>For a shared repository, an optional second line <code>build_root=../..</code> identifies an ancestor containing <code>rebar.config</code>; its <code>project_app_dirs</code> must include the app. Generation writes into the selected app; builds, tests, and releases use the shared root. For this checkout's documentation app, run <code>bin/zev server</code> from <code>docs/site/</code>.</p>
 </div>
       <nav class="page-turns" aria-label="Previous and next guide">
