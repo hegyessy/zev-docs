@@ -203,6 +203,8 @@
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/"
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/"
+      data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -307,6 +309,7 @@
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -344,7 +347,7 @@
 <p>Keep the session response's <code>Cache-Control: no-store</code> header through any proxy. If the request fails, check the status in the console.</p>
 <ul>
 <li><strong>403</strong> means the session, origin or token was rejected. Reload the page at the exact address above to get a fresh form.</li>
-<li><strong>409</strong> means another request changed the session. Review the current value before resubmitting.</li>
+<li><strong>409</strong> means another request changed the session before this save finished. Review the current value before resubmitting. See <a href="/zev-docs/docs/sessions/#overlaps">overlapping requests</a>.</li>
 <li><strong>503</strong> means storage is unavailable. The write may have happened, so read the current state before retrying.</li>
 </ul>
 <p>A session lets the app recognize a returning browser. Anyone using that browser profile can change the name. The display name grants no permission over the public member and book records.</p>

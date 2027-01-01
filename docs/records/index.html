@@ -203,6 +203,8 @@
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/"
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/"
+      data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -307,6 +309,7 @@
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -343,7 +346,7 @@
 <div class="code-block"><div class="code-label">src/ledger.erl · explicit filters</div><pre tabindex="0"><code>categories(Db, UserId) -&gt;&#10;    zev_store:all(Db, category, #{where =&gt; #{owner_id =&gt; UserId}}).&#10;&#10;entries(Db, UserId) -&gt;&#10;    Owner = #{owner_id =&gt; UserId},&#10;    zev_store:all(Db, entry, #{where =&gt; [{category, any, Owner}]}).&#10;</code></pre></div>
 <p>A filter selects rows for one query. It leaves the children loaded by <code>include</code> unrestricted. To apply the rule throughout the handler, pass a <a href="/zev-docs/docs/glossary/#scoped-store">scoped store</a>. Run <code>zev:browser()</code> and your <a href="/zev-docs/docs/private-todos/#authenticate">sign-in check</a> before this middleware borrows a connection.</p>
 <div class="code-block"><div class="code-label">src/ledger_db.erl · assign/2</div><pre tabindex="0"><code>assign(#{state := #{user_id := UserId}} = Ctx, Next) -&gt;&#10;    case zev_pool:run(ledger_db, fun(Db) -&gt;&#10;        Store = zev_store:scope(Db, #{&#10;            category =&gt; #{owner_id =&gt; UserId},&#10;            entry =&gt; {through, category}&#10;        }),&#10;        Next(Ctx#{store =&gt; Store})&#10;    end) of&#10;        {error, _} -&gt; zev_http:text(503, ~&quot;Storage unavailable.&quot;);&#10;        Response -&gt; Response&#10;    end.&#10;</code></pre></div>
-<p>The same reads become <code>zev_store:all(Store, category)</code> and <code>zev_store:all(Store, entry)</code>. Extra filters narrow the results. Pages, reports, related records, transactions and snapshots keep the restrictions. Looking up someone else's record returns <code>not_found</code>.</p>
+<p>The same reads become <code>zev_store:all(Store, category)</code> and <code>zev_store:all(Store, entry)</code>. Extra filters narrow the results. Pages, reports, related records, transactions and snapshots keep the restrictions. Looking up someone else's record returns <code>not_found</code>. Naming a model that has no rule raises <code>{unknown_model, Model}</code>, the same error a misspelled model name raises on any store.</p>
 <p><code>zev_store:create(Store, category, #{name =&gt; ~&quot;Food&quot;})</code> supplies the owner automatically. A conflicting owner returns <code>{error, forbidden}</code>. Supply <code>category_id</code> when creating an entry. The <code>through</code> rule checks that the owner can access that category. Moving an entry checks both its current and proposed categories. Other foreign keys need their own access checks.</p>
 <p>Suppose Alice opens an entry and loses access to its category before she saves. Updating or deleting the old row through her scoped store returns <code>{error, conflict}</code>. The same result can mean a stale revision or an inaccessible destination. Fetch the row again through Alice's scope before offering another edit. See <a href="/zev-docs/docs/models/#record-form">one form for new and saved categories</a>.</p>
 <h2 id="limits">Limits</h2>

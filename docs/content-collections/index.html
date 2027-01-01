@@ -203,6 +203,8 @@
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/"
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/"
+      data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -307,6 +309,7 @@
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -345,7 +348,7 @@
 <p>To move the entire journal, stop the server with <code>q().</code>. Change <code>content.posts.path</code> in <code>src/garden.erl</code> to <code>~&quot;/dispatches/:entry&quot;</code>. After restart, the listing, articles, generated backlinks, styles and image addresses use <code>/dispatches</code>. Update the explicit request paths in <code>test/garden_posts_blog_page_tests.erl</code>. The old addresses have no automatic redirects.</p>
 <h2 id="limits">Limits</h2>
 <p>The shorthand uses Markdown with raw HTML escaped. Layouts and stylesheets are developer-owned application code. Only adjacent PNG, JPEG, GIF, WebP, AVIF, ICO and CSS files are served, within a default 16 MiB asset budget. Hidden files, symlinks, deeper asset folders and other formats are excluded; a stylesheet referenced in metadata must exist beside its article.</p>
-<p>Duplicate slugs, unknown layouts and malformed metadata fail preparation, including metadata on drafts. Leap seconds and unknown timezone <code>-00:00</code> are unsupported. Existing <code>date</code> sorting remains text sorting; use <code>published_at</code> for chronological order.</p>
+<p>Duplicate slugs, unknown layouts and malformed metadata fail preparation, including metadata on drafts. Front matter accepts text, numbers, <code>true</code>/<code>false</code>, lists and nested maps. YAML anchors (<code>&amp;name</code>), aliases (<code>*name</code>), merge keys (<code>&lt;&lt;</code>) and tab indentation are unsupported: preparation fails with the file and line instead of publishing different values. Repeat the value where you need it, indent with spaces, and quote text that starts with <code>&amp;</code> or <code>*</code>. Leap seconds and unknown timezone <code>-00:00</code> are unsupported. Existing <code>date</code> sorting remains text sorting; use <code>published_at</code> for chronological order.</p>
 <p>Development reload replaces the collection atomically. A failed reload keeps the previous snapshot; an initial loading failure prevents startup. Packaged releases contain the content present at build time. Feeds, tag pages and text search are not generated.</p>
 <h3 id="protected">Protect a collection</h3>
 <p>For an app with the sessions and <code>tasknotes_auth:require/2</code> check from <a href="/zev-docs/docs/auth/">Sign in</a>, use explicit engine and route composition. From that app folder, install the optional libraries with <code>bin/zev add content</code>. Copy the Markdown example above to <code>priv/views/articles/my-next-post.md</code>. Merge this engine registration into the existing <code>views.engines</code> map and append the grouped route contribution to <code>routes/0</code>; keep the app's session settings and layout:</p>

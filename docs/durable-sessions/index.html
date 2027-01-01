@@ -203,6 +203,8 @@
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/"
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/"
+      data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -307,6 +309,7 @@
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -333,7 +336,7 @@
 <h2 id="install">Install in another application</h2>
 <p>For a standalone copy, create <code>src/</code> and <code>config/</code> in an empty folder and copy the files below. In <code>rebar.config</code>, also copy the <code>{hex, ...}</code> entry from the <code>rebar.config</code> of an app made with <code>zev new</code>. It holds the package registry's address and public key.</p>
 <details class="explainer"><summary>Complete durable preference application</summary>
-<div class="code-block"><div class="code-label">rebar.config</div><pre tabindex="0"><code>{erl_opts, [debug_info, warnings_as_errors]}.&#10;{deps, [&#10;    {zev, &quot;~&gt; 0.12.0&quot;},&#10;    {zev_env, &quot;~&gt; 0.12.0&quot;},&#10;    {zev_csrf, &quot;~&gt; 0.12.0&quot;},&#10;    {zev_session, &quot;~&gt; 0.12.0&quot;},&#10;    {zev_session_mnesia, &quot;~&gt; 0.12.0&quot;}&#10;]}.&#10;</code></pre></div>
+<div class="code-block"><div class="code-label">rebar.config</div><pre tabindex="0"><code>{erl_opts, [debug_info, warnings_as_errors]}.&#10;{deps, [&#10;    {zev, &quot;~&gt; 0.13.0&quot;},&#10;    {zev_env, &quot;~&gt; 0.13.0&quot;},&#10;    {zev_csrf, &quot;~&gt; 0.13.0&quot;},&#10;    {zev_session, &quot;~&gt; 0.13.0&quot;},&#10;    {zev_session_mnesia, &quot;~&gt; 0.13.0&quot;}&#10;]}.&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">src/durable_preferences.app.src</div><pre tabindex="0"><code>{application, durable_preferences, [&#10;    {description, &quot;A preference that survives a server restart&quot;},&#10;    {vsn, &quot;0.1.0&quot;}, {modules, []}, {registered, []},&#10;    {applications, [kernel, stdlib, zev, zev_env, zev_csrf, zev_session_mnesia]},&#10;    {mod, {zev_application, durable_preferences}}&#10;]}.&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">config/sys.config</div><pre tabindex="0"><code>[{mnesia, [{dir, &quot;data/sessions&quot;}]}].&#10;</code></pre></div>
 <div class="code-block"><div class="code-label">src/durable_preferences.erl</div><pre tabindex="0"><code>-module(durable_preferences).&#10;-behaviour(zev_app).&#10;-export([config/0, children/0, routes/0, forget/1]).&#10;&#10;config() -&gt;&#10;    Port = zev_env:integer(&quot;PORT&quot;, 4002),&#10;    Suffix = integer_to_binary(Port),&#10;    #{port =&gt; Port, ip =&gt; {127, 0, 0, 1}, views =&gt; false, static =&gt; false,&#10;      sessions =&gt; #{store =&gt; {zev_session_mnesia, preference_sessions},&#10;          namespace =&gt; &lt;&lt;&quot;durable_preferences&quot;&gt;&gt;, development_http =&gt; true,&#10;          origin =&gt; &lt;&lt;&quot;http://127.0.0.1:&quot;, Suffix/binary&gt;&gt;,&#10;          origins =&gt; [&lt;&lt;&quot;http://localhost:&quot;, Suffix/binary&gt;&gt;]}}.&#10;&#10;children() -&gt;&#10;    [zev_session_mnesia:child_spec(#{table =&gt; preference_sessions})].&#10;&#10;routes() -&gt;&#10;    Browser = [zev:browser()],&#10;    Page = zev_view:page(durable_preferences_page),&#10;    [{get, &lt;&lt;&quot;/&quot;&gt;&gt;, Browser, Page},&#10;     {post, &lt;&lt;&quot;/&quot;&gt;&gt;, Browser, Page},&#10;     {post, &lt;&lt;&quot;/forget&quot;&gt;&gt;, Browser, fun forget/1}].&#10;&#10;forget(_) -&gt; zev_session:clear(zev_http:redirect(&lt;&lt;&quot;/&quot;&gt;&gt;)).&#10;</code></pre></div>

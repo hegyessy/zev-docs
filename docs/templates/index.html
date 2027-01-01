@@ -203,6 +203,8 @@
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/"
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/"
+      data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -307,6 +309,7 @@
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -335,6 +338,9 @@
 <p><code>data</code> holds what the page returned. <code>state</code> holds what <a href="/zev-docs/docs/middleware/">middleware</a> prepared for this request, and <code>params</code> holds captured path values. The <code>asset</code> helper, used as <code>{{#asset}}site.css{{/asset}}</code>, returns a file's public URL; <code>assets</code> holds its settings. Use <code>{{&gt; components/member_card}}</code> to include another template, as shown in <a href="/zev-docs/docs/components/">Components</a>.</p>
 <h2 id="limits">Limits</h2>
 <p>Ordinary values are escaped even with triple braces. Already-rendered content, such as a layout's <code>content</code> slot or a <a href="/zev-docs/docs/components/#use">fragment</a>, passes through unchanged. On a route with <a href="/zev-docs/docs/live-components/#components">live components</a>, place <code>{{{live}}}</code> for a single component or <code>{{{live.date}}}</code> for one named <code>date</code>. The route chooses the modules. Templates cannot call arbitrary Erlang functions.</p>
+<p>Middleware can keep a cart keyed by product ID or a database handle in <code>state</code>. The renderer skips map entries whose keys appear nowhere in the template or its partials. It checks names across the whole template. If a page uses both <code>{{state.title}}</code> and <code>{{#data.items}}</code>, it also walks a list stored in <code>state.items</code>. Give large collections distinct names to avoid that extra work.</p>
+<p>A tag names a map entry by its key, which can be a binary, a string, an atom or a whole number: <code>{{state.cart.1}}</code> shows the entry stored under <code>1</code>. Entries with other keys, such as tuples, cannot be named.</p>
+<p>When a tag such as <code>{{state.clock}}</code> selects a function as its value, rendering stops with the error <code>{template_lambdas_not_supported, [state, clock]}</code>. The list is the path to the function: here, <code>clock</code> inside <code>state</code>. Looking up a field on a function, as in <code>{{state.clock.now}}</code>, treats the field as missing. Call the function in your page or middleware and pass its result instead.</p>
 <p>When a field is missing from the current item, Mustache looks in the enclosing sections. Supply the fields each item needs to avoid displaying an outer value by accident. A missing included template fails at load time. Choose template names in your code rather than accepting them from a request.</p>
 <h2 id="next">Go further</h2>
 <ul>

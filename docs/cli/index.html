@@ -203,6 +203,8 @@
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/"
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/"
+      data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -307,6 +309,7 @@
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -445,6 +448,14 @@ wait &quot;$server_pid&quot;
 <p><code>zev g</code> aliases <code>zev generate</code>. Names use snake_case; pages, handlers, and templates allow nested names such as <code>members/show</code>. Models and resources require a single name.</p>
 <p>Every generator accepts <code>--dry-run</code> to preview its complete file plan. The local launcher may still download and build its pinned CLI before previewing. Existing generated files are never overwritten; supported source edits appear in the same atomic plan. <code>--no-route</code>, where supported, prints instructions for manual registration.</p>
 <p>Page and handler generators add to an existing public literal route list, including one beside a group. That list can mix route tuples with <a href="/zev-docs/docs/routing/#route-helpers"><code>zev:get/2</code> and <code>zev:get/3</code></a> or <a href="/zev-docs/docs/routing/#post"><code>zev:post/2</code></a> using literal paths. Group-only applications need manual placement. The resource generator also recognizes the route composition described below. It never executes application code to discover routes.</p>
+<h3 id="generator-source">Macros and conditional compilation</h3>
+<p>Generators and <code>zev add</code> read <code>src/APP.erl</code> as written. They do not run the Erlang preprocessor, the compiler step that expands a <a href="/zev-docs/docs/glossary/#macro">macro</a> such as <code>?MODULE</code> and chooses which branch of an <code>-ifdef(TEST).</code> … <code>-endif.</code> block to compile. Macros, <code>-define</code>, <code>-include_lib</code> and <code>-ifdef</code> blocks are fine anywhere else in the module.</p>
+<p>Two functions must stay plain, because generators read and edit them: <code>routes/0</code> and <code>config/0</code>. Define each once, with no macro inside it, and outside every <code>-ifdef</code>, <code>-ifndef</code> and <code>-if</code> block. The route list in <code>routes/0</code> stays literal, as described above. When the resource generator wires the database, the same applies to <code>database/0</code> and <code>children/0</code>; it asks for <code>--manual-database</code> instead.</p>
+<p>Otherwise the command stops before writing any file. For <code>routes/0</code> and <code>config/0</code> it names the cause:</p>
+<pre tabindex="0"><code>zev: Cannot safely add a route: routes/0 uses the macro ?HOME_PATH on line 8.
+zev: Cannot safely add a route: routes/0 is defined inside the -ifdef block that starts on line 11.
+zev: Cannot safely edit src/APP.erl: config/0 uses the macro ?SITE_NAME on line 15.</code></pre>
+<p>Each message continues with the rule above. Write the value in place of the macro, or move the function out of the block, then run the command again. To keep the function as it is, use <code>--no-route</code> where supported and add the printed route yourself.</p>
 <h3 id="generate-page">generate page</h3>
 <p><code>zev generate page NAME [--path PATH] [--template-only | --script] [--no-route] [--dry-run]</code></p>
 <p><code>--script</code> creates a native browser module under <code>priv/static/pages/</code> and registers it only for this page. See <a href="/zev-docs/docs/page-behavior/">Page behavior</a> for the generated example and safe server values.</p>

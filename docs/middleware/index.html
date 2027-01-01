@@ -203,6 +203,8 @@
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/"
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/"
+      data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -307,6 +309,7 @@
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -339,7 +342,7 @@
 <p>Here browser protection and the sign-in check run first, then the store is opened only for the todo routes. Public routes stay outside the group. Nested groups run the outer checks first.</p>
 <h2 id="limits">Limits</h2>
 <p>Middleware runs in list order and sees responses in reverse: A, B, handler, B, A. App-wide middleware wraps the router, so it also sees 404 and 405 answers; route middleware runs only after a match. Call <code>Next</code> at most once. A step that returns a response without calling <code>Next</code> stops everything after it, and the steps before it still receive that response. Groups add no path prefix and no generated routes.</p>
-<p>Use <code>state</code> for values shared during one request and <code>data</code> for what a page prepares for its template; a key of your own named <code>state</code> in page data becomes <code>data.state</code>. Nothing in the context survives into the next request; that is what <a href="/zev-docs/docs/sessions/">sessions</a> and <a href="/zev-docs/docs/records/">records</a> are for. A label like &quot;reader&quot; says nothing about who the visitor is or what they may do.</p>
+<p>Use <code>state</code> for values shared during one request and <code>data</code> for what a page prepares for its template; a key of your own named <code>state</code> in page data becomes <code>data.state</code>. <code>state</code> accepts any Erlang value, including ones a template cannot show, such as a database handle or a map keyed by ID. A template reads only the entries its tags name; see <a href="/zev-docs/docs/templates/#limits">template limits</a>. Nothing in the context survives into the next request; that is what <a href="/zev-docs/docs/sessions/">sessions</a> and <a href="/zev-docs/docs/records/">records</a> are for. A label like &quot;reader&quot; says nothing about who the visitor is or what they may do.</p>
 <h2 id="next">Go further</h2>
 <ul>
 <li><a href="/zev-docs/docs/fieldnotes-pages/">Fieldnotes: pages and shared HTML</a> prepares shared site information for every page.</li>

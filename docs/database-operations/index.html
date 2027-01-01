@@ -203,6 +203,8 @@
       data-search="release-0-11-1 Release 0.11.1 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/"
       data-search="release-0-12-0 Release 0.12.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/"
+      data-search="release-0-13-0 Release 0.13.0 Release changes and coordinated upgrade instructions. Changes Upgrade">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -307,6 +309,7 @@
     <a href="/zev-docs/docs/release-0-11-0/">Release 0.11.0</a>
     <a href="/zev-docs/docs/release-0-11-1/">Release 0.11.1</a>
     <a href="/zev-docs/docs/release-0-12-0/">Release 0.12.0</a>
+    <a href="/zev-docs/docs/release-0-13-0/">Release 0.13.0</a>
   </details>
 </nav>
 
@@ -324,7 +327,7 @@
         
       </header>
       <div class="article-body"><h2 id="backups">Backups, recovery &amp; seed data</h2>
-<p>Create a team called Engineering, add Ada, then restore both records into a separate SQLite file. Stop the app and all other database users before each database command. The <code>--offline</code> flag confirms that you did this. It cannot stop other processes for you.</p>
+<p>Create a team called Engineering, add Ada, then restore both records into a separate SQLite file. Stop the app and all other database users before each database command. The <code>--offline</code> flag confirms that you did this. It cannot stop other processes for you. If another program still holds the database, the command changes nothing and prints <code>Database busy. Stop other database users before retrying.</code></p>
 <h3 id="1-tell-the-commands-about-your-database">1. Tell the commands about your database</h3>
 <p>With OTP 28 or newer and a C compiler installed, run <code>zev new teamdesk</code> from your projects folder, then <code>cd teamdesk</code> and <code>bin/zev add data</code>. The commands below use the default <code>data/development.sqlite3</code> file. Leave <code>ZEV_DATABASE</code> unset while following this example.</p>
 <p>Create two <a href="/zev-docs/docs/models/">models</a>. Each record has a unique code so the app can find it even if someone changes its name.</p>
